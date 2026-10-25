@@ -146,6 +146,18 @@ $$M_1 = M_0 - \sum_i f(i)\,(1 - p_i)^{2N_1},$$
 
 which gives the $29\%$ first-generation loss for $N_0 = 1{,}000 \to N_1 = 100$. Over several generations the loss compounds, but more slowly than an independent repetition of the first generation: alleles that survive the first generation tend to have risen in frequency, and alleles that are lost are not replaced on these time scales. For a singleton ($p = 1/2N$), the probability of loss is $0.37$ after one generation, $0.53$ after two and $0.84$ after ten (critical branching process), whereas treating generations as independent predicts $0.99$ after ten. Multi-generation allele loss is therefore evaluated by forward Wright–Fisher simulation (Wright–Fisher bottleneck table in Text S4 of the Supplementary Materials, which also confirms that $M$ declines faster than $H_e$ under every contraction).
 
+#### Time dependence of expected losses
+
+The two metrics lose diversity on different time scales, which bears on how the interval between samples should enter a meta-regression (Text S2). For heterozygosity, the transient above in continuous time is
+
+$$X_\pi(t) = \left(1 - \frac{N_1}{N_0}\right)\left(1 - e^{-t/2N_1}\right) \approx \left(1 - \frac{N_1}{N_0}\right)\frac{t}{2N_1} \quad (t \ll 2N_1),$$
+
+linear in $t$ until it saturates at $X_N$ after a few multiples of $2N_1$ generations. Over the range of the dataset ($t \le 100$ generations) the saturation does not bite for $N_1 \ge 100$: averaging the expected loss over a log-uniform $N_1$ between $10^2$ and $10^5$ gives a curve that is linear in $t$ ($R^2 = 0.999$) and not in $\log t$ ($R^2 = 0.73$), and forward Wright–Fisher simulations of multi-allelic loci ($N = 100$, 500 and 2,000; 200 loci) give heterozygosity loss with $R^2 \ge 0.995$ against $t$. For allelic richness the order of loss is set by frequency: under the neutral spectrum $f(p) \propto \theta/p$, alleles with $p \lesssim t/2N$ have been lost by generation $t$, so the expected number lost is
+
+$$\approx \theta \int_{1/2N}^{t/2N} \frac{dp}{p} = \theta \log t, \qquad X_M(t) \approx \frac{\log t}{\log 2N},$$
+
+logarithmic in $t$. The same simulations confirm this once loss has begun ($N = 100$: $R^2 = 0.96$ against $\log t$ versus $0.63$ against $t$); at $N = 2{,}000$ almost no alleles are lost within 100 generations and the curve is a lagged sigmoid. A log-transformed interval is therefore the formula-based covariate for $M$ but not for $\pi$; for $\pi$ it is a statistical choice, justified by the extreme right skew of the generation intervals (median 2.0, mean 6.5, skewness 31.5), which otherwise lets a handful of long-interval studies set the slope. Text S2 reports the meta-regressions on both time scales.
+
 ------------------------------------------------------------------------
 
 ### Loss scenario 2a: spatial geographic contraction (immediate)
