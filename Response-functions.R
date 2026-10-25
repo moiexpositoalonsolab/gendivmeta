@@ -27,8 +27,8 @@ compute_p_values <- function(g_values, g_se) {
   # Calculate the t-statistic
   t_values <- g_values / g_se
   
-  # Compute two-tailed p-values using the normal distribution
-  p_values <- 2 * (1 - pnorm(abs(t_values)))
+  # Two-sided normal test on z = g / SE (pnorm(-|z|) avoids the underflow of 1 - pnorm(|z|) at |z| > 8)
+  p_values <- 2 * pnorm(-abs(t_values))
   
   # Return results as a data frame
   results <- data.frame(Hedges_g = g_values, SE = g_se, t_value = t_values, p_value = p_values)
@@ -114,7 +114,10 @@ compute_p_values_conservative <- function(g_values, g_se, n1, n2) {
 # }
 
 # updated
-compute_diversity_change <- function(df) {
+## 2026-10-25 (audit B2, CONSENSUS ruling R1): the errors Shaw et al. report are ACROSS LOCI, so the SE of a study's mean
+## diversity is SD/sqrt(L) with L the number of loci, not SD/sqrt(individuals). The previous implementation is kept here
+## as compute_diversity_change_individuals() for comparison; compute_diversity_change() is now the loci-based version below.
+compute_diversity_change_individuals <- function(df) {
   # Ensure numeric conversion
   df$Early.Error <- as.numeric(df$Early.Error)
   df$Recent.Error <- as.numeric(df$Recent.Error)
@@ -219,6 +222,103 @@ compute_diversity_change <- function(df) {
                 "SD.Percent.Change", "CV.Percent.Change")])
 }
 
+## ---- Loci-based SE convention (from Response-functions-locise.R, side task E0; rules R1-R6 documented there) ----
+parse_interval_se <- function(x, level) {
+  x <- as.character(x)
+  z <- qnorm(1 - (1 - level) / 2)
+  out <- rep(NA_real_, length(x))
+  has_semi <- !is.na(x) & grepl(";", x)
+  if (any(has_semi)) {
+    parts <- strsplit(x[has_semi], ";", fixed = TRUE)
+    lo <- suppressWarnings(as.numeric(sapply(parts, `[`, 1)))
+    hi <- suppressWarnings(as.numeric(sapply(parts, `[`, 2)))
+    out[has_semi] <- abs(hi - lo) / (2 * z)
+  }
+  single <- !has_semi & !is.na(suppressWarnings(as.numeric(x)))
+  out[single] <- suppressWarnings(as.numeric(x[single])) / (2 * z)
+  out
+}
+
+se_from_error_type <- function(error, L, error_type) {
+  et <- as.character(error_type)
+  num <- suppressWarnings(as.numeric(as.character(error)))
+  lev <- c("95CL" = 0.95, "90CL" = 0.90, "95HPD" = 0.95, "90HPD" = 0.90, "80HPD" = 0.80)
+  out <- rep(NA_real_, length(et))
+  i <- which(et == "SD");  out[i] <- num[i] / sqrt(L[i])
+  i <- which(et == "SE");  out[i] <- num[i]
+  i <- which(et == "Var"); out[i] <- sqrt(num[i] / L[i])
+  for (k in names(lev)) { i <- which(et == k); if (length(i)) out[i] <- parse_interval_se(error[i], lev[[k]]) }
+  out
+}
+
+compute_diversity_change_locise <- function(df) {
+  num <- function(x) suppressWarnings(as.numeric(as.character(x)))
+  n_e <- num(df$Early.Sample.N); n_r <- num(df$Recent.Sample.N)
+  L_e <- num(df$ES.Early.N);  L_r <- num(df$ES.Recent.N)
+  nl  <- num(df$N.Loci)
+  L_e[!is.finite(L_e) | L_e <= 0] <- nl[!is.finite(L_e) | L_e <= 0]
+  L_r[!is.finite(L_r) | L_r <= 0] <- nl[!is.finite(L_r) | L_r <= 0]
+
+  # R1
+  se_e <- num(df$ES.Early.SD) / sqrt(num(df$ES.Early.N))
+  se_r <- num(df$ES.Recent.SD) / sqrt(num(df$ES.Recent.N))
+  ok1 <- is.finite(se_e) & se_e > 0 & is.finite(se_r) & se_r > 0
+  # R2
+  se_e2 <- se_from_error_type(df$Early.Error, L_e, df$Error.Type)
+  se_r2 <- se_from_error_type(df$Recent.Error, L_r, df$Error.Type)
+  ok2 <- is.finite(se_e2) & se_e2 > 0 & is.finite(se_r2) & se_r2 > 0
+  df$Early.SE  <- ifelse(ok1, se_e, ifelse(ok2, se_e2, NA_real_))
+  df$Recent.SE <- ifelse(ok1, se_r, ifelse(ok2, se_r2, NA_real_))
+  df$SE.source <- ifelse(ok1, "ES", ifelse(ok2, "ErrorType", NA_character_))
+  df$L.Early <- L_e; df$L.Recent <- L_r
+
+  # old (individuals) SE of % change, for comparison
+  old_se <- function(err, n, type) { e <- num(err); ifelse(type == "SD", e / sqrt(n), ifelse(type == "SE", e, ifelse(type == "95CL", (e / 2) / 1.96, NA))) }
+  df$SE.Percent.Change.individuals <- 100 * sqrt(old_se(df$Early.Error, n_e, df$Error.Type)^2 +
+                                                 old_se(df$Recent.Error, n_r, df$Error.Type)^2) / df$Early.Diversity
+
+  # R3
+  df$Early.SD  <- df$Early.SE * sqrt(L_e)
+  df$Recent.SD <- df$Recent.SE * sqrt(L_r)
+  df$SD.Pooled <- sqrt(((L_e - 1) * df$Early.SD^2 + (L_r - 1) * df$Recent.SD^2) / (L_e + L_r - 2))
+
+  # R6
+  df$Effective.N <- 2 * n_e * n_r / (n_e + n_r)
+
+  # R4
+  df$Percent.Change <- ((df$Recent.Diversity - df$Early.Diversity) / df$Early.Diversity) * 100
+  df$SE.Diff <- sqrt(df$Early.SE^2 + df$Recent.SE^2)
+  df$SE.Percent.Change <- (df$SE.Diff / df$Early.Diversity) * 100
+  df$SE.Percent.Change.delta <- sqrt((100 / df$Early.Diversity)^2 * df$Recent.SE^2 +
+                                     (100 * df$Recent.Diversity / df$Early.Diversity^2)^2 * df$Early.SE^2)
+  df$Lower.CI <- df$Percent.Change - 1.96 * df$SE.Percent.Change
+  df$Upper.CI <- df$Percent.Change + 1.96 * df$SE.Percent.Change
+  df$SD.Percent.Change <- (df$SD.Pooled / df$Early.Diversity) * 100
+  df$CV.Percent.Change <- 100 * df$SD.Percent.Change / abs(df$Percent.Change)
+
+  # R5
+  dfree <- L_e + L_r - 2
+  J <- 1 - (3 / (4 * dfree - 1))
+  df$Hedges.g.recalc <- J * (df$Recent.Diversity - df$Early.Diversity) / df$SD.Pooled
+  df$Hedges.g.SE.recalc <- sqrt((L_e + L_r) / (L_e * L_r) + df$Hedges.g.recalc^2 / (2 * (L_e + L_r)))
+  df$Hedges.g.CI.lower.recalc <- df$Hedges.g.recalc - 1.96 * df$Hedges.g.SE.recalc
+  df$Hedges.g.CI.upper.recalc <- df$Hedges.g.recalc + 1.96 * df$Hedges.g.SE.recalc
+
+  df$Log.Change <- log(df$Recent.Diversity / df$Early.Diversity)
+  df$SE.Log.Change <- sqrt((df$Recent.SE / df$Recent.Diversity)^2 + (df$Early.SE / df$Early.Diversity)^2)
+  df$Log.CI.lower <- df$Log.Change - 1.96 * df$SE.Log.Change
+  df$Log.CI.upper <- df$Log.Change + 1.96 * df$SE.Log.Change
+
+  df[, c("Recent.Diversity", "Early.Diversity", "Percent.Change",
+         "Lower.CI", "Upper.CI", "SE.Percent.Change", "SE.Percent.Change.delta", "SE.Diff",
+         "Log.Change", "SE.Log.Change", "Effective.N",
+         "Hedges.g.recalc", "Hedges.g.SE.recalc", "Hedges.g.CI.lower.recalc", "Hedges.g.CI.upper.recalc",
+         "SD.Percent.Change", "CV.Percent.Change",
+         "Early.SE", "Recent.SE", "SE.source", "L.Early", "L.Recent", "SE.Percent.Change.individuals")]
+}
+
+## compute_diversity_change() is the loci-based version (CONSENSUS R1). L_t = ES.Early.N / ES.Recent.N (N.Loci where missing).
+compute_diversity_change <- compute_diversity_change_locise
 
 
 printHPI<-function(x){
@@ -483,7 +583,9 @@ metamcmc <- function(df,
     as.formula(paste("y ~", fixed_effects))
   }
   
-  # If no prior provided, construct default
+  # If no prior provided, construct default.
+  # NOTE (audit B3, 2026-10-25): the 'none' design of model-mcmc.R passes prior = NULL and therefore gets this weak prior
+  # (V = 1, nu = 0.002), the same as 'pweak'; the 32-row ensembles contain 24 distinct specifications.
   if (is.null(prior)) {
     prior <- list(R = list(V = 1, nu = 0.002))
     
@@ -1039,8 +1141,9 @@ if(DEBUG){
 G_inv_drift_population_loss<-function(dat,generations=1){
   # transform funciton
   G_estim_drift <- function(X, t) {
-    # X is the % loss of diversity
-    retained <- 1 - X / 100
+    # X is the FRACTION of diversity lost (Mx <- -Percent.Change/100 below). Fixed 2026-10-25 (audit B9/B7/E1):
+    # the earlier 'retained <- 1 - X / 100' divided by 100 a second time and inflated every inverted N1 about 100-fold.
+    retained <- 1 - X
     N <- 1 / (2 * (1 - retained^(1 / t)))
     
     return(N)
@@ -1485,11 +1588,13 @@ G_inv_drift_area_loss_WFmoments_drift<-function(dat, wfmoments, weighting_functi
 #' @export
 #'
 #' @examples
-resample<-function(dat,reps=1){
+resample<-function(dat,reps=1, noise_sd="SD.Percent.Change"){
+  # noise_sd: column used as the SD of the resampling noise. SD.Percent.Change is the across-locus SD on the %-scale
+  # (about 4.5x the SE of the % change); SE.Percent.Change is the sampling error of the estimate (audit E1 s6).
   sim<-dat
   sim$Percent.Change<- 
     apply(dat,1,FUN = function(i){ rnorm(n=1 , mean=as.numeric(i["Percent.Change"]), 
-                                         sd=as.numeric(i["SD.Percent.Change"])) 
+                                         sd=as.numeric(i[noise_sd])) 
     })
   # Iterate
   if(reps>1){
@@ -1498,7 +1603,7 @@ resample<-function(dat,reps=1){
       # Sample following norm
       tmp$Percent.Change<- 
         apply(dat,1,FUN = function(i){ rnorm(n=1 , mean=as.numeric(i["Percent.Change"]), 
-                                             sd=as.numeric(i["SD.Percent.Change"])) 
+                                             sd=as.numeric(i[noise_sd])) 
         })
       sim<-rbind(sim, tmp)
     } # for
@@ -1511,10 +1616,10 @@ resample<-function(dat,reps=1){
 
 
 wrapper_model<-function(datori, replicates, relevantvariable ,
-                        inferencefunction,...){
+                        inferencefunction,..., noise_sd="SD.Percent.Change"){
   
-  # Reample dataset based on noise
-  datsim<-resample(datori,replicates)
+  # Reample dataset based on noise (noise_sd: column with the per-row noise SD; see resample())
+  datsim<-resample(datori,replicates, noise_sd=noise_sd)
   datsim$Percent.Change[is.na(datsim$Percent.Change)]<-0
   
   # Inverse modeling  
