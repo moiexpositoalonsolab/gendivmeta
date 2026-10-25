@@ -1,0 +1,6 @@
+case,fraction_of_long_term_loss
+"single pop, t = N1/2 (Ne = N1)",0.221
+"single pop, t = N0/2 for N0->N0/2 (Ne = N0)",0.393
+"single pop, t = 2 N1",0.632
+"single pop, t for 50% of long-term loss (in units of N1)",1.386
+"Mualim 2026 worked example (79% at ~2,200 gen; 50% final)",0.42

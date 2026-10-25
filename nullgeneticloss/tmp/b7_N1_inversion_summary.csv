@@ -1,0 +1,14 @@
+stat,value
+"n obs (SE%<5 subset, Bonferroni declines)",11
+n species,8
+median N1 as knit (bug),2527
+range as knit,279-7678
+"median N1 fixed, t = interval+1",23
+range fixed t+1,2.2-67.7
+"median N1 fixed, raw t",14.9
+range fixed raw t,0.6-65
+"median N1 at CI bound nearest zero, raw t",23.7
+median 1a N1 as knit,276
+median 1a N1 fixed,2.8
+median area loss z=0.05,98.2
+IQR area loss z=0.05,78.4-99.75

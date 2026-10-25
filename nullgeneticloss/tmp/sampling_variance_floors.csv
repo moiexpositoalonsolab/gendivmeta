@@ -1,0 +1,77 @@
+"metric","n","L","cv_single_pct","sd_pct_paired","sd_pct_unpaired","floor_paired","floor_unpaired"
+"He (microsatellite, SMM)",20,3,14,7.8,20.3,21.7,56.8
+"pi (sequence, theta = 5 per locus)",20,3,30.6,11.2,55.4,31.3,155.2
+"Allele number K (raw)",20,3,15.1,11.2,23,31.4,64.3
+"Rarefied allelic richness (20 ind.)",20,3,14.6,10.6,23.3,29.7,65.2
+"He (microsatellite, SMM)",20,10,7.3,3.5,9.9,9.7,27.8
+"pi (sequence, theta = 5 per locus)",20,10,15.2,5.6,24.5,15.7,68.6
+"Allele number K (raw)",20,10,8.1,6.5,11.4,18.1,31.8
+"Rarefied allelic richness (20 ind.)",20,10,8.8,6.4,12.2,17.9,34.2
+"He (microsatellite, SMM)",20,100,2.4,1.3,3.4,3.6,9.5
+"pi (sequence, theta = 5 per locus)",20,100,5.9,1.9,7.4,5.2,20.7
+"Allele number K (raw)",20,100,2.6,2,3.8,5.5,10.7
+"Rarefied allelic richness (20 ind.)",20,100,2.7,1.9,3.8,5.2,10.7
+"He (microsatellite, SMM)",20,1000,0.8,0.4,1.1,1.2,3.1
+"pi (sequence, theta = 5 per locus)",20,1000,1.7,0.5,2.6,1.5,7.3
+"Allele number K (raw)",20,1000,0.9,0.6,1.2,1.8,3.3
+"Rarefied allelic richness (20 ind.)",20,1000,0.8,0.6,1.2,1.8,3.3
+"He (microsatellite, SMM)",20,10000,0.2,0.1,0.3,0.4,0.9
+"pi (sequence, theta = 5 per locus)",20,10000,0.5,0.2,0.7,0.5,2.1
+"Allele number K (raw)",20,10000,0.3,0.2,0.4,0.5,1.1
+"Rarefied allelic richness (20 ind.)",20,10000,0.3,0.2,0.4,0.6,1.2
+"He (microsatellite, SMM)",40,3,12.5,5.9,19,16.4,53.2
+"pi (sequence, theta = 5 per locus)",40,3,29.6,7.4,47,20.6,131.5
+"Allele number K (raw)",40,3,14.8,9.4,21.5,26.4,60.3
+"Rarefied allelic richness (20 ind.)",40,3,14.9,8,20.7,22.5,57.9
+"He (microsatellite, SMM)",40,10,6.9,3.3,9.8,9.2,27.4
+"pi (sequence, theta = 5 per locus)",40,10,16.7,4,23.5,11.1,65.9
+"Allele number K (raw)",40,10,7.6,5,11.4,13.9,31.9
+"Rarefied allelic richness (20 ind.)",40,10,7.4,3.8,11.2,10.7,31.3
+"He (microsatellite, SMM)",40,100,2.3,0.9,3.1,2.5,8.7
+"pi (sequence, theta = 5 per locus)",40,100,5.4,1.3,7.3,3.7,20.4
+"Allele number K (raw)",40,100,2.7,1.7,3.8,4.6,10.7
+"Rarefied allelic richness (20 ind.)",40,100,2.6,1.2,3.8,3.4,10.5
+"He (microsatellite, SMM)",40,1000,0.7,0.3,1,0.8,2.9
+"pi (sequence, theta = 5 per locus)",40,1000,1.9,0.4,2.6,1,7.4
+"Allele number K (raw)",40,1000,0.8,0.5,1.2,1.4,3.4
+"Rarefied allelic richness (20 ind.)",40,1000,0.8,0.4,1.1,1,3.2
+"He (microsatellite, SMM)",40,10000,0.2,0.1,0.3,0.3,0.9
+"pi (sequence, theta = 5 per locus)",40,10000,0.5,0.1,0.7,0.4,2
+"Allele number K (raw)",40,10000,0.3,0.2,0.4,0.4,1.1
+"Rarefied allelic richness (20 ind.)",40,10000,0.3,0.1,0.4,0.4,1
+"He (microsatellite, SMM)",200,3,13.3,2.7,19.7,7.6,55.3
+"pi (sequence, theta = 5 per locus)",200,3,29,3.3,46.8,9.3,131.2
+"Allele number K (raw)",200,3,14.7,7.3,23.1,20.4,64.7
+"Rarefied allelic richness (20 ind.)",200,3,13.5,3.1,21,8.7,58.7
+"He (microsatellite, SMM)",200,10,6.9,1.3,10.1,3.6,28.3
+"pi (sequence, theta = 5 per locus)",200,10,18.4,1.7,26.6,4.8,74.6
+"Allele number K (raw)",200,10,7.8,3.4,10.6,9.4,29.8
+"Rarefied allelic richness (20 ind.)",200,10,7.7,1.6,11,4.4,30.7
+"He (microsatellite, SMM)",200,100,2.1,0.4,3.3,1.2,9.2
+"pi (sequence, theta = 5 per locus)",200,100,5.5,0.6,8,1.6,22.4
+"Allele number K (raw)",200,100,2.3,1.1,3.7,3.1,10.3
+"Rarefied allelic richness (20 ind.)",200,100,2.4,0.5,3.5,1.4,9.8
+"He (microsatellite, SMM)",200,1000,0.8,0.1,1,0.4,2.9
+"pi (sequence, theta = 5 per locus)",200,1000,1.6,0.2,2.5,0.5,7
+"Allele number K (raw)",200,1000,0.8,0.4,1.2,1.1,3.3
+"Rarefied allelic richness (20 ind.)",200,1000,0.8,0.2,1.1,0.4,3
+"He (microsatellite, SMM)",200,10000,0.2,0,0.3,0.1,0.9
+"pi (sequence, theta = 5 per locus)",200,10000,0.6,0.1,0.8,0.2,2.2
+"Allele number K (raw)",200,10000,0.3,0.1,0.3,0.3,0.9
+"Rarefied allelic richness (20 ind.)",200,10000,0.2,0,0.3,0.1,0.9
+"He (microsatellite, SMM)",1000,3,12.6,1.5,20.2,4.3,56.5
+"pi (sequence, theta = 5 per locus)",1000,3,30.3,1.5,57,4.2,159.5
+"Allele number K (raw)",1000,3,14.2,5.6,21.3,15.8,59.6
+"Rarefied allelic richness (20 ind.)",1000,3,12.3,1.5,18.7,4.3,52.3
+"He (microsatellite, SMM)",1000,10,7,0.8,10.6,2.3,29.8
+"pi (sequence, theta = 5 per locus)",1000,10,17.8,1,26.8,2.8,75
+"Allele number K (raw)",1000,10,8,2.9,11.4,8.1,32
+"Rarefied allelic richness (20 ind.)",1000,10,6.5,0.8,10,2.3,27.9
+"He (microsatellite, SMM)",1000,100,2.3,0.2,3.4,0.6,9.6
+"pi (sequence, theta = 5 per locus)",1000,100,5.2,0.3,7.5,0.8,21
+"Allele number K (raw)",1000,100,2.4,1,3.5,2.8,9.8
+"Rarefied allelic richness (20 ind.)",1000,100,2.2,0.3,3.5,0.8,9.7
+"He (microsatellite, SMM)",1000,1000,0.7,0.1,1.1,0.2,3
+"pi (sequence, theta = 5 per locus)",1000,1000,1.6,0.1,2.3,0.3,6.5
+"Allele number K (raw)",1000,1000,0.8,0.3,1.1,0.8,3.1
+"Rarefied allelic richness (20 ind.)",1000,1000,0.7,0.1,1,0.2,2.8

@@ -1,0 +1,11 @@
+"quantity","value"
+"k_hat_robustSD_le1",1.64254783692776
+"k_ci_lo",1.38902944845087
+"k_ci_hi",1.82558037676581
+"k_iqr_le1",1.61223955701298
+"B",4000
+"n_papers",382
+"n_rows",901
+"n_rows_le1",317
+"robust_sd_z_all",1.77858477227362
+"excess_sd_pct_median_row",3.14502653360923

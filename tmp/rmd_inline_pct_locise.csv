@@ -1,0 +1,35 @@
+"subset","se_convention","estimator","N","estimate","lo","hi","p","median_SE_pct"
+"clean pi/He","locise","inverse-variance weighted mean",916,0.245075815369687,0.0153679995189438,0.47478363122043,0.0365165318181982,11.8253433767613
+"clean pi/He","locise","arithmetic mean (rows with finite SE)",916,0.991616439383006,-0.950453845413634,2.93368672417965,NA,11.8253433767613
+"clean pi/He","locise","trimmed arithmetic mean |%|<200",912,-0.549317359916261,NA,NA,NA,11.792474103325
+"clean pi/He","locise","MCMCglmm rmd_cached_spec (no random, nitt 13000)",916,-1.42127076358126,-2.14451931339863,-0.751683368391241,0.001,11.8253433767613
+"clean pi/He","locise","MCMCglmm intercept + PaperID, weak prior (nitt 110000)",916,-1.54199867999799,-2.4101186075859,-0.790759960722426,0.001,11.8253433767613
+"clean pi/He","locise","SE<5% subset, MCMCglmm rmd_cached_spec (subsetmodel)",164,-1.42209447759281,-2.72138720100611,-0.284902411105577,0.022,3.14272411146321
+"clean pi/He","individuals","inverse-variance weighted mean",910,0.162212164172449,0.0735640207519304,0.250860307592968,0.000335156564994156,7.42187740888307
+"clean pi/He","individuals","arithmetic mean (rows with finite SE)",910,0.989495905066456,-0.965341154548411,2.94433296468132,NA,7.42187740888307
+"clean pi/He","individuals","trimmed arithmetic mean |%|<200",906,-0.561652116013233,NA,NA,NA,7.37504259125534
+"clean pi/He","individuals","MCMCglmm rmd_cached_spec (no random, nitt 13000)",910,-1.19421221775766,-1.94065958860665,-0.544752849213182,0.002,7.42187740888307
+"clean pi/He","individuals","MCMCglmm intercept + PaperID, weak prior (nitt 110000)",910,-1.40015133364799,-2.3078700346814,-0.254962931387126,0.004,7.42187740888307
+"clean pi/He","individuals","SE<5% subset, MCMCglmm rmd_cached_spec (subsetmodel)",318,-1.23498837527236,-2.05135245490237,-0.314014667666925,0.01,2.1774808740175
+"clean AR/A","locise","inverse-variance weighted mean",785,-1.07469333888733,-1.28527334980206,-0.864113327972592,1.48082416198142e-23,17.8062601765347
+"clean AR/A","locise","arithmetic mean (rows with finite SE)",785,1.4706843054748,-0.399690416877855,3.34105902782746,NA,17.8062601765347
+"clean AR/A","locise","trimmed arithmetic mean |%|<200",783,0.706980144814212,NA,NA,NA,17.7689072135524
+"clean AR/A","locise","MCMCglmm rmd_cached_spec (no random, nitt 13000)",785,-1.45581320534377,-2.68898865802475,0.0244328738917829,0.026,17.8062601765347
+"clean AR/A","locise","MCMCglmm intercept + PaperID, weak prior (nitt 110000)",785,-1.85144364775189,-3.48219726741445,-0.353453823379823,0.026,17.8062601765347
+"clean AR/A","locise","SE<5% subset, MCMCglmm rmd_cached_spec (subsetmodel)",58,-1.4864024640173,-3.57260791177396,0.609709546115482,0.132,2.0567313413566
+"clean AR/A","individuals","inverse-variance weighted mean",760,-1.07243406523767,-1.20610877938346,-0.938759351091874,1.02725740176923e-55,10.3642052264571
+"clean AR/A","individuals","arithmetic mean (rows with finite SE)",760,1.65392954976746,-0.268358790581541,3.57621789011646,NA,10.3642052264571
+"clean AR/A","individuals","trimmed arithmetic mean |%|<200",758,0.865520753845748,NA,NA,NA,10.3326164051459
+"clean AR/A","individuals","MCMCglmm rmd_cached_spec (no random, nitt 13000)",760,0.463160926143653,-0.982726662659843,2.07105447605136,0.55,10.3642052264571
+"clean AR/A","individuals","MCMCglmm intercept + PaperID, weak prior (nitt 110000)",760,-0.291253482957707,-1.9503695339954,1.86035093189275,0.77,10.3642052264571
+"clean AR/A","individuals","SE<5% subset, MCMCglmm rmd_cached_spec (subsetmodel)",118,-0.559841769439628,-3.57535807408567,2.04278245399473,0.72,2.77467432201968
+"all data","locise","inverse-variance weighted mean",3777,1.14024755205492,1.08341526690757,1.19707983720227,0,15.8477770354228
+"all data","locise","arithmetic mean (rows with finite SE)",3777,39.8302049319533,-17.3707230487245,97.0311329126311,NA,15.8477770354228
+"all data","locise","trimmed arithmetic mean |%|<200",3713,1.26532040163732,NA,NA,NA,15.654756645127
+"all data","locise","MCMCglmm rmd_cached_spec (no random, nitt 13000)",3777,1.13776473162095,0.2361912489323,2.09314272318443,0.016,15.8477770354228
+"all data","locise","MCMCglmm intercept + PaperID, weak prior (nitt 110000)",3777,0.81912807371125,-1.00970582730952,2.88826624309877,0.412,15.8477770354228
+"all data","individuals","inverse-variance weighted mean",3397,-1.88589542328978,-1.93585144182202,-1.83593940475754,0,9.50022826460043
+"all data","individuals","arithmetic mean (rows with finite SE)",3397,6.6883986033642,4.42941390888556,8.94738329784283,NA,9.50022826460043
+"all data","individuals","trimmed arithmetic mean |%|<200",3358,1.26523901677814,NA,NA,NA,9.38275252641304
+"all data","individuals","MCMCglmm rmd_cached_spec (no random, nitt 13000)",3397,2.49385311294971,1.17070233596314,3.90827379538678,0.001,9.50022826460043
+"all data","individuals","MCMCglmm intercept + PaperID, weak prior (nitt 110000)",3397,4.00300766070432,-0.476871578764985,8.61899707929842,0.0800000000000001,9.50022826460043

@@ -1,0 +1,12 @@
+case,value
+1a harmonic 10000->5000,6.61
+1a hypergeom 10000->5000,6.61
+1a harmonic 10000->1000,21.97
+1a hypergeom 10000->1000,21.97
+harmonic 1000->100,28.18
+hypergeom 1000->100 (survivors only),28.13
+binomial 1000->100 (appendix 29%),28.73
+two-step 1000->100 (survivors + 1 generation),33.71
+3-bin 1000->100,14.46
+stable N=1000 per generation (binomial),5.61
+pi 10000->1000 first generation,0.05

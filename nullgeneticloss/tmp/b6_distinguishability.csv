@@ -1,0 +1,13 @@
+scale,Ne,largest_decline_overlapping,smallest_decline_separating
+weighted g (v3),100,0.5,0.75
+weighted g (v3),500,0.75,0.9
+weighted g (v3),2000,0.9,0.99
+weighted g (v3),10000,0.9,0.99
+trimmed % (v2),100,0,0.25
+trimmed % (v2),500,0.25,0.5
+trimmed % (v2),2000,0.75,0.9
+trimmed % (v2),10000,0.9,0.99
+MCMC % clean 901,100,0,0.25
+MCMC % clean 901,500,0.5,0.75
+MCMC % clean 901,2000,0.75,0.9
+MCMC % clean 901,10000,0.9,0.99

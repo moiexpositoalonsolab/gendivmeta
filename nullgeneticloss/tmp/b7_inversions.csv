@@ -1,0 +1,12 @@
+case,N0,N1
+"10% in 5 gen, mutation-free",,23.98
+"10% in 5 gen, with mutation",100,19.18
+"10% in 5 gen, with mutation",1000,23.39
+"10% in 5 gen, with mutation",10000,23.92
+"1.4% in 10 gen, mutation-free",,354.9
+"1.4% in 10 gen, with mutation",10000,342.6
+"1.4% in 2 gen (median interval), mutation-free",,71.18
+"1.4% in 2 gen (median interval), with mutation",10000,70.67
+"50% Ne loss, 10 gen: % pi loss",100,4.781
+"50% Ne loss, 10 gen: % pi loss",1000,0.4978
+"50% Ne loss, 10 gen: % pi loss",10000,0.04998
