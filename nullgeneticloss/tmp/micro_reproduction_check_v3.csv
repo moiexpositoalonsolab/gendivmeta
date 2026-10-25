@@ -1,0 +1,4 @@
+"set","n","frac_g_within_0.01_perlocus","frac_g_within_0.01_individuals","cor_g_perlocus","frac_var_within_5pct_perlocus","median_var_ratio_perlocus","median_var_ratio_individuals"
+"all rows with ES SDs",3908,0.973991507430998,0.59183128670582,0.910862131385236,0.972664543524416,1.00048767566325,0.289987605025149
+"simulated rows (same-row observed)",2299,0.975641583297086,NA,0.788600225382603,0.973466724662897,1.00040169960057,NA
+"simulated rows, Shaw SDs not imputed",2286,0.981189851268591,NA,0.945264075889619,0.979002624671916,1.00041014679132,NA

@@ -1,5 +1,14 @@
 # nullgeneticloss — Checkpoint (2026-05-01; updated 2026-10-24)
 
+## 2026-10-24 (final) — Shaw's HedgesG.err is a variance; per-locus n; v3 re-aggregation; `_mevfix` refits; mixture scenarios (via Claude Code)
+
+- **HedgesG.err is Shaw's sampling VARIANCE of g** (SE = sqrt(HedgesG.err)); MCMCglmm `mev` must receive it unsquared. The earlier code squared an SE-type quantity or used Early.Error-type columns.
+- **Per-locus n reproduces Shaw's g.** With n1 = ES.Early.N, n2 = ES.Recent.N (fallback N.Loci) and the ES.*.SD columns, 97.4% of the 3,908 rows with ES SDs match Shaw's HedgesG within 0.01 (individual-based n: 59%); variance ratio median 1.000 (`tmp/micro_reproduction_check_v3.csv`).
+- **v3 re-aggregation:** `R/13b_aggregate_micro_matched_perlocus.R` (g with per-locus n; same-row anchors, iso-lines also on log(N0/N1), distinguishability), `R/12b_mcmc_null_stable_perlocus.R` (MCMCglmm stable null, g only), `R/14b_mcmc_isoline_clean_perlocus.R` (g iso-lines, clean rows). Outputs `tmp/*_v3*.csv`, `figs/micro_g_vs_change_v3.*`. The % outputs (v2) are unchanged and remain valid. v2 g outputs are superseded by v3.
+- **`_mevfix` refits (supplement):** `model-mcmc-mevfix.R`, `model-mcmc-alldataset-mevfix.R`, `analysis-ablation-mevfix.R`, `analysis-ablation-generations-mevfix.R`, `rmd-inline-g-mevfix.R` refit only the Hedges' g models with mev = HedgesG.err; outputs `tmp/*_mevfix.rda|csv`, `tmp/ablation/*_mevfix.*`. Per-fit partial results are cached in `tmp/mevfix_parts/` (git-ignored).
+- **Mixture scenarios:** `R/15_mixture_scenarios.R` re-uses the sweep (no new simulation) to map a fraction f of collapsed rows (random, longest-interval, Red-List) onto the recovered estimators (`tmp/mixture_scenarios_v2*.csv`, `figs/mixture_scenarios_v2.*`).
+- **Tails re-run:** `tmp/smm_tail_species.csv` and `smm_tail_summary.csv` updated (previous versions kept locally as `*.pre-A1.csv`, git-ignored); `figs/null_scenario_SMM*` regenerated.
+
 ## 2026-10-24 — Text S8 finalisation: v2 aggregation, per-row null tails, Ewens power, noise-floor sensitivity (via Claude Code; manuscript-finalization graph, decisions in `submission-2026-10/decisions/DECISIONS.md`)
 
 Binding decisions for what is cited from this folder: v2 pipeline only; all v1 g-scale outputs are retired.
