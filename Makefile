@@ -1,6 +1,6 @@
 # Build the supplement (Texts S1-S8) and the mathematical appendix.
 #   make              both PDFs
-#   make supplement   Response-GlobalMetaAnalysisGenetics.pdf only (about 80 s from the cached objects in tmp/)
+#   make supplement   Response-GlobalMetaAnalysisGenetics.pdf only (about 60 s from the cached objects in tmp/)
 #   make appendix     Response-Mathematical-Appendix.pdf only
 #   make packages     install the R packages (install_packages.R)
 #   make data         download the large simulation tables from Zenodo (see README, "Large files")
