@@ -93,6 +93,15 @@ d$Gen.interval<-as.numeric(d$Gen.interval)
 d$Interval<-as.numeric(d$Interval)
 d$N.Loci<-as.numeric(d$N.Loci)
 
+# Shaw et al.'s HedgesG.err column is the sampling VARIANCE of Hedges' g: it equals (n1+n2)/(n1 n2) + g^2/(2(n1+n2))
+# with the per-locus ES.Early.N/ES.Recent.N sample sizes for 99.9% of rows. The standard error is its square root; HedgesG.se is used wherever an SE is needed.
+d$HedgesG.var<-as.numeric(d$HedgesG.err)
+d$HedgesG.se<-sqrt(d$HedgesG.var)
+
+# External g-scale ensembles/ablations were fitted with mev = HedgesG.err^2 (variance squared); corrected refits, if present, carry the suffix _mevfix
+mevfix <- function(f) { g <- sub("\\.csv$", "_mevfix.csv", f); if (file.exists(g)) g else f }
+mevfix_present <- file.exists("tmp/metareg_model_results_hedge_alldata_mevfix.csv")
+mevfix_note <- if (mevfix_present) "" else "[g-scale table fitted with the measurement-error variance set to the square of Shaw et al.'s HedgesG.err, which is itself the sampling variance of g; corrected refit pending -- see the note in Text S2]"
 
 # Add observation number
 d$observation<-1:nrow(d)
@@ -153,7 +162,7 @@ dmoi<-
 # PI DIVERSITY
 dfpici<-compute_diversity_change(dfpi)
 # dfpici$pvalue<-compute_p_values_lowtest(dfpi$HedgesG, dfpi$HedgesG.err)$p_value
-dfpici$pvalue<-compute_p_values(dfpi$HedgesG, dfpi$HedgesG.err)$p_value
+dfpici$pvalue<-compute_p_values(dfpi$HedgesG, dfpi$HedgesG.se)$p_value
 dfpici$pvalue_signed<-dfpici$pvalue * dfpi$HedgesG/abs(dfpi$HedgesG)
 dfpici$pvalue_color<- dfpici$Percent.Change/abs(dfpici$Percent.Change) *as.numeric(dfpici$pvalue<0.05/nrow(dfpici))
   dfpici$pvalue_color[is.na(dfpici$pvalue_color)]<-0
@@ -165,10 +174,11 @@ dfpici$n1 <-dfpi$Recent.Sample.N
 # Add base pairs
 dfpici$totalbp<-ifelse(!is.na(dfpi$N.Loci), dfpi$N.Loci,dfpi$N.bp)
 # conservative p-value
-dfpici$pvalueconservative<-compute_p_values_conservative(dfpi$HedgesG, dfpi$HedgesG.err,dfpi$Early.Sample.N,dfpi$Recent.Sample.N)$p_value
+dfpici$pvalueconservative<-compute_p_values_conservative(dfpi$HedgesG, dfpi$HedgesG.se,dfpi$Early.Sample.N,dfpi$Recent.Sample.N)$p_value
 # Add back columns
 dfpici$HedgesG<-dfpi$HedgesG
 dfpici$HedgesG.err<-dfpi$HedgesG.err
+dfpici$HedgesG.se<-dfpi$HedgesG.se
 dfpici$Gen.interval<-dfpi$Gen.interval
 dfpici$N.Loci <-dfpi$N.Loci
 dfpici$Early.Sample.N <-dfpi$Early.Sample.N
@@ -190,7 +200,7 @@ dfpici$M.Year.Midpoint <- dfpi$Year.Midpoint-median(dfpi$Year.Midpoint)
 ############################
 # ALLELIC RICHNESS
 dfmci<-compute_diversity_change(dfm)
-dfmci$pvalue<-compute_p_values(g_values = dfm$HedgesG, g_se = dfm$HedgesG.err)$p_value
+dfmci$pvalue<-compute_p_values(g_values = dfm$HedgesG, g_se = dfm$HedgesG.se)$p_value
 dfmci$pvalue_signed<-dfmci$pvalue * dfm$HedgesG/abs(dfm$HedgesG)
 dfmci$pvalue_color<- dfmci$Percent.Change/abs(dfmci$Percent.Change) * as.numeric(dfmci$pvalue<0.05/nrow(dfmci))
   dfmci$pvalue_color[is.na(dfmci$pvalue_color)]<-0
@@ -202,10 +212,11 @@ dfmci$n1 <-dfm$Recent.Sample.N
 # Add base pairs
 dfmci$totalbp<-ifelse(!is.na(dfm$N.Loci), dfm$N.Loci,dfm$N.bp)
 # conservative p-value
-dfmci$pvalueconservative<-compute_p_values_conservative(dfm$HedgesG, dfm$HedgesG.err,dfm$Early.Sample.N,dfm$Recent.Sample.N)$p_value
+dfmci$pvalueconservative<-compute_p_values_conservative(dfm$HedgesG, dfm$HedgesG.se,dfm$Early.Sample.N,dfm$Recent.Sample.N)$p_value
 # Add back columns
 dfmci$HedgesG<-dfm$HedgesG
 dfmci$HedgesG.err<-dfm$HedgesG.err
+dfmci$HedgesG.se<-dfm$HedgesG.se
 dfmci$Gen.interval<-dfm$Gen.interval
 dfmci$N.Loci <-dfm$N.Loci
 dfmci$Early.Sample.N <-dfm$Early.Sample.N
@@ -227,10 +238,11 @@ dfmci$M.Year.Midpoint <- dfm$Year.Midpoint-median(dfm$Year.Midpoint)
 #####*********************************************************************######
 # also the complete two sets
 dmoip<-compute_diversity_change(dmoi)
-dmoip$pvalue<-compute_p_values(dmoi$HedgesG, dmoi$HedgesG.err)$p_value
+dmoip$pvalue<-compute_p_values(dmoi$HedgesG, dmoi$HedgesG.se)$p_value
 dmoip$pvalue_color<- dmoip$Percent.Change/abs(dmoip$Percent.Change) * as.numeric(dmoip$pvalue<0.05/nrow(dmoip))
 dmoip$HedgesG<-dmoi$HedgesG
 dmoip$HedgesG.err<-dmoi$HedgesG.err
+dmoip$HedgesG.se<-dmoi$HedgesG.se
 dmoi<-
   dmoi %>%
   mutate(Diversity.Metric = ifelse(Diversity.Type %in% c("A","AR"), "M", "π" ))
@@ -239,7 +251,7 @@ dmoip$Diversity.Metric = dmoi$Diversity.Metric
 
 # Also the original
 dp<-compute_diversity_change(d)
-dp$pvalue<-compute_p_values(g_values = d$HedgesG, g_se = d$HedgesG.err)$p_value
+dp$pvalue<-compute_p_values(g_values = d$HedgesG, g_se = d$HedgesG.se)$p_value
 dp$Diversity.Type <-d$Diversity.Type
 dp$Early.Sample.N <-d$Early.Sample.N
 dp$Recent.Sample.N <-d$Recent.Sample.N
@@ -301,6 +313,88 @@ table(as.numeric(dfpici$pvalue_color == -1),
 
 ```
 
+```{r s8_setup, echo=FALSE, message=FALSE, warning=FALSE}
+s8_root <- if (dir.exists(file.path(here::here(), "nullgeneticloss"))) here::here() else file.path(here::here(), "gendivmeta")
+s8_tmp  <- file.path(s8_root, "nullgeneticloss", "tmp")
+s8_rd   <- function(f) { f3 <- sub("_v2\\.csv$", "_v3.csv", f); p <- if (file.exists(file.path(s8_tmp, f3))) f3 else f; read.csv(file.path(s8_tmp, p), check.names = FALSE, stringsAsFactors = FALSE) }
+s8_v3   <- file.exists(file.path(s8_tmp, "micro_meta_summary_v3.csv"))  # per-locus (Shaw-scale) re-aggregation of the g statistics, if available
+s8_gnote <- if (s8_v3) "" else " [g-scale values pending per-locus re-aggregation]"
+s8_r0   <- function(x) floor(x + 0.5)  # round half up, so 12.5 prints as 13 as in the main text
+s8_fig  <- function(f) { p <- c(file.path(s8_root, "figs", f), file.path(s8_root, "nullgeneticloss", "figs", f)); p[file.exists(p)][1] }
+s8_f    <- function(x, d = 2) formatC(x, format = "f", digits = d)
+s8_sg   <- function(x, d = 2) sprintf("%+.*f", d, x)
+
+s8_summ <- s8_rd("micro_meta_summary_v2.csv")
+s8_anch <- s8_rd("micro_anchors_matched_v2.csv")
+s8_a    <- function(q) s8_anch$value[s8_anch$quantity == q]
+s8_iso  <- s8_rd("micro_isolines_v2.csv")
+s8_cor  <- s8_rd("micro_sim_vs_obs_correlation.csv")
+s8_cal  <- s8_rd("micro_calibration_saturation_v2.csv")
+s8_mcmc <- s8_rd("mcmc_null_stable_v2.csv")
+s8_tails <- s8_rd("smm_tail_summary.csv")
+s8_tgen  <- s8_rd("smm_tail_by_generation.csv")
+s8_pow   <- s8_rd("power_by_metric_v2.csv")
+s8_powe  <- s8_rd("power_empirical_by_metric_v2.csv")
+s8_nf    <- s8_rd("noise_floor_stats.csv")
+
+## eligible rows, recomputed from the data with the simulation's own filter (sim_msprime_micro.py)
+s8_d <- read.csv(file.path(s8_root, "Supporting Data 3 (systematic review dataset)- Final Dataset.csv"),
+                 check.names = TRUE, stringsAsFactors = FALSE)
+s8_num <- function(x) suppressWarnings(as.numeric(x))
+for (cc in c("Early.Diversity","Recent.Diversity","Early.Sample.N","Recent.Sample.N","N.Loci","Gen.interval","Early.Ne"))
+  s8_d[[cc]] <- s8_num(s8_d[[cc]])
+s8_elig <- s8_d %>%
+  dplyr::filter(Diversity.Type.Group %in% c("Group2","Group3"),
+                Early.Diversity >= 1e-4, Early.Diversity <= 0.99,
+                Recent.Diversity >= 1e-4, Recent.Diversity <= 0.99,
+                Early.Sample.N >= 2, Recent.Sample.N >= 2, N.Loci >= 1)
+s8_n_elig  <- nrow(s8_elig)
+s8_n_micro <- sum(s8_elig$Marker.Type.Grouped == "Microsatellite")
+s8_n_cap   <- sum(s8_elig$N.Loci > 50)
+s8_n_ne_all <- sum(!is.na(s8_d$Early.Ne))
+s8_n_ne_het <- sum(!is.na(s8_d$Early.Ne[s8_d$Diversity.Type.Group %in% c("Group2","Group3")]))
+s8_n_het    <- sum(s8_d$Diversity.Type.Group %in% c("Group2","Group3"))
+
+## stable-null bands (across Ne and replicates) on the two pooling scales
+s8_stab <- s8_summ[s8_summ$change_c == 0, ]
+s8_g_band   <- range(c(s8_stab$g_w_p025, s8_stab$g_w_p975))
+s8_pct_band <- range(c(s8_stab$pct_trim_p025, s8_stab$pct_trim_p975))
+s8_pct_mean_rng <- range(s8_stab$pct_trim_mean)
+s8_G_OBS <- s8_a("g_weighted_obs"); s8_P_OBS <- s8_a("pct_trim_obs")
+s8_iso_g   <- s8_iso[s8_iso$reference == "g_matched_obs", ]
+s8_iso_140 <- s8_iso[s8_iso$reference == "pct_minus1.40", ]
+s8_isov <- function(df, ne) { v <- df$decline_pct_at_ref[df$Ne_anc == ne]; if (length(v) == 0 || is.na(v)) "more than 99" else s8_f(v, 0) }
+s8_isocg <- s8_rd("mcmc_isoline_clean_v3_g_summary.csv")  # clean-row MCMC g iso-lines, per-locus (Shaw-scale) g
+s8_isocg_v <- function(ne) { r <- s8_isocg[s8_isocg$Ne_anc == ne & s8_isocg$reference == "g_m0.050", ]; if (ne >= 2000) paste0("at least ", s8_f(r$decline_linear, 0)) else s8_f(r$decline_linear, 0) }
+s8_cell <- function(ne, c, col) s8_summ[[col]][s8_summ$Ne_anc == ne & s8_summ$change_c == c]
+s8_mod  <- s8_summ[s8_summ$Ne_anc >= 500 & s8_summ$change_c %in% c(-0.25, -0.5), ]
+s8_ob <- s8_mcmc[s8_mcmc$kind == "observed_same_rows", ]
+s8_st <- s8_mcmc[s8_mcmc$kind == "simulated_stable", ]
+s8_nf1 <- s8_nf[s8_nf$subset == "G1+G2 (resultsNew N4)" & s8_nf$marker == "All markers" & s8_nf$gen_threshold == 1, ]
+s8_isoc <- s8_rd("mcmc_isoline_clean_v2_summary.csv")
+s8_mcc  <- s8_rd("mcmc_isoline_clean_v2.csv")
+s8_mcc_cell <- function(ne, c, col) s8_mcc[[col]][s8_mcc$Ne_anc == ne & s8_mcc$change_c == c]
+s8_isoc_v <- function(col, ne) s8_f(s8_isoc[[col]][s8_isoc$Ne_anc == ne], 0)
+s8_mcc_stable <- s8_mcc[s8_mcc$change_c == 0, ]
+## sampling-only detection floor from the per-row stable null (same loci scored at both times)
+s8_q <- s8_rd("smm_perrow_null_quantiles.csv"); s8_q$floor <- 2.8 * s8_q$sd_null
+## species counts for observations beyond the null AND significant by their own (corrected) error
+s8_tsp <- s8_rd("smm_tail_species.csv")
+s8_nsp <- function(tl, sig = TRUE) length(unique(s8_tsp$Binomen.rotl[s8_tsp$tail == tl & (if (sig) s8_tsp$bonferroni_significant else TRUE)]))
+s8_nboth_sig <- length(intersect(unique(s8_tsp$Binomen.rotl[s8_tsp$tail == "decline_beyond_null" & s8_tsp$bonferroni_significant]), unique(s8_tsp$Binomen.rotl[s8_tsp$tail == "increase_beyond_null" & s8_tsp$bonferroni_significant])))
+s8_nboth_any <- length(intersect(unique(s8_tsp$Binomen.rotl[s8_tsp$tail == "decline_beyond_null"]), unique(s8_tsp$Binomen.rotl[s8_tsp$tail == "increase_beyond_null"])))
+## mixture reading of the pooled value: fraction of populations collapsing by 90% that reproduces -1.40% (pooled mean ~ linear in that fraction)
+s8_fmix <- function(ne) 100 * 1.40 / abs(s8_mcc_cell(ne, -0.9, "pct_intercept_mean"))
+## mixture scenarios (R/15_mixture_scenarios.R): a fraction f of rows collapses by 90%, the rest stay stable; 90%-collapse cells are final and seeded
+s8_mix  <- s8_rd("mixture_scenarios_v2.csv");  s8_mix  <- s8_mix[s8_mix$collapse == -0.9, ]
+s8_mixs <- s8_rd("mixture_scenarios_v2_summary.csv"); s8_mixs <- s8_mixs[s8_mixs$collapse == -0.9, ]
+s8_mixv <- function(ne, rule, f, d = 1) { x <- s8_mix[s8_mix$Ne_anc == ne & s8_mix$rule == rule & abs(s8_mix$f - f) < 1e-9, ]; s8_sg(x$pct_mcmc_mean[1], d) }
+s8_mixf <- function(ne, rule) { v <- s8_mixs[["f_at_mcmc_m1.40"]][s8_mixs$Ne_anc == ne & s8_mixs$rule == rule]; if (length(v) == 0 || is.na(v)) "not reached" else paste0(round(100 * v), "%") }
+s8_mixfig <- s8_fig("mixture_scenarios_v2.pdf")
+s8_kakapo_sig <- any(grepl("Strigops", s8_tsp$Binomen.rotl) & s8_tsp$tail == "decline_beyond_null" & s8_tsp$bonferroni_significant)
+s8_kakapo_txt <- if (s8_kakapo_sig) "among them the kākāpō *Strigops habroptila* ($-33$% against a 5% null quantile of $-3.7$%)" else "the kākāpō *Strigops habroptila* ($-33$% against a 5% null quantile of $-3.7$%) exceeds the null by a wide margin but, with the corrected standard error, is not individually significant"
+```
+
 \clearpage
 
 ## Summary of key findings
@@ -310,7 +404,7 @@ Shaw et al. (2025) report a global decline in genetic diversity based on a meta-
 ```{r key_findings_data, echo=F, message=F, warning=F}
 pct_sub <- read.csv("tmp/ablation/pctchange_by_subset.csv")
 pct_piHe <- read.csv("tmp/ablation/pctchange_by_generation_piHe.csv")
-gen_binary_all <- read.csv("tmp/ablation/generation_binary_splits.csv")
+gen_binary_all <- read.csv(mevfix("tmp/ablation/generation_binary_splits.csv"))
 
 # Proportions at ≤2 gen
 n_le2_all <- gen_binary_all$N[gen_binary_all$label == "≤2 gen"]
@@ -319,17 +413,17 @@ n_le2_piHe <- pct_piHe$N[pct_piHe$label == "<=2 gen" & pct_piHe$split_type == "b
 pct_le2_piHe <- round(100 * n_le2_piHe / pct_sub$N[pct_sub$label == "pi+He (clean)"], 1)
 ```
 
-**1. The actual percentage diversity change is tiny and often non-significant.** Using percentage change---the biologically interpretable metric that directly connects to population genetic theory---the MCMCglmm estimate for nucleotide diversity and heterozygosity ($\pi$/He) is $\mathbf{-1.4}$\% [$-2.4$, $-0.4$\%] (pMCMC = 0.01; Table S5, model m2). For allelic richness (AR/A), it is $\mathbf{-0.2}$\% and *not significant* (pMCMC = 0.80). The simple arithmetic mean is actually *positive* for both metric groups (+1.0\% and +1.7\%). These are the raw numbers that should anchor the debate: not a standardized effect size (Hedges' g) whose biological meaning is ambiguous.
+**1. The actual percentage diversity change is tiny, and its sign depends on the class of estimator.** Using percentage change---the biologically interpretable metric that directly connects to population genetic theory---the hierarchical (MCMCglmm) estimate for nucleotide diversity and heterozygosity ($\pi$/He) is $\mathbf{-1.4}$\% [$-2.4$, $-0.4$\%] (pMCMC = 0.01; Table S7, model m2). For allelic richness (AR/A), it is $\mathbf{-0.2}$\% and *not significant* (pMCMC = 0.80). Hierarchical (random-effects) estimates are declines under every specification ($-0.8$ to $-1.4$\%, and $-4.2$\% when the intercept is evaluated at the mean rather than the median generation interval; significant in 24 of 32 specifications for $\pi$/He percentage change, Table S\ref{tab:model_ensemble}). The positive values come from fixed-effect-like weighting ($+0.16$\%, $+0.21$\%) and from the arithmetic mean ($+0.99$\% for $\pi$/He, $+1.65$\% for AR/A), which the matched simulation shows is biased upward by about $+0.2$ to $+0.3$\% under a stable population, which ignores the between-study heterogeneity that the data display (observed spread about 1.8 times the sampling null; Text S8), and which for $\pi$/He is positive only because of four observations that changed by more than 200\% (the trimmed mean is $-0.55$\%). These are the raw numbers that should anchor the debate: a decline of about one percent or less, small under every estimator and significant only under some, rather than a standardized effect size (Hedges' g) whose biological meaning is ambiguous.
 
-**2. Half the data shows no signal at all.** Approximately `r pct_le2_all`\% of all observations (`r format(n_le2_all, big.mark=",")`/`r format(nrow(d), big.mark=",")`) and `r pct_le2_piHe`\% of the clean $\pi$/He subset (`r n_le2_piHe`/`r pct_sub$N[pct_sub$label == "pi+He (clean)"]`) span ≤2 generations. For this majority of the data, neither Hedges' g ($g = -0.03$, pMCMC = 0.36) nor percentage change ($-0.5$\%, pMCMC = 0.16) is statistically significant. The decline signal is driven entirely by the minority of studies spanning many generations, where accumulated drift in populations that have experienced $N_e$ reductions can produce detectable $\pi$ changes. This confound cannot be removed by including generation interval as a covariate in the meta-regression.
+**2. Nearly half the data shows no signal at all.** Approximately `r pct_le2_all`\% of all observations (`r format(n_le2_all, big.mark=",")`/`r format(nrow(d), big.mark=",")`) and `r pct_le2_piHe`\% of the clean $\pi$/He subset (`r n_le2_piHe`/`r pct_sub$N[pct_sub$label == "pi+He (clean)"]`) span ≤2 generations. For these observations, neither Hedges' g ($g = -0.03$, pMCMC = 0.40) nor percentage change ($-0.5$\%, pMCMC = 0.16) is statistically significant. The decline signal is driven by the studies spanning many generations, where accumulated drift in populations that have experienced $N_e$ reductions can produce detectable $\pi$ changes. This confound cannot be removed by including generation interval as a covariate in the meta-regression.
 
-**3. The meta-analytic signal depends on which metrics are pooled.** The Shaw dataset includes 20+ diversity metric types that measure different properties of genetic variation. Allelic richness (AR/A) shows no significant decline ($g = -0.03$, pMCMC = 0.19; percentage change $= -0.2$\%, ns). Several metrics show significant *increases* (allele counts A, effective size Ne). The signal comes primarily from expected heterozygosity (He), which is theoretically *less* sensitive to bottlenecks than allelic richness---the opposite of what any coherent contraction scenario would predict.
+**3. The meta-analytic signal depends on which metrics are pooled.** The Shaw dataset includes 20+ diversity metric types that measure different properties of genetic variation. Allelic richness (AR/A) shows no significant decline ($g = -0.03$, pMCMC = 0.21; percentage change $= -0.2$\%, ns). The signal comes primarily from expected heterozygosity (He; weighted $g$ = −0.13), while nucleotide diversity $\pi$ shows no weighted-mean change and the allele-count metric A no significant change. Allelic richness should respond faster to contraction than heterozygosity, yet it shows no significant pooled decline; because per-study AR/A estimates are less precise than He estimates (median detection floor 43\% vs 38\%; Text S8), this contrast is weak evidence either way.
 
-**4. The MCMCglmm result depends on model specification: the best-fitting models are non-significant.** We fitted 32 MCMCglmm model variants crossing different priors (4), fixed effects (4), and random effects (4 structures) on the full Shaw dataset (Text S2). Of these 32 models, the **two best-fitting by DIC** include species (Binomen.rotl), Kingdom, and Marker.Type as random effects alongside PaperID---and both show a **non-significant** intercept. The Shaw model (PaperID only) ranks 17th by DIC. Across all metric types: the best-fitting model for $\pi$ Hedges' g (non-significant), for $M$ Hedges' g (10/32 significant, best model non-significant), for $\pi$ percentage change (best model non-significant), and for $M$ log ratio (0/32 significant). The reported significance of $g = -0.11$ is contingent on choosing one specific combination of prior and random effects that is not the best-fitting model.
+**4. The MCMCglmm result depends on the random-effect structure.** We fitted 32 MCMCglmm model variants crossing different priors (4), fixed effects (4), and random effects (4 structures) on the full Shaw dataset (Text S2). DIC is not comparable across prior families (it clusters by prior), so models are compared within a prior: with Shaw et al.'s weak prior, adding species (Binomen.rotl), Kingdom and Marker.Type as random effects alongside PaperID widens the intercept to g = $-0.28$ [$-0.75$, $+0.24$] (95\% HPI crosses zero), and the PaperID-only Shaw model is not the best-fitting specification within its prior family. Across the ensembles the pooled g is significant in 28 of 32 specifications on the full dataset, but in only 10 of 32 on the clean $\pi$/He subset (none of the models with a generation-interval covariate and richer random effects), 14 of 32 for AR/A g and 0 of 32 for the AR/A log ratio (Table S\ref{tab:model_ensemble}). The reported significance of $g = -0.11$ is therefore robust to the prior on the full dataset and fragile to the random-effect structure and to the subset of metrics analysed. All g-scale tables use refits in which Shaw et al.'s `HedgesG.err` column is treated as what it is, the sampling variance of g (Text S2 note).
 
-**5. Population genetic theory shows the metric pattern is inconsistent with contraction.** At mutation-drift equilibrium, a stable population has **zero** expected diversity change regardless of size---drift loss is exactly balanced by mutation. Any observed $\pi$ decline requires an actual reduction in $N_e$, and the transient is slow: even a 50\% $N_e$ reduction produces only −0.05\% $\pi$ change after 10 generations (Table S\ref{tab:transient_dynamics}). Moreover, under *any* contraction scenario, allelic richness declines **faster** than heterozygosity because rare alleles are lost first (Table S\ref{tab:contraction_sim}). The observed pattern ($\pi$/He declining, AR/A not) is the **opposite** of what contraction predicts. For a single study of typical size ($n = 40$ individuals, $L = 10$ loci) the sampling-only null distribution of Hedges' g has SD = 0.22, so an individual observation with $g \approx -0.06$ sits 0.27 SD from zero and is indistinguishable from noise. This applies to individual studies; the pooled mean has a much narrower null (finding 6).
+**5. Population genetic theory shows the metric pattern is inconsistent with contraction.** At mutation-drift equilibrium, a stable population has **zero** expected diversity change regardless of size---drift loss is exactly balanced by mutation. Any observed $\pi$ decline requires an actual reduction in $N_e$, and the transient is slow: even a 50\% $N_e$ reduction produces only −0.05\% $\pi$ change after 10 generations (Table S\ref{tab:transient_dynamics}). Under any contraction scenario allelic richness declines faster than heterozygosity because rare alleles are lost first (Table S\ref{tab:contraction_sim}); the observed pattern ($\pi$/He declining, AR/A not) runs against that expectation, but because AR/A is measured less precisely per study the contrast is weak evidence either way (finding 3). For a single study of typical size ($n = 40$ individuals, $L = 10$ loci) the sampling-only null distribution of Hedges' g has SD = 0.22, so an individual observation with $g \approx -0.13$ (the weighted mean for He) sits about 0.6 SD from zero and is indistinguishable from noise. This applies to individual studies; the pooled mean has a much narrower null (finding 6).
 
-**6. Simulating the meta-analysis on its own design shows that it recovers little signal from moderate declines and cannot return a decline magnitude.** I forward-simulated all 2,301 heterozygosity-type observations under their own sample sizes, numbers of loci, generation intervals and baseline diversities (microsatellite stepwise-mutation coalescent, one noisy realization per study; Text S8). For stable populations the pooled percentage change is $+0.1$ to $+0.3$\% at every ancestral $N_e$ from 100 to 10,000 (2.5--97.5\% range $-0.23$ to $+0.65$\%), and on the clean $\pi$/He rows of Text S2 its range is $-0.36$ to $+0.83$\%; the observed estimates ($-1.40$\% hierarchical model, $+0.99$\% arithmetic mean) fall on both sides of this range, so they are not sampling noise alone, and their sign depends on the estimator. A uniform 50\% decline of every population would be recovered as $-2.3$\% at $N_e = 100$, $-0.5$\% at 500 and about 0\% at 2,000 or more ($-1.8$\%, $-0.3$\% and about 0\% when the Text S2 hierarchical model is refitted on its own rows); declines of up to 25\% ($N_e = 500$), 50\% (2,000) and 90\% (10,000) cannot be distinguished from stability. The recovered effect is flat for moderate declines and then falls steeply, and where it falls depends on the unobserved $N_e$, which is reported for 4\% of observations: the observed estimates correspond to a uniform decline of about 20--45\% at $N_e = 100$ and 90--94\% at $N_e = 10{,}000$ (weighted $g$ on all rows; the $-1.40$\% estimate refitted with its own model on its own rows), so they cannot be converted into a decline magnitude. Whether the pooled value departs from a stable population depends on the estimator: the Shaw-style MCMCglmm intercepts on the same rows lie below all 60 stable replicates (which contain sampling noise only), the inverse-variance weighted $g$ lies just below the stable range, and the trimmed mean percentage change lies inside it. Per-study simulated and observed changes are uncorrelated ($|r| \leq 0.044$), and matched sampling noise reproduces about half of the observed per-study spread (SD 10--13\% vs 23\%).
+**6. Simulating the meta-analysis on its own design shows that it recovers little signal from moderate declines and cannot return a decline magnitude.** I forward-simulated all 2,301 heterozygosity-type observations under their own sample sizes, numbers of loci, generation intervals and baseline diversities (microsatellite stepwise-mutation coalescent, one noisy realization per study; Text S8). For stable populations the pooled percentage change is $+0.1$ to $+0.3$\% at every ancestral $N_e$ from 100 to 10,000 (2.5--97.5\% range $-0.23$ to $+0.65$\%); on the clean $\pi$/He rows of Text S2 its range is $-0.36$ to $+0.83$\% for the trimmed mean and $-0.26$ to $+0.96$\% for the Shaw-style hierarchical intercept (60 refits). The observed hierarchical estimate ($-1.40$\%) lies below both ranges and the trimmed observed mean on the same rows ($-0.55$\%) below the first, so the pooled decline is not sampling noise alone (the untrimmed arithmetic mean, $+0.99$\%, is positive only because of four observations that changed by more than 200\%). A uniform 50\% decline of every population would be recovered as $-2.3$\% at $N_e = 100$, $-0.5$\% at 500 and about 0\% at 2,000 or more ($-1.8$\%, $-0.3$\% and about 0\% when the Text S2 hierarchical model is refitted on its own rows); declines whose recovered value cannot be distinguished from stability extend to 25\% ($N_e = 500$), 75\% (2,000) and 90\% (10,000) on the percentage scale and to 50\% ($N_e = 100$), 75\% (500) and 90\% (2,000 and 10,000) on the weighted-$g$ scale`r s8_gnote`. The recovered effect is flat for moderate declines and then falls steeply, and where it falls depends on the unobserved $N_e$, which is reported for 4\% of observations: the $-1.40$\% estimate refitted with its own model on its own rows corresponds to a uniform decline of about 43\% at $N_e = 100$, 75\% at 500, 90\% at 2,000 and at least 93\% at 10,000, and equally to a mixture in which about a tenth of the populations collapse by 90\% at $N_e = 100$ (a third at $N_e = 500$) among otherwise stable ones; it cannot be converted into a magnitude of population decline. Whether the pooled value departs from a stable population depends on the estimator: the Shaw-style intercepts on the same rows lie below all 60 stable replicates (which contain sampling noise only), the inverse-variance weighted $g$ below it (no stable replicate is as negative), and the trimmed mean percentage change inside it`r s8_gnote`. Per-study simulated and observed changes are uncorrelated under every scenario, as expected when per-study noise dominates, and matched sampling noise reproduces about half of the observed per-study spread (SD 10--13\% vs 23\%, i.e. 20--30\% of the variance).
 
 The detailed analyses supporting these findings are presented below (Texts S1--S8).
 
@@ -473,11 +567,11 @@ dmoip<-
 
 p1<-
 ggplot(dmoip)+
-  geom_point(aes(y=1/HedgesG.err,x=HedgesG, color=Diversity.Metric),shape=16,alpha=0.5)+
+  geom_point(aes(y=1/HedgesG.se,x=HedgesG, color=Diversity.Metric),shape=16,alpha=0.5)+
   scale_y_log10()+
   theme(legend.position = "none")+
   # scale_color_brewer(type = "qual")+\
-  ylab("Hedgest g error inverse (1/SE effect size)")+
+  ylab("Precision of Hedges' g (1/SE)")+
   xlab("Hedgest g (effect size)")+
   scale_color_manual(values = c("M"="#8B008B" ,"π"="#468B00" ) )+
   theme_minimal(base_family = "Times New Roman")
@@ -603,7 +697,7 @@ $$\text{SE}\left[ \log\left( \frac{X}{Y} \right) \right] =\sqrt{\left( \frac{\te
 
 Summaries of $\pi$ change:\
 Median [IQR] Hedges g = `r printmedian(dfpi$HedgesG)` [ `r printIQR(dfpi$HedgesG)`]\
-Median [IQR] Error of Hedges g = `r printmedian(dfpi$HedgesG.err)` [ `r printIQR(dfpi$HedgesG.err)`]\
+Median [IQR] standard error of Hedges' g = `r printmedian(dfpi$HedgesG.se)` [ `r printIQR(dfpi$HedgesG.se)`] (Shaw et al.'s `HedgesG.err` column is the sampling variance of $g$; its square root is used as the standard error throughout)\
 Median [IQR] Percentage change = `r printmedian(dfpici$Percent.Change)`% [`r printIQR(dfpici$Percent.Change)`%]\
 Median [IQR] SE of Percentage change = `r printmedian(dfpici$SE.Percent.Change)`% [`r printIQR(dfpici$SE.Percent.Change)`%]\
 Mean Percentage change= `r printmean(dfpici$Percent.Change)`%\
@@ -611,7 +705,7 @@ Mean SE of Percentage change= `r printmean(dfpici$SE.Percent.Change)`%\
 
 Summaries of $M$ change:\
 Median [IQR] Hedges g = `r printmedian(dfm$HedgesG)` [ `r printIQR(dfm$HedgesG)`]\
-Median [IQR] Error of Hedges g = `r printmedian(dfm$HedgesG.err)` [ `r printIQR(dfm$HedgesG.err)`]\
+Median [IQR] standard error of Hedges' g = `r printmedian(dfm$HedgesG.se)` [ `r printIQR(dfm$HedgesG.se)`]\
 Median [IQR] Percentage change = `r printmedian(dfmci$Percent.Change)`% [`r printIQR(dfmci$Percent.Change)`%]\
 Median [IQR] SE of Percentage change = `r printmedian(dfmci$SE.Percent.Change)`% [`r printIQR(dfmci$SE.Percent.Change)`%]\
 Mean Percentage change= `r printmean(dfmci$Percent.Change)`%\
@@ -625,7 +719,7 @@ ggplot()+
   geom_hline(yintercept = 0, color='darkgrey', lty="dotted")+
   geom_vline(xintercept = 0, color='darkgrey', lty="dotted")+
   geom_segment(aes(
-                     y=HedgesG - 1.96*HedgesG.err, yend=HedgesG +  1.96*HedgesG.err,
+                     y=HedgesG - 1.96*HedgesG.se, yend=HedgesG +  1.96*HedgesG.se,
                      x=Percent.Change,xend=Percent.Change,
                      color=Diversity.Metric
                      ),alpha=0.25)+
@@ -739,10 +833,10 @@ posteriormcmc(subsetmodel)
 
 ```{r meta_hedge, echo=F,warning=F,message=FALSE}
 # Classic inverse variance test
-metazg<-metaztest(dfpici$HedgesG, dfpici$HedgesG.err )
+metazg<-metaztest(dfpici$HedgesG, dfpici$HedgesG.se )
 metazperc<-metaztest(dfpici$Percent.Change, dfpici$SE.Percent.Change)
 
-metazgall<-metaztest(d$HedgesG, d$HedgesG.err )
+metazgall<-metaztest(d$HedgesG, d$HedgesG.se )
 
 
 # MCMCglmm based metaregression
@@ -750,28 +844,25 @@ library(MCMCglmm)
 set.seed(20261024)
 rerun=FALSE  # set TRUE to refit; results then differ only at Monte-Carlo level (seeded)
 if(rerun){
-  mcmcgall<-metamcmc(d, variable="HedgesG", se="HedgesG.err")
+  # g models: mev must be the sampling VARIANCE; metamcmc() squares the column passed as se, so pass the SE (sqrt of HedgesG.err)
+  mcmcgall<-metamcmc(d, variable="HedgesG", se="HedgesG.se")
 
-  mcmcg<-metamcmc(dfpici, variable="HedgesG", se="HedgesG.err")
+  mcmcg<-metamcmc(dfpici, variable="HedgesG", se="HedgesG.se")
                      # nitt = 6000000, burnin = 200000, thin = 5000)
-  mcmcperc<-metamcmc(dfpici, variable="Percent.Change", se="SE.Percent.Change")
-                     # nitt = 6000000, burnin = 200000, thin = 5000)
-  # mcmcperconlydecline<-metamcmc(dfpici[dfpici$pvalue_color == -1, ], variable="Percent.Change", se="SE.Percent.Change")
-
   save(file = "tmp/mcmcgall.rda", mcmcgall)
   save(file = "tmp/mcmcg.rda", mcmcg)
-  save(file = "tmp/mcmcperc.rda", mcmcperc)
 }else{
   load(file = "tmp/mcmcgall.rda")
   load(file = "tmp/mcmcg.rda")
-  load(file = "tmp/mcmcperc.rda")
 }
+# the percentage-change model uses the studies' own errors (SE.Percent.Change) and is loaded from the seeded cache
+load(file = "tmp/mcmcperc.rda")
 
 ```
 
 ```{r meta_m_hedge, echo=F,warning=F,message=FALSE}
 # Classic inverse variance test
-mmetazg<-metaztest(dfmci$HedgesG, dfmci$HedgesG.err )
+mmetazg<-metaztest(dfmci$HedgesG, dfmci$HedgesG.se )
 mmetazperc<-metaztest(dfmci$Percent.Change, dfmci$SE.Percent.Change)
 
 
@@ -780,16 +871,13 @@ library(MCMCglmm)
 set.seed(20261024)
 rerun=FALSE  # set TRUE to refit; results then differ only at Monte-Carlo level (seeded)
 if(rerun){
-  mmcmcg<-metamcmc(dfmci, variable="HedgesG", se="HedgesG.err")
-                     # nitt = 6000000, burnin = 200000, thin = 5000)
-  mmcmcperc<-metamcmc(dfmci, variable="Percent.Change", se="SE.Percent.Change")
+  mmcmcg<-metamcmc(dfmci, variable="HedgesG", se="HedgesG.se")
                      # nitt = 6000000, burnin = 200000, thin = 5000)
   save(file = "tmp/mmcmcg.rda", mmcmcg)
-  save(file = "tmp/mmcmcperc.rda", mmcmcperc)
 }else{
   load(file = "tmp/mmcmcg.rda")
-  load(file = "tmp/mmcmcperc.rda")
 }
+load(file = "tmp/mmcmcperc.rda")
 
 ```
 
@@ -844,7 +932,7 @@ Several top models in both $\pi$ and $M$ percentage changes included non-signifi
 To illustrate the sensitivity of the MCMCglmm intercept to prior specification, we re-ran the Shaw model on the full dataset (N=4,023) with four different priors (Table S\ref{tab:prior_sensitivity}).
 
 ```{r tab:prior_sensitivity, echo=F, message=F, warning=F}
-prior_sens <- read.csv("tmp/ablation/prior_sensitivity_fulldata.csv")
+prior_sens <- read.csv(mevfix("tmp/ablation/prior_sensitivity_fulldata.csv"))
 prior_sens %>%
   mutate(across(c(intercept, lower, upper), ~round(., 3))) %>%
   mutate(significant = ifelse(significant, "*", "ns")) %>%
@@ -855,7 +943,7 @@ prior_sens %>%
   kable_styling(latex_options = c("striped", "hold_position"))
 ```
 
-The first three priors (default, no prior, regularizing) all yield similar intercepts around g = -0.117, indicating that as long as the random-effect variance is allowed to be large, the intercept stays near -0.11. However, the fixed-effect-like prior (V=1e-4, nu=100), which constrains the unexplained variance and forces estimates to rely more on observation-level measurement error, halves the intercept to g = -0.057 (still significant but substantially weaker). Notably, this prior has a considerably higher DIC, suggesting it fits the data less well---but this is expected when random effects absorb heterogeneity that the prior tries to constrain. The key takeaway is that the magnitude of the reported decline is sensitive to how much residual variance the model allocates to random effects vs. the intercept.
+The first three priors (default, no prior, regularizing) all yield similar intercepts around g = -0.12, indicating that as long as the random-effect variance is allowed to be large, the intercept stays near -0.11. However, the fixed-effect-like prior (V=1e-4, nu=100), which constrains the unexplained variance and forces estimates to rely more on observation-level measurement error, halves the intercept to g = -0.057 (still significant but substantially weaker). Notably, this prior has a considerably higher DIC, suggesting it fits the data less well---but this is expected when random effects absorb heterogeneity that the prior tries to constrain. The key takeaway is that the magnitude of the reported decline is sensitive to how much residual variance the model allocates to random effects vs. the intercept.
 
 #### *All Shaw data effect size*
 
@@ -868,7 +956,7 @@ if(RERUN){
   
 }else{
   
-  model_results<-read.csv(file = "tmp/metareg_model_results_hedge_alldata.csv")  %>%
+  model_results<-read.csv(file = mevfix("tmp/metareg_model_results_hedge_alldata.csv"))  %>%
     arrange(-center)
 }
 
@@ -887,12 +975,12 @@ model_results %>%
 
 ```
 
-The exact model from Shaw et al. ("mshaw1\_pweak") recapitulates the found g=-0.11 reported in their paper. The four prior families in these ensembles are MCMCglmm's default (no explicit prior, "none"), the weak inverse-Wishart prior used by Shaw et al. ($V = 1$, $\nu = 0.002$ for the residual and each random effect), a regularizing prior ($\nu = 10$) and a fixed-effect-like prior ($\nu = 100$) that constrains the random-effect variances; the sensitivity of hierarchical-model intercepts to variance priors is discussed by Gelman (<https://doi.org/10.1214/06-BA117A>). We note that the fixed effect of generation interval is non-significant, indicating that with increasing generation interval there is a positive trend in the effect size.
+The exact model from Shaw et al. ("mshaw1\_pweak"), with the measurement-error variance passed correctly, gives g = −0.121 [−0.176, −0.065] on the full dataset, which recapitulates the g = −0.11 [−0.15, −0.07] reported in their paper. On the clean subsets the same specification gives −0.236 [−0.330, −0.140] for $\pi$/He and −0.147 [−0.248, −0.046] for AR/A; because its covariates are Z-scored these are intercepts at the mean generation interval (6.5 generations), and the median-centred versions (mshaw2) are not significant on either subset (−0.018 [−0.064, +0.028] and −0.033 [−0.090, +0.024]). The four prior families in these ensembles are MCMCglmm's default (no explicit prior, "none"), the weak inverse-Wishart prior used by Shaw et al. ($V = 1$, $\nu = 0.002$ for the residual and each random effect), a regularizing prior ($\nu = 10$) and a fixed-effect-like prior ($\nu = 100$) that constrains the random-effect variances; the sensitivity of hierarchical-model intercepts to variance priors is discussed by Gelman (<https://doi.org/10.1214/06-BA117A>). We note that the fixed effect of generation interval is non-significant, indicating that with increasing generation interval there is a positive trend in the effect size.
 
-A critical observation from this ensemble of 32 models: **the two best-fitting models by DIC are both non-significant**. These are models m6\_pweak and m6\_none, which include species identity (Binomen.rotl), Kingdom, and Marker.Type as additional random effects alongside PaperID. When species-level heterogeneity is properly accounted for, the intercept widens to g = −0.25 $\pm$ 0.47 (95% HPI crosses zero). The Shaw model, which only includes PaperID as a random effect, ranks 17th by DIC. Similarly, models m5\_pweak and m5\_none (PaperID + Kingdom + Binomen.rotl, without Marker.Type) yield g $\approx$ −0.03 $\pm$ 0.27 (non-significant). This pattern holds across metrics: for $\pi$ Hedges' g, $M$ Hedges' g, $\pi$ percentage change, and $M$ log ratio, the best-fitting model is consistently non-significant. The reported significance of the global decline thus depends on the specific choice to use only PaperID as a random effect, which ignores substantial heterogeneity among species, taxonomic groups, and marker technologies.
+The ensemble shows how strongly the intercept depends on the random-effect structure. DIC values cluster by prior family (around −4852, 6371, 6460 and 6778 for the four priors), so DIC is comparable only within a prior. Within Shaw et al.'s weak prior, the models that add species identity (Binomen.rotl), Kingdom and Marker.Type as random effects alongside PaperID (m6\_pweak; m6\_none under the default prior) widen the intercept to g = −0.28 [−0.75, +0.24] (95% HPI crosses zero), and models m5\_pweak and m5\_none (PaperID + Kingdom + Binomen.rotl) give g = −0.04 [−0.27, +0.30] (non-significant); the PaperID-only Shaw model is never the best-fitting specification within its prior family. The pooled g is nevertheless significant in 28 of 32 specifications on the full dataset (Table S\ref{tab:model_ensemble}; the Shaw model ranks 18th by DIC among them), in 10 of 32 on the clean $\pi$/He subset (every random-effect model with a generation-interval covariate, m3--m6, is non-significant there) and in 14 of 32 on clean AR/A (where the fixed-effect-like prior produces small significant declines of about −0.04): the reported significance is robust to the prior on the full dataset and fragile to the random-effect structure and to the subset, which is where heterogeneity among species, taxonomic groups and marker technologies enters. On the clean subsets DIC is not comparable across prior families at all (the fixed-effect-like and regularizing priors return DIC values near −4,750 that are a fitting artefact of a residual variance fixed near zero), so only within-family comparisons are reported. Note on the measurement-error term: Shaw et al.'s `HedgesG.err` column is the sampling variance of g, and an earlier version of these g-scale ensembles and ablations had passed its square to MCMCglmm; all g-scale tables in this document now come from refits with the variance passed correctly (`model-mcmc-mevfix.R`, `model-mcmc-alldataset-mevfix.R`, `analysis-ablation-mevfix.R`, `analysis-ablation-generations-mevfix.R`). The weak-prior hierarchical intercepts barely moved (their estimated residual variance is as large as the median measurement variance), whereas quantities that depend directly on the per-observation error did: the inverse-variance weighted g of the clean $\pi$/He rows is +0.004 ± 0.009 (not significant) rather than an implausibly precise +0.01, per-study significance falls from about 10% to about 3% of observations, the fixed-effect-like-prior intercepts on $\pi$/He collapse to about 0.00 ± 0.01, and the clean $\pi$/He g ensemble has 10 of 32 significant specifications. The percentage-change and log-ratio ensembles use the studies' own errors and are unaffected.
 
 ```{r shawmodel, eval=T, warning=FALSE, echo=FALSE}
-load("tmp/mshaw.rda")
+load(if (file.exists("tmp/mshaw_mevfix.rda")) "tmp/mshaw_mevfix.rda" else "tmp/mshaw.rda")  # Shaw-specification model refitted with mev = sampling variance (A5)
 summary(mshaw)$solutions %>% 
   kable(caption = "Shaw meta-regression summary.",
 )
@@ -901,7 +989,7 @@ summary(mshaw)$solutions %>%
 Exclusion of the key diversity variables makes the Shaw model non-significant.
 
 ```{r shawmodelonepi, eval=T, warning=FALSE, echo=FALSE}
-load("tmp/mshawnopim.rda")
+load(if (file.exists("tmp/mshawnopim_mevfix.rda")) "tmp/mshawnopim_mevfix.rda" else "tmp/mshawnopim.rda")
 summary(mshawnopim)$solutions %>%
   kable(caption = "Shaw meta-regression summary excluding π and M.",
 )
@@ -911,11 +999,11 @@ summary(mshawnopim)$solutions %>%
 ```{r tab:model_ensemble_summary, echo=F, message=F, warning=F}
 # Cross-metric model ensemble summary
 ensemble_files <- list(
-  "Hedges g (all data)" = "tmp/metareg_model_results_hedge_alldata.csv",
-  "Hedges g (pi/He)" = "tmp/metareg_model_results_hedge.csv",
-  "Hedges g (AR/A)" = "tmp/metareg_model_results_hedge_m.csv",
-  "% change (pi)" = "tmp/metareg_model_results_deltaSE.csv",
-  "% change (M)" = "tmp/metareg_model_results_deltaSE_m.csv",
+  "Hedges g (all data)" = mevfix("tmp/metareg_model_results_hedge_alldata.csv"),
+  "Hedges g (pi/He)" = mevfix("tmp/metareg_model_results_hedge.csv"),
+  "Hedges g (AR/A)" = mevfix("tmp/metareg_model_results_hedge_m.csv"),
+  "% change (pi)" = "tmp/metareg_model_results.csv",
+  "% change (M)" = "tmp/metareg_model_results_m.csv",
   "Log ratio (pi)" = "tmp/metareg_model_results_logratio.csv",
   "Log ratio (M)" = "tmp/metareg_model_results_logratio_m.csv"
 )
@@ -930,6 +1018,7 @@ ensemble_summary <- do.call(rbind, lapply(names(ensemble_files), function(nm) {
       Metric = nm,
       N_models = nrow(dd),
       N_sig = sum(dd$significant),
+      N_sig_neg = sum(dd$significant & dd$center < 0),
       Pct_sig = round(100 * sum(dd$significant) / nrow(dd)),
       Best_DIC_model = best$label,
       Best_sig = best$significant,
@@ -942,12 +1031,12 @@ ensemble_summary <- do.call(rbind, lapply(names(ensemble_files), function(nm) {
 ensemble_summary %>%
   mutate(Best_sig = ifelse(Best_sig, "Yes", "No")) %>%
   kable("latex", booktabs = TRUE, escape = TRUE,
-        caption = "Model ensemble summary across 32 MCMCglmm specifications per metric. For each metric/outcome, we report how many of 32 models show significant decline, whether the best-fitting model (lowest DIC) is significant, and where the Shaw model ranks by DIC. \\label{tab:model_ensemble}",
-        col.names = c("Outcome", "Models", "N sig.", "\\% sig.", "Best DIC model", "Best sig.?", "Shaw DIC rank")) %>%
+        caption = "Model ensemble summary across 32 MCMCglmm specifications per metric (percentage-change rows from the main model files, Tables S7 and S10; the delta-method SE variants are in Tables S8 and S11). For each outcome: number of the 32 models whose intercept is significant in either direction, number significant and negative, whether the lowest-DIC model is significant, and the Shaw model's DIC rank (DIC is comparable only within a prior family). \\label{tab:model_ensemble}",
+        col.names = c("Outcome", "Models", "N sig. (either sign)", "N sig. decline", "\\% sig.", "Best DIC model", "Best sig.?", "Shaw DIC rank")) %>%
   kable_styling(latex_options = c("striped", "hold_position"), font_size = 9)
 ```
 
-This ensemble analysis reveals that the reported significance of global genetic diversity decline is not robust to reasonable model specification choices. For allelic richness ($M$), the log-ratio outcome yields 0/32 significant models, and the percentage change yields only 10/32. For nucleotide diversity ($\pi$), the best-fitting model is consistently non-significant across all three outcome types. The Shaw model (PaperID only, weak prior) is never the best-fitting specification---it systematically underestimates the heterogeneity that richer random-effect structures capture.
+The ensemble shows how strongly significance depends on the outcome, the metric and the random-effect structure. For allelic richness ($M$), the log-ratio outcome yields 0/32 significant models and the percentage change 10/32 (9 of them declines); for $\pi$/He percentage change 24/32 specifications are significant, 17 as declines and 7 as increases (the increases come from the fixed-effect-like prior), and for Hedges' g 28/32 (all data), 10/32 (clean $\pi$/He) and 14/32 (clean AR/A) are significant declines. Within each prior family the lowest-DIC model is non-significant for every $\pi$ outcome, and the Shaw model (PaperID only, weak prior) is never the best-fitting specification within its family---richer random-effect structures capture heterogeneity that it attributes to the intercept.
 
 #### *Average genetic diversity* $\pi$ percent change
 
@@ -1182,10 +1271,10 @@ model_results %>%
 To systematically evaluate the robustness of the decline signal reported by Shaw et al., we conducted ablation experiments that progressively filter the dataset. Each subset was analyzed with the arithmetic mean of Hedges' g, inverse-variance weighted z-test, and MCMCglmm Bayesian meta-regression using the Shaw prior (V=1, nu=0.002).
 
 ```{r load_ablation_results, echo=F, message=F, warning=F}
-abl <- read.csv("tmp/ablation/ablation_results.csv")
-met <- read.csv("tmp/ablation/per_metric_results.csv")
-gen_binary <- read.csv("tmp/ablation/generation_binary_splits.csv")
-gen_quartile <- read.csv("tmp/ablation/generation_quartile_splits.csv")
+abl <- read.csv(mevfix("tmp/ablation/ablation_results.csv"))
+met <- read.csv(mevfix("tmp/ablation/per_metric_results.csv"))
+gen_binary <- read.csv(mevfix("tmp/ablation/generation_binary_splits.csv"))
+gen_quartile <- read.csv(mevfix("tmp/ablation/generation_quartile_splits.csv"))
 ```
 
 ```{r tab:ablation_results, echo=F}
@@ -1203,7 +1292,7 @@ abl %>%
 Key findings from the ablation experiments (Table S\ref{tab:ablation_results}):
 
 - **Full dataset (N=4,023)**: MCMCglmm g = -0.117 [-0.169, -0.066], pMCMC = 0.001. This recapitulates Shaw et al. However, only 52.1% of studies show negative Hedges' g, barely different from 50/50.
-- **AR/A only (N=999)**: g = -0.034 [-0.081, +0.017], pMCMC = 0.188. Allelic richness metrics show **no significant decline**.
+- **AR/A only (N=999)**: g = `r sprintf('%.3f', abl$mcmc_mean[abl$ablation=='6_AR_A_only'])` [`r sprintf('%.3f', abl$mcmc_lower[abl$ablation=='6_AR_A_only'])`, `r sprintf('%+.3f', abl$mcmc_upper[abl$ablation=='6_AR_A_only'])`], pMCMC = `r sprintf('%.2f', abl$mcmc_pMCMC[abl$ablation=='6_AR_A_only'])`. Allelic richness metrics show **no significant decline**.
 - **Group 3 only (Ho, etc., N=893)**: g = +0.003 [-0.043, +0.048], pMCMC = 0.898. **No decline signal.**
 - **Combined clean ($\pi$/He + AR/A, nuclear, 2-timepoint, non-domesticated, N=1,726)**: g = -0.084 [-0.138, -0.044], pMCMC = 0.001. Signal weakens substantially compared to full data.
 
@@ -1248,7 +1337,7 @@ ggplot(met_plot, aes(x = wt_mean, y = reorder(label, wt_mean), fill = fill_color
   )
 ```
 
-The heterogeneity across metrics is striking. Metrics that decline significantly (He, AR, Ho) coexist with metrics that *increase* significantly (A, Ne). Nucleotide diversity $\pi$---arguably the most fundamental population genetic parameter---shows essentially no weighted-mean change (g = +0.002). This heterogeneity undermines the interpretation of a single pooled estimate across all metric types, and motivates focusing on percentage change for the well-established metrics ($\pi$, He, AR, A) separately.
+The heterogeneity across metrics is striking. The inverse-variance weighted g is `r sprintf('%+.3f', met$wt_mean[met$metric=='He'])` for He (`r ifelse(met$wt_sig[met$metric=='He'], 'significant', 'not significant')`), `r sprintf('%+.3f', met$wt_mean[met$metric=='AR'])` for AR (`r ifelse(met$wt_sig[met$metric=='AR'], 'significant', 'not significant')`), `r sprintf('%+.3f', met$wt_mean[met$metric=='A'])` for A (`r ifelse(met$wt_sig[met$metric=='A'], 'significant', 'not significant')`) and `r sprintf('%+.3f', met$wt_mean[met$metric=='Ne'])` for Ne (`r ifelse(met$wt_sig[met$metric=='Ne'], 'significant', 'not significant')`); nucleotide diversity $\pi$---arguably the most fundamental population genetic parameter---shows essentially no weighted-mean change (g = `r sprintf('%+.3f', met$wt_mean[met$metric=='pi'])`, `r ifelse(met$wt_sig[met$metric=='pi'], 'significant', 'not significant')`), and significant increases remain only for minor composite metrics. This heterogeneity undermines the interpretation of a single pooled estimate across all metric types, and motivates focusing on percentage change for the well-established metrics ($\pi$, He, AR, A) separately.
 
 #### Percentage change for key metrics
 
@@ -1270,11 +1359,11 @@ pct_sub %>%
 
 Several observations emerge from these percentage change analyses:
 
-- **$\pi$/He (clean, N=910)**: The MCMCglmm posterior mean is −1.40% [−2.40, −0.36], pMCMC = 0.01 (Table S5, model m2; the independent chain of the ablation table above gives −1.38% [−2.44, −0.36], the difference being Monte-Carlo error)---a significant but tiny decline. However, the arithmetic mean is *positive* (+0.99%) and non-significant, and only 55% of studies show negative changes.
+- **$\pi$/He (clean, N=910)**: The MCMCglmm posterior mean is −1.40% [−2.40, −0.36], pMCMC = 0.01 (Table S7, model m2; the independent chain of the ablation table above gives −1.38% [−2.44, −0.36], the difference being Monte-Carlo error)---a significant but tiny decline. However, the arithmetic mean is *positive* (+0.99%) and non-significant, and only 55% of studies show negative changes.
 - **AR/A (clean, N=760)**: The MCMCglmm estimate is −0.23% [−2.08, +1.65], pMCMC = 0.80---**not significant**. Allelic richness, which is more sensitive to bottlenecks than $\pi$ in population genetic theory, shows no detectable decline, although its per-study estimates are also less precise than those of He (Text S8).
 - **All data (N=3,397)**: The MCMCglmm estimate is +3.89% [−0.69, +8.35], pMCMC=0.094---not significant, and the point estimate is *positive*, driven by the heterogeneity of pooling 20+ metric types.
 
-These percentage changes are the biologically meaningful quantities. A −1.4% decline in $\pi$/He, even taken at face value, corresponds to extremely modest demographic perturbations under population genetic models (Text S4). The non-significant result for AR/A is inconsistent with the theoretical expectation that allelic richness should be *more* sensitive to population decline than heterozygosity, but AR/A studies are not better powered than He studies (median detection floor 43% vs 38%; Text S8), so this contrast is weak evidence either way.
+These percentage changes are the biologically meaningful quantities. A −1.4% decline in $\pi$/He is a small number, but under population genetic models it is not a modest demographic event: within the typical study interval it requires either a severe contraction (to about 3% of $N_0$ within 10 generations from $N_0 = 10{,}000$) or a small population (Text S4, S8). The non-significant result for AR/A is inconsistent with the theoretical expectation that allelic richness should be *more* sensitive to population decline than heterozygosity, but AR/A studies are not better powered than He studies (median detection floor 43% vs 38%; Text S8), so this contrast is weak evidence either way.
 
 ### Generation interval stratification
 
@@ -1348,10 +1437,10 @@ gen_binary %>%
 
 The generation interval stratification reveals a striking pattern:
 
-- **Studies spanning ≤2 generations (N=1,950, i.e. 48.5% of the dataset)**: MCMCglmm g = -0.029, pMCMC = 0.362. **No decline signal.** Nearly half the dataset shows no evidence of genetic diversity loss.
-- **Studies spanning ≤1 generation (N=1,203, 29.9%)**: MCMCglmm g = -0.006, pMCMC = 0.876. Essentially zero.
-- **Studies spanning >2 generations (N=2,073, 51.5%)**: MCMCglmm g = -0.199, pMCMC = 0.001. The entire decline signal comes from this subset, where drift has had time to act.
-- **Quartile analysis**: The lowest quartile (Q1, median 0.27 generations, N=1,017) shows g = +0.025 (non-significant), while the highest quartile (Q4, median 20 generations, N=1,005) shows g = -0.257 (significant).
+- **Studies spanning ≤2 generations (N=1,950, i.e. 48.5% of the dataset)**: MCMCglmm g = -0.028, pMCMC = 0.40. **No decline signal.** Nearly half the dataset shows no evidence of genetic diversity loss.
+- **Studies spanning ≤1 generation (N=1,203, 29.9%)**: MCMCglmm g = -0.013, pMCMC = 0.75. Essentially zero.
+- **Studies spanning >2 generations (N=2,073, 51.5%)**: MCMCglmm g = -0.213 [-0.291, -0.131]. The decline signal comes from this subset, where drift has had time to act.
+- **Quartile analysis**: The lowest quartile (Q1, median 0.27 generations, N=1,017) shows g = +0.024 (non-significant), while the highest quartile (Q4, median 20 generations, N=1,005) shows g = -0.264 (significant); the two middle quartiles are also significant (Q2 -0.123, Q3 -0.093).
 - The proportion of negative studies increases monotonically from Q1 (45.1%) to Q4 (58.5%).
 
 This is consistent with population genetic theory: after a reduction in $N_e$, diversity loss through drift accumulates over generations ($X_\pi = 1-(1-1/(2N))^t$ in the mutation-free limit; Text S4). A decline signal confined to studies spanning many generations is the expected signature of drift in populations whose $N_e$ has been reduced, and it does not require a *global* decline: a stable population at mutation--drift equilibrium has zero expected change regardless of $N_e$ (Text S4, Text S8), so the signal must come from the subset of populations that have contracted, or from study-level differences that grow with the time between samples.
@@ -1423,7 +1512,7 @@ These results underscore that the small (≈1--2%) percentage decline in $\pi$/H
 
 ### Test per-study statistical differences: are there more or less positive trends?
 
-Is the distribution of Hedge's g significantly different from zero for a given study? To test this, we follow a t-statistic distribution, which is the expected for Hedge's g . In addition we also conduct the test with a Gaussian distribution (which may be more akin to the meta-regression modeling, but this Normal distribution causes less significant results than t-distribution because is wider and thus more conservative). Figure S\ref{fig:significanceplot} shows all studies ranked by $-log_{10}(p)$ of Hedge's g test per study, which has a substantial inflation. Figure \ref{fig:qq} shows the inflation of P-values assuming Hedges'g follow a t-distribution, making our detection of significant effects anti-conservative.
+Shaw et al.'s `HedgesG.err` column is the sampling variance of $g$ (it equals $(n_1+n_2)/(n_1 n_2) + g^2/[2(n_1+n_2)]$ with their per-locus sample sizes for 99.9% of rows); I use its square root as the standard error of each observation. Is the distribution of Hedge's g significantly different from zero for a given study? To test this, we follow a t-statistic distribution, which is the expected for Hedge's g . In addition we also conduct the test with a Gaussian distribution (which may be more akin to the meta-regression modeling, but this Normal distribution causes less significant results than t-distribution because is wider and thus more conservative). Figure S\ref{fig:significanceplot} shows all studies ranked by $-log_{10}(p)$ of Hedge's g test per study, which has a substantial inflation. Figure \ref{fig:qq} shows the inflation of P-values assuming Hedges'g follow a t-distribution, making our detection of significant effects anti-conservative.
 
 ```{r check_significance_up_low , eval=T, echo=F}
 # Example counts
@@ -1532,7 +1621,19 @@ gbtest<-binom.test(positive, total_significant, p = 0.5, alternative = "two.side
 
 
 gbtestall<- binom.test(sum(d$HedgesG<0,na.rm = T), sum(!is.na(d$HedgesG)),
-                       p = 0.5, alternative = "less")
+                       p = 0.5, alternative = "two.sided")
+# Direction tests on the raw sign of g (two-sided), excluding g = 0
+sg_ok <- !is.na(d$HedgesG) & d$HedgesG != 0
+sg_rows <- binom.test(sum(d$HedgesG[sg_ok] < 0), sum(sg_ok), p = 0.5, alternative = "two.sided")
+sg_pap <- d[sg_ok, ] %>% dplyr::group_by(PaperID) %>% dplyr::summarise(fneg = mean(HedgesG < 0), .groups = "drop")
+sg_papers <- binom.test(sum(sg_pap$fneg > 0.5), sum(sg_pap$fneg != 0.5), p = 0.5, alternative = "two.sided")
+sg_spp <- d[sg_ok, ] %>% dplyr::group_by(Binomen.rotl) %>% dplyr::summarise(mg = mean(HedgesG), .groups = "drop")
+sg_species <- binom.test(sum(sg_spp$mg < 0), nrow(sg_spp), p = 0.5, alternative = "two.sided")
+sg_strat <- function(lo, hi) { s <- sg_ok & !is.na(d$Gen.interval) & d$Gen.interval > lo & d$Gen.interval <= hi
+  c(pct = 100*mean(d$HedgesG[s] < 0), p = binom.test(sum(d$HedgesG[s] < 0), sum(s), p = 0.5, alternative = "two.sided")$p.value, n = sum(s)) }
+sg_le1 <- sg_strat(-Inf, 1); sg_gt10 <- sg_strat(10, Inf)
+sg_pi_ok <- !is.na(dfpici$Percent.Change) & dfpici$Percent.Change != 0
+sg_pi <- binom.test(sum(dfpici$Percent.Change[sg_pi_ok] < 0), sum(sg_pi_ok), p = 0.5, alternative = "two.sided")
 
 #######
 # # Check without family wise correction
@@ -1552,13 +1653,13 @@ gbtestall<- binom.test(sum(d$HedgesG<0,na.rm = T), sum(!is.na(d$HedgesG)),
 
 ```
 
-We also test this with all the data points from Shaw et al (`r nrow(dp)`) to make sure this is not a subset effect:
+We also test this with all the data points from Shaw et al (`r nrow(dp)`), among the observations whose Hedges' g is individually significant after Bonferroni correction:
 
--   *For all dataset*\
+-   *For all dataset (individually significant observations only)*\
     Prob. success (i.e. positive vs negative) = `r gbtest$estimate`\
     P value = `r gbtest$p.value`
 
-In addition, I compute the same binomial test without test statistics. Simply, count how many studies have Hedges' g (effect size) that is negative (`r sum(d$HedgesG<0,na.rm = T)`) out of all the dataset (`r sum(!is.na(d$HedgesG))`) and ask whether this is different from 50/50. There is no significant divergence from 50/50, with estimate `r gbtestall$estimate` and P-value=`r gbtestall$p.value`.
+The raw direction of change is a different question. Counting every observation with a non-zero Hedges' g, `r format(sum(d$HedgesG[sg_ok] < 0), big.mark=",")` of `r format(sum(sg_ok), big.mark=",")` (`r round(100*sg_rows$estimate, 1)`%) are negative, a small but significant excess of declines over increases (two-sided binomial $P$ = `r signif(sg_rows$p.value, 2)`; `r round(100*gbtestall$estimate, 1)`% negative when $g = 0$ is counted as non-negative, $P$ = `r signif(gbtestall$p.value, 2)`). The excess is also present when papers (`r round(100*sg_papers$estimate)`% of `r sg_papers$parameter` papers with a majority of negative observations, $P$ = `r signif(sg_papers$p.value, 2)`) or species (`r round(100*sg_species$estimate)`% of `r sg_species$parameter` species with a negative mean $g$, $P$ = `r signif(sg_species$p.value, 2)`) are the units, and in the clean $\pi$/He subset (`r round(100*sg_pi$estimate, 1)`% of `r sg_pi$parameter` observations with a negative percentage change, $P$ = `r signif(sg_pi$p.value, 2)`). It is absent in observations spanning at most one generation (`r round(sg_le1["pct"], 1)`% negative, $P$ = `r signif(sg_le1["p"], 2)`, n = `r format(sg_le1["n"], big.mark=",")`) and largest beyond ten generations (`r round(sg_gt10["pct"], 1)`%, $P$ = `r signif(sg_gt10["p"], 2)`, n = `r sg_gt10["n"]`), matching the generation-interval stratification above. In short: among observations with a statistically significant change, declines and increases are equally frequent; across all observations declines are slightly more frequent, and the excess grows with the generation interval.
 
 ```{r fig:fig_change_pi, echo=FALSE, warning=FALSE, error=FALSE, message=FALSE, fig.height=3, fig.width=6, fig.cap="Relationship between raw values of diversity change π and Hedge's g significance.\\label{fig:significanceplot}"}
 
@@ -1622,7 +1723,7 @@ ggplot()+
   geom_hline(yintercept = 0, color='darkgrey')+
   geom_vline(xintercept = 0, color='darkgrey')+
   geom_segment(aes(
-                     x=HedgesG - 1.96*HedgesG.err,xend=HedgesG +  1.96*HedgesG.err,
+                     x=HedgesG - 1.96*HedgesG.se,xend=HedgesG +  1.96*HedgesG.se,
                      y=Percent.Change,yend=Percent.Change,
                      color=factor(pvalue_color)
                      ))+
@@ -1738,7 +1839,7 @@ The number of significant decline cases in $\pi$ (`r sum(as.numeric(dfpici$pvalu
 plota<-
 ggplot(dfpici)+
   # geom_hline(yintercept = 0, color='darkgrey')+
-  geom_segment(aes(y=dfpi$HedgesG - 1.96*dfpi$HedgesG.err,yend=dfpi$HedgesG +  1.96*dfpi$HedgesG.err,
+  geom_segment(aes(y=dfpi$HedgesG - 1.96*dfpi$HedgesG.se,yend=dfpi$HedgesG +  1.96*dfpi$HedgesG.se,
                    # size=-log10(pvalue+1e-17),
                    x=dfpi$Interval+0.1,
                    xend=dfpi$Interval+0.1,
@@ -1805,7 +1906,7 @@ ggplot(dfpici)+
 plotc<-
 ggplot(dfpici)+
   # geom_hline(yintercept = 0, color='darkgrey')+
-  geom_segment(aes(y=dfpi$HedgesG - 1.96*dfpi$HedgesG.err,yend=dfpi$HedgesG +  1.96*dfpi$HedgesG.err,
+  geom_segment(aes(y=dfpi$HedgesG - 1.96*dfpi$HedgesG.se,yend=dfpi$HedgesG +  1.96*dfpi$HedgesG.se,
                    # size=-log10(pvalue+1e-17),
                    x=dfpi$Gen.interval+0.1,
                    xend=dfpi$Gen.interval+0.1,
@@ -2281,15 +2382,15 @@ ggplot(dfpici)+
 p2<-
   ggplot(dfpici)+
     # geom_hline(yintercept = 0, color='darkgrey')+
- geom_segment(aes(y=dfpi$HedgesG - 1.96*dfpi$HedgesG.err,yend=dfpi$HedgesG +  1.96*dfpi$HedgesG.err,
+ geom_segment(aes(y=dfpi$HedgesG - 1.96*dfpi$HedgesG.se,yend=dfpi$HedgesG +  1.96*dfpi$HedgesG.se,
                      # size=-log10(pvalue+1e-17),
-                     x=HedgesG.err,
-                     xend=HedgesG.err,
+                     x=HedgesG.se,
+                     xend=HedgesG.se,
                      color=factor(pvalue_color)
                      ))+
   geom_point(aes(y=dfpi$HedgesG,
                    size=-log10(pvalue+1e-17),
-                   x=HedgesG.err,
+                   x=HedgesG.se,
                    color=factor(pvalue_color)
                    ),shape=16
                )+
@@ -2306,7 +2407,7 @@ p2<-
     # scale_y_continuous(breaks = seq(-200,+400,by=50), labels = paste(seq(-200,+400,by=50),"%"))+
     # coord_cartesian(ylim=c(-200,400),)  +
     ylab("Hedges' g")+
-    xlab(TeX("Hedges' g error"))+
+    xlab(TeX("Hedges' g standard error"))+
     # xlab("")+
     theme_minimal(base_family = "Times New Roman")+
     # scale_x_reverse()+
@@ -2486,13 +2587,13 @@ tmp<-
 Binom_est<-apply(tmp,1,FUN = function(i){
   suc=as.numeric(i[4]) %>% abs
   tot=as.numeric(i[3]) %>% abs
-  binom.test(x=suc, n=tot, p = 0.5, alternative = "less")$estimate
+  binom.test(x=suc, n=tot, p = 0.5, alternative = "two.sided")$estimate
   })
 
 Binom_p<-apply(tmp,1,FUN = function(i){
   suc=as.numeric(i[4])
   tot=as.numeric(i[3])
-  binom.test(x=suc, n=tot, p = 0.5, alternative = "less")$p.value
+  binom.test(x=suc, n=tot, p = 0.5, alternative = "two.sided")$p.value
   })
 
 tmp$Binom_est<-Binom_est
@@ -2512,7 +2613,7 @@ ggplot(tmp)+
 
 ```
 
-Of `r nrow(tmp)` species with multiple populations sampled and significant trends, none had a ratio of negative trends (decline) vs positive trend (increase) that was significant under a Binomial test of expected 50/50% probability.
+Of `r nrow(tmp)` species with multiple populations sampled and at least one individually significant trend, `r sum(tmp$Binom_p < 0.05)` had a ratio of significant negative (decline) to positive (increase) trends that differed from 50/50 under a two-sided binomial test ($P < 0.05$, uncorrected).
 
 \clearpage
 
@@ -2574,7 +2675,7 @@ Moreover, the generation interval stratification of percentage change (Text S2) 
 
 In summary, the directly measured percentage diversity changes are tiny (−1.4% for $\pi$/He, non-significant for AR/A) and consistent with localized demographic scenarios affecting a subset of species over multiple generations---not a universal global trend. The arithmetic mean is actually *positive* for both $\pi$/He (+0.99%) and AR/A (+1.65%), highlighting how the MCMCglmm result depends on the weighting and random-effect structure rather than reflecting a robust central tendency.
 
-Text S8 provides a forward check on these inverse calculations. Simulating the entire dataset under its own design and refitting the Text S2 model on its own rows under each simulated decline, places the $-1.40$% estimate on an iso-line of about 43% true decline at $N_e = 100$, 75% at 500, 90% at 2,000 and 94% at 10,000, assuming a uniform decline of every population (Text S8), in agreement with the requirement derived here that a $-1.4$% change within 10 generations needs a ~96% reduction from $N_0 = 10{,}000$ (Table S\ref{tab:transient_dynamics}). The analytic tables and the simulation agree that the reported effect, read as a population decline, implies either small populations or near-total collapse.
+Text S8 provides a forward check on these inverse calculations. Simulating the entire dataset under its own design and refitting the Text S2 model on its own rows under each simulated decline, places the $-1.40$% estimate on an iso-line of about 43% true decline at $N_e = 100$, 75% at 500, 90% at 2,000 and at least 93% at 10,000, assuming a uniform decline of every population (Text S8), in agreement with the requirement derived here that a $-1.4$% change within 10 generations needs a ~96% reduction from $N_0 = 10{,}000$ (Table S\ref{tab:transient_dynamics}). The analytic tables and the simulation agree that the reported effect, read as a population decline, implies either small populations or near-total collapse.
 
 ### Population genetics null expectations
 
@@ -2603,7 +2704,7 @@ kable(transient_wide, "latex", booktabs = TRUE, escape = FALSE,
   kable_styling(latex_options = c("striped", "hold_position"), font_size = 9)
 ```
 
-Table S\ref{tab:transient_dynamics} demonstrates that over short timescales (1--50 generations), even large reductions in $N_e$ produce negligible $\pi$ changes: a 50\% $N_e$ reduction produces only −0.05\% $\pi$ change after 10 generations. To produce the observed −1.4\% $\pi$/He loss within 10 generations would require a 96.6\% reduction in $N_e$ (from 10{,}000 to 343)---a near-total population collapse. Over longer timescales (1{,}000 generations), a 20\% $N_e$ reduction produces −1.2\% change, but such timescales far exceed the span of most studies in the dataset. The matched simulation reaches the same conclusion for $N_e = 10{,}000$: the Text S2 estimate is reproduced only by a decline of about 94% (Text S8). Where the main text and scenario 1b use the mutation-free transient $\pi_t = \pi_0(1-1/2N)^t$ to infer bottleneck sizes, the $N_1$ it returns is an upper bound on the surviving population, i.e. a lower bound on the severity of the required contraction: with mutation included the loss after $t$ generations is multiplied by $(1 - N_1/N_0)$, so the same observed loss requires a smaller $N_1$. For the strong contractions considered here ($N_1/N_0 \ll 1$) the correction is small.
+Table S\ref{tab:transient_dynamics} demonstrates that over short timescales (1--50 generations), even large reductions in $N_e$ produce negligible $\pi$ changes: a 50\% $N_e$ reduction produces only −0.05\% $\pi$ change after 10 generations. To produce the observed −1.4\% $\pi$/He loss within 10 generations would require a 96.6\% reduction in $N_e$ (from 10{,}000 to 343)---a near-total population collapse. Over longer timescales (1{,}000 generations), a 20\% $N_e$ reduction produces −1.2\% change, but such timescales far exceed the span of most studies in the dataset. The matched simulation reaches the same conclusion for $N_e = 10{,}000$: the Text S2 estimate is reproduced only by a decline of at least 93% (Text S8). Where the main text and scenario 1b use the mutation-free transient $\pi_t = \pi_0(1-1/2N)^t$ to infer bottleneck sizes, the $N_1$ it returns is an upper bound on the surviving population, i.e. a lower bound on the severity of the required contraction: with mutation included the loss after $t$ generations is multiplied by $(1 - N_1/N_0)$, so the same observed loss requires a smaller $N_1$. For the strong contractions considered here ($N_1/N_0 \ll 1$) the correction is small.
 
 #### Metric inconsistency: $\pi$/He vs. allelic richness
 
@@ -2616,17 +2717,18 @@ sim_subset <- sim_results %>%
   dplyr::filter(t == 10) %>%
   mutate(He_pct = round(mean_He_pct, 2),
          M_pct = round(mean_M_pct, 1),
-         ratio = round(ratio_M_He, 1)) %>%
-  dplyr::select(N0, N1, pct_Ne_reduction, He_pct, M_pct, ratio)
+         M_excess = round(mean_M_pct - mean_M_pct[pct_Ne_reduction == 1], 1)) %>%
+  dplyr::select(N0, N1, pct_Ne_reduction, He_pct, M_pct, M_excess)
+M_base10 <- round(sim_results$mean_M_pct[sim_results$t == 10 & sim_results$pct_Ne_reduction == 1], 1)
 kable(sim_subset, "latex", booktabs = TRUE, escape = FALSE,
-      caption = "Wright-Fisher bottleneck simulation: percentage change in heterozygosity ($H_e$) and allelic richness ($M$) after 10 generations at reduced $N_e$ ($N_0 = 10{,}000$; 200 replicates, 20 loci per replicate, $\\theta = 2$). In all scenarios, $|M_{\\text{change}}| \\gg |H_e{}_{\\text{change}}|$, confirming that allelic richness is always more sensitive to contraction. The observed pattern (pi/He declining, AR/A not) is the opposite. \\label{tab:contraction_sim}",
+      caption = paste0("Wright-Fisher bottleneck simulation without mutation: percentage change in heterozygosity ($H_e$) and allelic richness ($M$) after 10 generations at reduced $N_e$ ($N_0 = 10{,}000$; 200 replicates, 20 loci per replicate, $\\theta = 2$). Because the simulation has no mutation, $M$ also falls at an essentially constant size through the loss of the rarest alleles: the 1\\% row (", M_base10, "\\%) is that baseline, and the last column gives the change in excess of it, which is the part attributable to the contraction. $H_e$ barely moves in any scenario, so allelic richness is the more sensitive metric throughout. \\label{tab:contraction_sim}"),
       col.names = c("$N_0$", "$N_1$", "\\% $N_e$ reduction",
                      "$H_e$ change (\\%)", "$M$ change (\\%)",
-                     "$|M/H_e|$ ratio")) %>%
+                     "$M$ change in excess of the 1\\% row (\\%)")) %>%
   kable_styling(latex_options = c("striped", "hold_position"), font_size = 9)
 ```
 
-Table S\ref{tab:contraction_sim} confirms this through Wright-Fisher forward simulation: under a 50\% $N_e$ reduction over 10 generations, $H_e$ declines by only 0.07\% while allelic richness declines by 22.6\% (a ratio $>$ 300$\times$). Even under extreme contraction (99\% $N_e$ loss), allelic richness is ≈13$\times$ more sensitive than $H_e$. The observed pattern in the Shaw data---$\pi$/He shows significant decline (−1.4\%) while AR/A does not (−0.2\%, non-significant)---is the **opposite** of what any contraction scenario predicts. If the observed signal reflected true population decline, allelic richness should be declining *faster* than heterozygosity, not slower.
+Table S\ref{tab:contraction_sim} illustrates this with a Wright-Fisher forward simulation without mutation: under a 50\% $N_e$ reduction over 10 generations, $H_e$ declines by only 0.07\% while allelic richness declines by 22.6\%, of which about 17 points also occur at an essentially constant size (the mutation-free loss of the rarest alleles; 1\% row), leaving an excess of about 6 points attributable to the contraction. Under extreme contraction (99\% $N_e$ loss) the excess is about 45 points against a 4.9\% loss of $H_e$. The observed pattern in the Shaw data---$\pi$/He shows a small significant decline (−1.4\%) while AR/A does not (−0.2\%, non-significant)---runs against this expectation, but allelic richness is also measured less precisely per study, so the contrast is weak evidence either way (below).
 
 This metric inconsistency has two potential explanations: (i) the $\pi$/He signal is driven by study design, sampling, or model specification rather than true population contraction; or (ii) allelic richness, whose relative sampling error per study is somewhat larger than that of $H_e$ (median detection floor 43% versus 38%; Text S8, Table S\ref{tab:s8_power}), lacks the power to detect a change of this size---although, as Text S8 shows, neither metric has it.
 
@@ -2636,9 +2738,9 @@ This metric inconsistency has two potential explanations: (i) the $\pi$/He signa
 null_g <- read.csv("tmp/popgen_null/null_g_distribution.csv")
 ```
 
-Under pure sampling noise (no true population change), the null distribution of Hedges' g for typical study parameters ($n = 40$ individuals per timepoint, $L = 10$ loci) has a standard deviation of `r round(null_g$sd_g, 3)` and a 95\% range of [`r round(null_g$q025, 3)`, `r round(null_g$q975, 3)`]. An individual observation with $g \approx -0.06$ (the weighted mean for He) is only `r round(abs(-0.06) / null_g$sd_g, 2)` standard deviations from zero in this single-study null; no individual study of typical size can resolve an effect of this magnitude. The meta-analytic significance comes from aggregating many such studies, and the relevant null for the pooled mean is correspondingly narrower.
+Under pure sampling noise (no true population change), the null distribution of Hedges' g for typical study parameters ($n = 40$ individuals per timepoint, $L = 10$ loci) has a standard deviation of `r round(null_g$sd_g, 3)` and a 95\% range of [`r round(null_g$q025, 3)`, `r round(null_g$q975, 3)`]. An individual observation with $g \approx -0.13$ (the inverse-variance weighted mean for He) is only `r round(abs(-0.13) / null_g$sd_g, 2)` standard deviations from zero in this single-study null; no individual study of typical size can resolve an effect of this magnitude. The meta-analytic significance comes from aggregating many such studies, and the relevant null for the pooled mean is correspondingly narrower.
 
-The matched simulation of the full dataset (Text S8) provides that pooled null directly. Replicate meta-analyses of stable populations, each row simulated with its own sample sizes, loci, generation interval and baseline heterozygosity under a stepwise-mutation model, give an inverse-variance weighted $g$ between $-0.013$ and $+0.019$ (SD 0.009) and a trimmed mean percentage change between $-0.23$ and $+0.65$% (2.5--97.5% ranges over replicates and ancestral $N_e$ of 100--10,000). On the same 2,299 rows the observed weighted $g$ is $-0.022$, the Shaw-style MCMCglmm intercept is $-0.054$ and the trimmed mean percentage change is $+0.61$%, so the pooled estimate departs from the stable range under two of the three estimators. None of these values converts into a decline magnitude: the weighted $g$ of $-0.022$ corresponds to a true decline of 22%, 47%, 75% or 91% at $N_e$ = 100, 500, 2,000 or 10,000 (assuming a uniform decline of every population), and for $N_e \geq 500$ declines of 25--50% are recovered as $|g| \leq 0.023$. At the level of individual rows the matched null reproduces roughly half of the observed spread (SD 10--13% simulated vs 23% observed; IQR 4--5% vs 12%), and simulated and observed per-row changes are uncorrelated ($|r| \leq 0.044$ in every scenario): per-study trends are noise-dominated, and the pooled mean is small and demographically non-identifiable.
+The matched simulation of the full dataset (Text S8) provides that pooled null directly. Replicate meta-analyses of stable populations, each row simulated with its own sample sizes, loci, generation interval and baseline heterozygosity under a stepwise-mutation model, give an inverse-variance weighted $g$ between `r s8_sg(s8_g_band[1], 3)` and `r s8_sg(s8_g_band[2], 3)` and a trimmed mean percentage change between `r s8_sg(s8_pct_band[1], 2)` and `r s8_sg(s8_pct_band[2], 2)`% (2.5--97.5% ranges over replicates and ancestral $N_e$ of 100--10,000). On the same `r format(s8_a("N_rows"), big.mark=",")` rows the observed weighted $g$ is `r s8_f(s8_G_OBS, 3)`, the Shaw-style MCMCglmm intercept is `r s8_f(s8_ob$mcmc_g, 3)` and the trimmed mean percentage change is `r s8_sg(s8_P_OBS, 2)`%, so the pooled estimate departs from the stable range under two of the three estimators`r s8_gnote`. None of these values converts into a decline magnitude: the weighted $g$ corresponds to a true decline of `r s8_isov(s8_iso_g, 100)`%, `r s8_isov(s8_iso_g, 500)`%, `r s8_isov(s8_iso_g, 2000)`% or `r s8_isov(s8_iso_g, 10000)`% at $N_e$ = 100, 500, 2,000 or 10,000 (assuming a uniform decline of every population), and declines of up to 25% at $N_e = 500$, 75% at 2,000 and 90% at 10,000 on the percentage scale (50%, 75% and 90% at $N_e$ = 100, 500 and 2,000--10,000 on the weighted-$g$ scale) are not distinguishable from stability. At the level of individual rows the matched null reproduces roughly half of the observed spread (SD 10--13% simulated vs 23% observed; IQR 4--5% vs 12%, i.e. 20--30% of the variance), and simulated and observed per-row changes are uncorrelated under every scenario, as expected when per-study noise dominates: per-study trends are noise-dominated, and the pooled mean is small and demographically non-identifiable.
 
 #### GDAR exponent sensitivity
 
@@ -2742,7 +2844,7 @@ if(SAVEPLOTS){
 ```
 
 The high noise is likely due to the small sampling sizes:\
-Present sampling median n0=`r printmedian(as.numeric(dfpicisubset$Early.Sample.N))`\
+Present sampling median n0=`r printmedian(as.numeric(dfpicisubset$Early.Sample.N))` (matched $\pi$/He subset used in this figure)\
 Present sampling median n1=`r printmedian(as.numeric(dfpicisubset$Recent.Sample.N))`\
 Number of markers median L=`r printmedian(as.numeric(dfpicisubset$totalbp))`\
 
@@ -2871,7 +2973,7 @@ extrememeanchangeexcess<-
 
 ```
 
-Taking this sequence-based grid null at face value, `r extremestudies` of `r nrow(mss)` matched observations change beyond its 5% tail (`r extrememeanchange`% observed versus `r extrememeanchangenull`% expected). The grid, however, treats each marker as a single biallelic site and is therefore too noisy for the microsatellite He observations that make up 84% of the clean $\pi$/He set (746 of 892); for He rows I built a design-matched null by simulating each study's own number of loci and sampled individuals at its two sampling times under a stepwise mutation model in a stable population (Text S8; `nullgeneticloss/R/11_smm_perrow_null_tails.R`; 300 realizations per observation, pooled over ancestral $N_e$ of 100--10,000 because the per-row quantiles barely depend on $N_e$). Against this null, 217 of 892 He observations (24%; 129 species) fell below their 5% quantile and 140 (16%; 83 species) above their 95% quantile, about five and three times the chance expectation (Fig. S\ref{fig:smm_null}, Table S\ref{tab:smm_tails}). Observations spanning $\leq 1$ generation, where demographic change is negligible by construction, show the same excess in both directions (19% below, 16% above; binomial $P = 0.50$), so most of the excess reflects technical and study-level variance rather than demography; the excess of declines over increases appears only in multi-generation studies (32% vs 13% beyond 10 generations, $P < 0.001$; Fig. S\ref{fig:smm_strata}). Pure sampling reproduces about half of the observed spread (observed/null interquartile ratio 1.8). Only 37 observations (24 species) declined beyond the null and were also significant by their reported errors, among them the kākāpō *Strigops habroptila* ($-33$% against a 5% null quantile of $-3.7$%); 30 observations (20 species) increased beyond the null. Pooling one realization per observation 300 times, the stable-population average percentage change of the 901 clean $\pi$/He observations ranges from $-0.36$ to $+0.83$% (trimmed arithmetic mean; median $-0.17$ to $+0.16$%). The arithmetic mean of the observed rows ($+0.99$%) lies above this range and the MCMCglmm estimate ($-1.40$%) below it, so the sign of the pooled estimate depends on the averaging method (Text S8). The stable-population null for the arithmetic mean percentage change is biased upward by about $+0.2$ to $+0.3$% ($E[(R-E)/E] > 0$ when $E$ is noisy); the median is unbiased.
+The sequence-based grid null above treats each marker as a single biallelic site and is about five times too wide for the microsatellite He observations that make up 84% of the clean $\pi$/He set (746 of 892; median 95% half-width 15.8% against 3.0% under a stepwise-mutation null), so I do not report tail counts against it; for He rows I built a design-matched null by simulating each study's own number of loci and sampled individuals at its two sampling times under a stepwise mutation model in a stable population (Text S8; `nullgeneticloss/R/11_smm_perrow_null_tails.R`; 300 realizations per observation, pooled over ancestral $N_e$ of 100--10,000 because the per-row quantiles barely depend on $N_e$). Against this null, 217 of 892 He observations (24%; 129 species) fell below their 5% quantile and 140 (16%; 83 species) above their 95% quantile, about five and three times the chance expectation (Fig. S\ref{fig:smm_null}, Table S\ref{tab:smm_tails}). Observations spanning $\leq 1$ generation, where demographic change is negligible by construction, show the same excess in both directions (19% below, 16% above; binomial $P = 0.50$), so most of the excess reflects technical and study-level variance rather than demography; the excess of declines over increases appears only in multi-generation studies (32% vs 13% beyond 10 generations, $P < 0.001$; Fig. S\ref{fig:smm_strata}). Pure sampling reproduces about half of the observed spread (observed/null interquartile ratio 1.8). Only `r s8_tails$lower_sig_bonf[s8_tails$set=="He_all" & s8_tails$null=="SMM"]` observations (`r s8_nsp("decline_beyond_null")` species) declined beyond the null and were also significant by their own reported errors (with the corrected standard error); `r s8_kakapo_txt`; `r s8_tails$upper_sig_bonf[s8_tails$set=="He_all" & s8_tails$null=="SMM"]` observations (`r s8_nsp("increase_beyond_null")` species) increased beyond the null and were significant. Pooling one realization per observation 300 times, the stable-population average percentage change of the 901 clean $\pi$/He observations ranges from $-0.36$ to $+0.83$% (trimmed arithmetic mean; median $-0.17$ to $+0.16$%). With the null's own trimming ($|\%| < 200$) the observed mean of these rows is $-0.55$% and the MCMCglmm estimate is $-1.40$%, both below this range; the untrimmed arithmetic mean ($+0.99$%) is positive only because of four observations that changed by more than 200% (Text S8). The stable-population null for the arithmetic mean percentage change is biased upward by about $+0.2$ to $+0.3$% ($E[(R-E)/E] > 0$ when $E$ is noisy); the median is unbiased.
 
 ```{r null_expectation_sampling, echo=F, warning=F,error=F, eval=T, message=F}
 REDO=F
@@ -2901,7 +3003,7 @@ if(REDO){
 
 Bootstrapping 1,000 times one grid-null simulation per observation gives a 95% range of the average π% change of `r paste(round(quantile(changesamples, c(0.025, 0.975)), 2), collapse = " to ")`% (sequence-based grid, π and He rows matched to it); the design-matched stable null for the clean π/He rows is given above.
 
-The reason observations are very noisy is because the median sampling effort in Shaw is $n_0$=`r printmedian(as.numeric(dfpi$Early.Sample.N))` ,$n_1$=`r printmedian(as.numeric(dfpi$Recent.Sample.N))`, and the median number of loci is $L$=`r printmedian(as.numeric(dfpi$N.Loci))`. Fig. \ref{fig:SAMPLE_panmictic_noise_grid} shows the results of standard deviation of percent diversity change (%π) in a population of constant size sampled two times, in a grid of values from 5 individuals to 10,000 individuals, and a number of markers 1 to 1M. The median values of Shaw are marked in green, and indicate that the median error rate is over 10%, just as we see in the data.
+The reason observations are very noisy is because the median sampling effort in Shaw (all $\pi$/He observations) is $n_0$=`r printmedian(as.numeric(dfpi$Early.Sample.N))` ,$n_1$=`r printmedian(as.numeric(dfpi$Recent.Sample.N))`, and the median number of loci is $L$=`r printmedian(as.numeric(dfpi$N.Loci))`. Fig. \ref{fig:SAMPLE_panmictic_noise_grid} shows the results of standard deviation of percent diversity change (%π) in a population of constant size sampled two times, in a grid of values from 5 individuals to 10,000 individuals, and a number of markers 1 to 1M. The median values of Shaw are marked in green, and indicate that the median error rate is over 10%, just as we see in the data.
 
 ```{r minimum_sample_size,  echo=F, warning=F,error=F, eval=T, message=F, fig.width=5,fig.height=3.5, fig.cap="Expected noise in percent diversity change π% with different ssample sizes \\label{fig:null_sampling}"}
 # sims<-read.csv("pi_grid_simulation_results_realistic_loci.csv")
@@ -2978,11 +3080,11 @@ neededseq1perc<-
   
 ```
 
-Based on Fig. S\ref{fig:null_sampling}, the expected error for 50% of the Shaw dataset is a minimum of `r valueerrormedian`%, and for 75% percentile of the dataset a minimum of `r valueerror75`%. This grid is sequence-based (each marker a single biallelic site); for the He studies the design-matched per-study 95% sampling half-width has a median of 6.7% (61% of studies above ±5%, 33% above ±10%; Text S8).
+Based on Fig. S\ref{fig:null_sampling}, the expected error for 50% of the Shaw dataset is a minimum of `r round(valueerrormedian)`%, and for 75% percentile of the dataset a minimum of `r round(valueerror75)`%. This grid is sequence-based (each marker a single biallelic site); for the He studies the design-matched per-study 95% sampling half-width has a median of 6.7% (61% of studies above ±5%, 33% above ±10%; Text S8).
 
 #### *Allelic richness* $M$  
 
-Allelic richness $M$ is expected to be more sensitive to sampling noise than $\pi$ under the null scenario. While $\pi$ (or $He$) is a function of intermediate-frequency alleles that are reliably captured even at modest sample sizes, $M$ counts the total number of distinct alleles, which includes rare alleles that may be missed entirely when sample sizes are small. In population genetic theory, the expected number of alleles recovered from a sample of $n$ individuals drawn from a population with $M$ alleles with frequencies $p_i$ is $E[M_n] = M - \sum_{i=1}^{M}(1-p_i)^{2n}$. This shows that rare alleles (small $p_i$) are exponentially likely to be absent from small samples. For the typical study in the Shaw dataset (sample sizes of 20--50 individuals, 10--20 microsatellite loci), the probability of missing alleles with frequency <5% is substantial (>35% for $n=20$). Consequently, differences in allelic richness between time points may reflect sampling variability in capturing rare alleles rather than genuine biological change. This is a well-known issue in population genetics, and rarefaction methods are used to partially address it, but the underlying sensitivity remains. Given that our ablation experiments in Text S2 show that AR/A metrics produce a *non-significant* decline (MCMCglmm g = -0.034, pMCMC = 0.19), the null hypothesis that observed allelic richness changes are driven by sampling noise cannot be rejected. Per study, allelic richness is also not better powered than heterozygosity (median detection floor 43% vs 38%; Text S8).
+Allelic richness $M$ is expected to be more sensitive to sampling noise than $\pi$ under the null scenario. While $\pi$ (or $He$) is a function of intermediate-frequency alleles that are reliably captured even at modest sample sizes, $M$ counts the total number of distinct alleles, which includes rare alleles that may be missed entirely when sample sizes are small. In population genetic theory, the expected number of alleles recovered from a sample of $n$ individuals drawn from a population with $M$ alleles with frequencies $p_i$ is $E[M_n] = M - \sum_{i=1}^{M}(1-p_i)^{2n}$. This shows that rare alleles (small $p_i$) are exponentially likely to be absent from small samples. For the typical study in the Shaw dataset (sample sizes of 20--50 individuals, 10--20 microsatellite loci), the probability of missing alleles with frequency <5% is substantial (>35% for $n=20$). Consequently, differences in allelic richness between time points may reflect sampling variability in capturing rare alleles rather than genuine biological change. This is a well-known issue in population genetics, and rarefaction methods are used to partially address it, but the underlying sensitivity remains. Given that our ablation experiments in Text S2 show that AR/A metrics produce a *non-significant* decline (MCMCglmm g = -0.033, pMCMC = 0.21), the null hypothesis that observed allelic richness changes are driven by sampling noise cannot be rejected. Per study, allelic richness is also not better powered than heterozygosity (median detection floor 43% vs 38%; Text S8).
 
 \clearpage
 
@@ -2990,7 +3092,7 @@ Allelic richness $M$ is expected to be more sensitive to sampling noise than $\p
 
 #### *Average genetic diversity* $\pi$  
 
-Based on population evolutionary genetic theory, in the **Mathematical Appendix**, we show that the expected relative $\pi$% change (or the fraction change, $X_\pi$, which is more mathematically convenient) from a reduction of $N_0$ to $N_1$ within a generation is null. The only reason genetic diversity may change as a subsample of a population is due to sampling noise or if for some reason the remaining fraction of the population is more related to each other. This affects a fraction of the dataset: `r table(dfpici$Gen.interval<1)['TRUE']` observations, `r clean(100*table(dfpici$Gen.interval<1)["TRUE"]/nrow(dfpici))`%. The results in Fig. \ref{fig:SAMPLE_panmictic_noise_grid}, corroborate the classic observation that substantial losses (\~5%) of genetic diversity are not expected unless the bottleneck in a species is \<\<100 individuals. **Consistent with this theoretical prediction, our generation interval stratification in Text S2 shows that studies spanning ≤1 generation exhibit zero average decline (MCMCglmm g = -0.006, pMCMC = 0.88)**, confirming that sub-generation sampling is dominated by measurement noise rather than biological signal. NB. Fig. \ref{fig:SAMPLE_panmictic_noise_grid}: A jitter of 0.1N units was added for visualization. Min value of bottleneck truncated to 10M. Positive trend % of genetic diversity collapsed to 0%.\
+Based on population evolutionary genetic theory, in the **Mathematical Appendix**, we show that the expected relative $\pi$% change (or the fraction change, $X_\pi$, which is more mathematically convenient) from a reduction of $N_0$ to $N_1$ within a generation is null. The only reason genetic diversity may change as a subsample of a population is due to sampling noise or if for some reason the remaining fraction of the population is more related to each other. This affects a fraction of the dataset: `r table(dfpici$Gen.interval<1)['TRUE']` observations, `r clean(100*table(dfpici$Gen.interval<1)["TRUE"]/nrow(dfpici))`%. The results in Fig. \ref{fig:SAMPLE_panmictic_noise_grid}, corroborate the classic observation that substantial losses (\~5%) of genetic diversity are not expected unless the bottleneck in a species is \<\<100 individuals. **Consistent with this theoretical prediction, our generation interval stratification in Text S2 shows that studies spanning ≤1 generation exhibit zero average decline (MCMCglmm g = -0.013, pMCMC = 0.75)**, confirming that sub-generation sampling is dominated by measurement noise rather than biological signal. NB. Fig. \ref{fig:SAMPLE_panmictic_noise_grid}: A jitter of 0.1N units was added for visualization. Min value of bottleneck truncated to 10M. Positive trend % of genetic diversity collapsed to 0%.\
 
 ```{r scenario1a_test ,echo=FALSE, warning=FALSE, eval=F}
 res=G_inv_drift_population_loss(dfpicisubset,
@@ -3202,10 +3304,10 @@ The loss of alleles $M$ follows under the coalescent a function of: $X_{M} = 1 -
 
 Using the results assuming a starting size of $N_0$=10000 individuals. For allelic richness $M$ the loss is faster than for $\pi$ diversity, as expected.
 
-*No noise* (assume the case of $N_0$=10000)  Median = `r printmedian((res$Pop.Bottleneck[res$pvalue_color==-1]))`% of original population\
-Mean = `r printmean((res$Pop.Bottleneck[res$pvalue_color==-1]))`% of original population\
-IQR = `r printIQR((res$Pop.Bottleneck[res$pvalue_color==-1]))`% of original population\
-IQR = `r printranges((res$Pop.Bottleneck[res$pvalue_color==-1]))`% of original population\
+*No noise* (assume the case of $N_0$=10000)  Median = `r printmedian((res$Pop.Bottleneck[dfmci$pvalue_color==-1]))`% of original population\
+Mean = `r printmean((res$Pop.Bottleneck[dfmci$pvalue_color==-1]))`% of original population\
+IQR = `r printIQR((res$Pop.Bottleneck[dfmci$pvalue_color==-1]))`% of original population\
+IQR = `r printranges((res$Pop.Bottleneck[dfmci$pvalue_color==-1]))`% of original population\
 
 *Noise* (assume the case of $N_0$=10000)  Median = `r printmedian((datsim$Pop.Bottleneck[datsim$pvalue_color==-1]))`% of original population\
 Mean = `r printmean((datsim$Pop.Bottleneck[datsim$pvalue_color==-1]))`% of original population\
@@ -3216,7 +3318,7 @@ IQR = `r printranges((datsim$Pop.Bottleneck[datsim$pvalue_color==-1]))`% of orig
 
 ### TIME Single population, drift over time -- *scenario 1b*
 
-This scenario is most relevant to the meta-analysis because drift is cumulative over generations. From the **Mathematical Appendix**, $X_\pi = 1-(1-1/(2N))^t$, meaning diversity loss increases with both smaller $N$ and more generations $t$. **Our generation interval stratification (Text S2) provides direct empirical support**: the MCMCglmm effect size increases monotonically from zero at ≤1 generation to g = -0.28 at >10 generations. This is the predicted pattern under drift, regardless of whether populations are declining.
+This scenario is most relevant to the meta-analysis because drift is cumulative over generations. From the **Mathematical Appendix**, $X_\pi = 1-(1-1/(2N))^t$, meaning diversity loss increases with both smaller $N$ and more generations $t$. **Our generation interval stratification (Text S2) provides direct empirical support**: the MCMCglmm effect size increases from −0.01 (not significant) at ≤1 generation to g = −0.29 at >10 generations. This is the predicted pattern under drift, regardless of whether populations are declining.
 
 #### *Average genetic diversity* $\pi$
 
@@ -3343,10 +3445,10 @@ IQR = `r printIQR(res$Pop.Bottleneck[res$pvalue_color== -1])` individuals.\
 Ranges = `r printranges(res$Pop.Bottleneck[res$pvalue_color== -1])` individuals.\
 
 *Noise*\
-Median = `r printmedian(datsim$Pop.Bottleneck[datsim$pvalue_color==-1])`individuals.\
-Mean = `r printmean(datsim$Pop.Bottleneck[datsim$pvalue_color==-1])`individuals.\
-IQR = `r printIQR(datsim$Pop.Bottleneck[datsim$pvalue_color==-1])`individuals.\
-Ranges = `r printranges(datsim$Pop.Bottleneck[datsim$pvalue_color==-1])`individuals.\
+Median = `r printmedian(datsim$Pop.Bottleneck[datsim$pvalue_color==-1])` individuals.\
+Mean = `r { v <- datsim$Pop.Bottleneck[datsim$pvalue_color==-1]; if (any(!is.finite(v))) "not defined (unbounded for some observations)" else printmean(v) }` individuals.\
+IQR = `r printIQR(datsim$Pop.Bottleneck[datsim$pvalue_color==-1])` individuals.\
+Ranges = `r { v <- datsim$Pop.Bottleneck[datsim$pvalue_color==-1]; paste0(printranges(v[is.finite(v)]), if (any(!is.finite(v))) " (finite values; the bottleneck is unbounded for some observations)" else "") }` individuals.\
 
 ```{r, eval=F, echo=F, message=F, error=F}
 
@@ -3996,15 +4098,15 @@ Several key insights emerge from these analyses, connecting back to the meta-reg
 
 1. **The average meta-analytic effect is tiny.** Our percentage change analysis (Text S2) directly quantifies the average diversity change at −1.40% [−2.40, −0.36] for $\pi$/He, while AR/A shows no significant change (−0.23%, pMCMC = 0.80). Under scenario 1a, a −1.4% decline in $\pi$ would require an immediate bottleneck to $N_1 \approx 36$ individuals---biologically implausible for the majority of species in the dataset. Under scenario 2a (GDAR), it would require ≈25% habitat area loss, which while realistic for some species, is not a universal condition.
 
-2. **The signal comes from multi-generation studies.** Our generation interval stratification (Text S2) shows that studies spanning ≤1 generation show zero average decline (g = -0.006), while those spanning >10 generations show g = -0.28. Drift is cumulative, so this is the expected pattern for populations whose $N_e$ has been reduced (scenario 1b). It is not the expected pattern for stable populations: at mutation--drift equilibrium the expected change in $\pi$ is zero whatever the value of $N_e$ (Text S4), and the matched simulation returns a pooled weighted $g$ between $-0.013$ and $+0.019$ for stable populations at every $N_e$ from 100 to 10,000 over the dataset's own generation intervals (Text S8). The multi-generation signal therefore requires real $N_e$ reductions in a subset of populations (small ones, where the transient is fast), non-equilibrium demographic histories, or study-level artefacts that grow with the time between samples (different marker panels, laboratories, localities or cohorts). It cannot be attributed to drift in stable populations.
+2. **The signal comes from multi-generation studies.** Our generation interval stratification (Text S2) shows that studies spanning ≤1 generation show zero average decline (g = -0.013, not significant), while those spanning >10 generations show g = -0.29. Drift is cumulative, so this is the expected pattern for populations whose $N_e$ has been reduced (scenario 1b). It is not the expected pattern for stable populations: at mutation--drift equilibrium the expected change in $\pi$ is zero whatever the value of $N_e$ (Text S4), and the matched simulation returns a pooled weighted $g$ between $-0.013$ and $+0.019$ for stable populations at every $N_e$ from 100 to 10,000 over the dataset's own generation intervals (Text S8). The multi-generation signal therefore requires real $N_e$ reductions in a subset of populations (small ones, where the transient is fast), non-equilibrium demographic histories, or study-level artefacts that grow with the time between samples (different marker panels, laboratories, localities or cohorts). It cannot be attributed to drift in stable populations.
 
-3. **Different metrics behave differently.** Allelic richness $M$ is more sensitive to bottlenecks than $\pi$ (scenario 1a: $X_M = 1 - H_{2N_1-1}/H_{2N_0-1}$, approximately $-\log(1-X_N)/\log(N_0)$, vs. $X_\pi \approx 1/(2N_1)$; Mathematical Appendix), which is expected since rare alleles are lost first. Yet in our ablation experiments, AR/A metrics show a *non-significant* decline (g = -0.034, pMCMC = 0.19), while He (closely related to $\pi$) shows a significant decline (g = -0.06, weighted mean). Allelic richness should respond faster to contraction, yet it shows no significant pooled decline; because per-study AR/A estimates are less precise than He estimates (median detection floor 43% vs 38%; Text S8), this contrast is weak evidence either way.
+3. **Different metrics behave differently.** Allelic richness $M$ is more sensitive to bottlenecks than $\pi$ (scenario 1a: $X_M = 1 - H_{2N_1-1}/H_{2N_0-1}$, approximately $-\log(1-X_N)/\log(N_0)$, vs. $X_\pi \approx 1/(2N_1)$; Mathematical Appendix), which is expected since rare alleles are lost first. Yet in our ablation experiments, AR/A metrics show a *non-significant* decline (g = -0.033, pMCMC = 0.21), while He (closely related to $\pi$) shows a significant decline (g = -0.13, weighted mean). Allelic richness should respond faster to contraction, yet it shows no significant pooled decline; because per-study AR/A estimates are less precise than He estimates (median detection floor 43% vs 38%; Text S8), this contrast is weak evidence either way.
 
-4. **Population genetic increases are as common as decreases.** The proportion of studies showing negative Hedges' g is only 52% across the full dataset---barely different from 50/50. Several metrics (A, Ne, Fis) show significant *increases* in the meta-analysis, which is expected under population mixing or expansion (Text S5, gain scenario 2a). The existence of substantial diversity increases alongside decreases is consistent with a heterogeneous landscape of species-specific dynamics, not a global decline trend.
+4. **Increases are nearly as common as decreases.** Declines outnumber increases only slightly: 54% of observations with a non-zero Hedges' g are negative (52% when $g = 0$ is counted as non-negative), a small but significant excess that is absent in studies spanning at most one generation (49.5%) and largest beyond ten generations (62%; Text S2), while among individually significant observations the two directions are equally common. Several metrics (A, Ne, Fis) show significant *increases* in the meta-analysis, which is expected under population mixing or expansion (Text S5, gain scenario 2a). The existence of substantial diversity increases alongside decreases is consistent with a heterogeneous landscape of species-specific dynamics, not a global decline trend.
 
 5. **Measurement noise dominates for many studies.** The null scenario (biological sampling) shows that the expected measurement error for a typical study in this dataset (≈10--20 microsatellite loci, sample sizes of 20--50) exceeds the magnitude of the effect being measured. This means many individual studies have insufficient statistical power to detect small diversity changes, and the meta-analytic average is heavily influenced by a few high-precision studies. The pooled mean is a different matter: in the matched simulation its stable-population null is narrow (weighted $g$ from $-0.013$ to $+0.019$; mean percentage change from $-0.23$ to $+0.65$%), and the observed pooled values depart from it or sit at its edge depending on the estimator (Text S8).
 
-In summary, the population genetic models show that the observed meta-analytic effect size is consistent with (i) drift following $N_e$ reductions in a subset of populations over multiple generations, (ii) a few severe contractions among many stable populations, or (iii) study-level technical differences between time points; per-study changes are additionally dominated by sampling noise. The matched simulation (Text S8) maps the pooled value onto a true decline of about 20--45% at $N_e = 100$ and 90--94% at $N_e = 10{,}000$ (assuming a uniform decline of every population), and recovers declines of 25--50% as $|g| < 0.025$ when $N_e \geq 500$. None of the scenarios requires a global, universal decline in genetic diversity, and none can be distinguished with this design.
+In summary, the population genetic models show that the observed meta-analytic effect size is consistent with (i) drift following $N_e$ reductions in a subset of populations over multiple generations, (ii) a few severe contractions among many stable populations, or (iii) study-level technical differences between time points; per-study changes are additionally dominated by sampling noise. The matched simulation (Text S8) maps the pooled value onto a true decline of about 20--45% at $N_e = 100$ and at least 90% at $N_e = 10{,}000$ (assuming a uniform decline of every population), and cannot distinguish declines of up to 25% ($N_e = 500$), 75% ($N_e = 2{,}000$) or 90% ($N_e = 10{,}000$) from stability on the percentage scale (50%, 75% and 90% on the weighted-$g$ scale)`r s8_gnote`. None of the scenarios requires a global, universal decline in genetic diversity, and none can be distinguished with this design.
 
 \clearpage
 
@@ -4258,7 +4360,7 @@ if(SAVEPLOTS){
 
 ```
 
-The median $F_{ST}$ required for mixing of two populations to cause the percentage genetic change increase observed in positive cases will be: `r median(res$Fst[res$pvalue_color==1])` (Fig. \ref{fig:fst}). These $F_{ST}$ values are well within the range observed in many natural systems, suggesting that secondary contact between differentiated populations is a plausible mechanism for the observed diversity increases.
+The median $F_{ST}$ required for mixing of two populations to cause the percentage genetic change increase observed in positive cases is `r round(median(res$Fst[res$pvalue_color==1], na.rm = TRUE), 3)` (interquartile range `r paste(round(quantile(res$Fst[res$pvalue_color==1], c(.25,.75), na.rm = TRUE), 3), collapse = "--")`; `r sum(res$pvalue_color==1 & !is.finite(res$Fst), na.rm = TRUE)` of `r sum(res$pvalue_color==1, na.rm = TRUE)` positive cases have no finite value because the required increase exceeds what mixing can produce; Fig. \ref{fig:fst}). These $F_{ST}$ values are well within the range observed in many natural systems, suggesting that secondary contact between differentiated populations is a plausible mechanism for the observed diversity increases.
 
 ```{r fig:WFmomentsfragmentation ,echo=FALSE, warning=FALSE, echo=FALSE, warning=FALSE,fig.width=4,fig.height=3.5, fig.cap="Expected noisy inflation of π% from area loss and fragmentation.\\label{fig:fragmentation} "}
 # Need to reload to take the species wide fragmentation scenario
@@ -4451,11 +4553,11 @@ Apart from data limitations, the inverse modeling proposed in the text also has 
 
 Our ablation experiments (Text S2) reveal several methodological concerns specific to the Shaw et al. meta-analysis that merit further discussion:
 
--   **Pooling heterogeneous metrics inflates apparent signals.** The Shaw dataset includes 20+ diversity metric types (He, $\pi$, AR, A, Ho, Ne, h, Fis, etc.) that measure fundamentally different properties of genetic variation and respond differently to demographic processes. For example, allelic richness is more sensitive to bottlenecks than heterozygosity, while $N_e$ integrates over different timescales. Pooling these into a single Hedges' g meta-analysis obscures the metric-specific biology and can generate a spurious aggregate signal when different metrics change in opposite directions (as we show: A increases while He decreases).
+-   **Pooling heterogeneous metrics inflates apparent signals.** The Shaw dataset includes 20+ diversity metric types (He, $\pi$, AR, A, Ho, Ne, h, Fis, etc.) that measure fundamentally different properties of genetic variation and respond differently to demographic processes. For example, allelic richness is more sensitive to bottlenecks than heterozygosity, while $N_e$ integrates over different timescales. Pooling these into a single Hedges' g meta-analysis obscures the metric-specific biology and can generate an aggregate signal that no single metric supports (as we show: the pooled decline is carried by He, while $\pi$, A and AR/A show no significant pooled change).
 
--   **The generation interval confound is underappreciated.** Studies spanning many generations are more likely to detect diversity change because drift has had more time to act after a reduction in $N_e$, and because study-level differences between time points (markers, laboratories, localities) also grow with the interval. For a stable population at mutation--drift equilibrium the expected change is zero regardless of $N_e$ (Text S4, Text S8), so this is not a null expectation for finite populations in general; it is the expectation for populations that have contracted. Our stratification shows zero signal for sub-generation studies (≤1 generation: g = -0.006), with the signal increasing monotonically with generation interval. This confound cannot be adequately addressed by including generation interval as a fixed effect in a meta-regression, particularly when the distribution is extremely right-skewed (skewness = 31.5) and mean-centering is used.
+-   **The generation interval confound is underappreciated.** Studies spanning many generations are more likely to detect diversity change because drift has had more time to act after a reduction in $N_e$, and because study-level differences between time points (markers, laboratories, localities) also grow with the interval. For a stable population at mutation--drift equilibrium the expected change is zero regardless of $N_e$ (Text S4, Text S8), so this is not a null expectation for finite populations in general; it is the expectation for populations that have contracted. Our stratification shows zero signal for sub-generation studies (≤1 generation: g = -0.013, not significant), with the signal increasing monotonically with generation interval. This confound cannot be adequately addressed by including generation interval as a fixed effect in a meta-regression, particularly when the distribution is extremely right-skewed (skewness = 31.5) and mean-centering is used.
 
--   **MCMCglmm sensitivity to prior and random effect specification.** The MCMCglmm intercept depends on how variance is partitioned between the fixed intercept, random effects (PaperID), and residual error. With the weak prior used by Shaw et al. (V=1, nu=0.002), the model allows large random-effect variance, which can shift the intercept. A fixed-effect-like prior (V=1e-4, nu=100) halves the estimate to g = -0.057. Neither prior is "correct" per se, but the sensitivity suggests the result is not as robust as a single p-value would indicate.
+-   **MCMCglmm sensitivity to prior and random effect specification.** The MCMCglmm intercept depends on how variance is partitioned between the fixed intercept, random effects (PaperID), and residual error. With the weak prior used by Shaw et al. (V=1, nu=0.002), the model allows large random-effect variance, which can shift the intercept. A fixed-effect-like prior (V=1e-4, nu=100) halves the estimate to g = -0.059. Neither prior is "correct" per se, but the sensitivity suggests the result is not as robust as a single p-value would indicate.
 
 -   **Percentage change is more interpretable than Hedges' g.** Hedges' g standardizes by the pooled standard deviation, which varies across studies and metrics. A g = -0.11 can correspond to anywhere from 1% to 10% diversity change depending on the metric and its variability. Our direct percentage change analysis reveals the actual magnitude: −1.40% for $\pi$/He and a non-significant −0.23% for AR/A. The arithmetic mean is actually *positive* for both metric groups (+0.99% and +1.65% respectively), highlighting how the MCMCglmm estimate differs from the simple average. For policy-relevant conclusions, percentage diversity change should be the primary outcome, as it directly connects to population genetic theory and conservation thresholds.
 
@@ -4465,65 +4567,6 @@ Our ablation experiments (Text S2) reveal several methodological concerns specif
 
 ## Text S8: Matched per-row simulation of the meta-analysis on its own design
 
-```{r s8_setup, echo=FALSE, message=FALSE, warning=FALSE}
-s8_root <- if (dir.exists(file.path(here::here(), "nullgeneticloss"))) here::here() else file.path(here::here(), "gendivmeta")
-s8_tmp  <- file.path(s8_root, "nullgeneticloss", "tmp")
-s8_rd   <- function(f) read.csv(file.path(s8_tmp, f), check.names = FALSE, stringsAsFactors = FALSE)
-s8_fig  <- function(f) { p <- c(file.path(s8_root, "figs", f), file.path(s8_root, "nullgeneticloss", "figs", f)); p[file.exists(p)][1] }
-s8_f    <- function(x, d = 2) formatC(x, format = "f", digits = d)
-s8_sg   <- function(x, d = 2) sprintf("%+.*f", d, x)
-
-s8_summ <- s8_rd("micro_meta_summary_v2.csv")
-s8_anch <- s8_rd("micro_anchors_matched_v2.csv")
-s8_a    <- function(q) s8_anch$value[s8_anch$quantity == q]
-s8_iso  <- s8_rd("micro_isolines_v2.csv")
-s8_cor  <- s8_rd("micro_sim_vs_obs_correlation.csv")
-s8_cal  <- s8_rd("micro_calibration_saturation_v2.csv")
-s8_mcmc <- s8_rd("mcmc_null_stable_v2.csv")
-s8_tails <- s8_rd("smm_tail_summary.csv")
-s8_tgen  <- s8_rd("smm_tail_by_generation.csv")
-s8_pow   <- s8_rd("power_by_metric_v2.csv")
-s8_powe  <- s8_rd("power_empirical_by_metric_v2.csv")
-s8_nf    <- s8_rd("noise_floor_stats.csv")
-
-## eligible rows, recomputed from the data with the simulation's own filter (sim_msprime_micro.py)
-s8_d <- read.csv(file.path(s8_root, "Supporting Data 3 (systematic review dataset)- Final Dataset.csv"),
-                 check.names = TRUE, stringsAsFactors = FALSE)
-s8_num <- function(x) suppressWarnings(as.numeric(x))
-for (cc in c("Early.Diversity","Recent.Diversity","Early.Sample.N","Recent.Sample.N","N.Loci","Gen.interval","Early.Ne"))
-  s8_d[[cc]] <- s8_num(s8_d[[cc]])
-s8_elig <- s8_d %>%
-  dplyr::filter(Diversity.Type.Group %in% c("Group2","Group3"),
-                Early.Diversity >= 1e-4, Early.Diversity <= 0.99,
-                Recent.Diversity >= 1e-4, Recent.Diversity <= 0.99,
-                Early.Sample.N >= 2, Recent.Sample.N >= 2, N.Loci >= 1)
-s8_n_elig  <- nrow(s8_elig)
-s8_n_micro <- sum(s8_elig$Marker.Type.Grouped == "Microsatellite")
-s8_n_cap   <- sum(s8_elig$N.Loci > 50)
-s8_n_ne_all <- sum(!is.na(s8_d$Early.Ne))
-s8_n_ne_het <- sum(!is.na(s8_d$Early.Ne[s8_d$Diversity.Type.Group %in% c("Group2","Group3")]))
-s8_n_het    <- sum(s8_d$Diversity.Type.Group %in% c("Group2","Group3"))
-
-## stable-null bands (across Ne and replicates) on the two pooling scales
-s8_stab <- s8_summ[s8_summ$change_c == 0, ]
-s8_g_band   <- range(c(s8_stab$g_w_p025, s8_stab$g_w_p975))
-s8_pct_band <- range(c(s8_stab$pct_trim_p025, s8_stab$pct_trim_p975))
-s8_pct_mean_rng <- range(s8_stab$pct_trim_mean)
-s8_G_OBS <- s8_a("g_weighted_obs"); s8_P_OBS <- s8_a("pct_trim_obs")
-s8_iso_g   <- s8_iso[s8_iso$reference == "g_matched_obs", ]
-s8_iso_140 <- s8_iso[s8_iso$reference == "pct_minus1.40", ]
-s8_isov <- function(df, ne) s8_f(df$decline_pct_at_ref[df$Ne_anc == ne], 0)
-s8_cell <- function(ne, c, col) s8_summ[[col]][s8_summ$Ne_anc == ne & s8_summ$change_c == c]
-s8_mod  <- s8_summ[s8_summ$Ne_anc >= 500 & s8_summ$change_c %in% c(-0.25, -0.5), ]
-s8_ob <- s8_mcmc[s8_mcmc$kind == "observed_same_rows", ]
-s8_st <- s8_mcmc[s8_mcmc$kind == "simulated_stable", ]
-s8_nf1 <- s8_nf[s8_nf$subset == "G1+G2 (resultsNew N4)" & s8_nf$marker == "All markers" & s8_nf$gen_threshold == 1, ]
-s8_isoc <- s8_rd("mcmc_isoline_clean_v2_summary.csv")
-s8_mcc  <- s8_rd("mcmc_isoline_clean_v2.csv")
-s8_mcc_cell <- function(ne, c, col) s8_mcc[[col]][s8_mcc$Ne_anc == ne & s8_mcc$change_c == c]
-s8_isoc_v <- function(col, ne) s8_f(s8_isoc[[col]][s8_isoc$Ne_anc == ne], 0)
-s8_mcc_stable <- s8_mcc[s8_mcc$change_c == 0, ]
-```
 
 Texts S2--S4 ask whether the reported decline survives re-specification of the meta-analytic model, and which demographic scenario a given percentage loss would require. Neither answers a prior question: given the design of this dataset---its sample sizes, numbers of loci, generation intervals and baseline diversities---what change in within-population diversity can the meta-analysis recover at all, and how does a recovered value map onto the true but unknown change in population size? I answer this by simulating every eligible observation forward under its own sampling design, with the demographic trajectory as the only free parameter. The approach uses only the dataset and standard coalescent theory; no external decline expectation enters.
 
@@ -4531,7 +4574,7 @@ Texts S2--S4 ask whether the reported decline survives re-specification of the m
 
 I simulated the `r format(s8_n_elig, big.mark=",")` observations that report a heterozygosity-type metric (He, Ho, $h$, $\pi$ and a few related statistics; Diversity.Type.Group 2 and 3), finite early and recent values in $(0, 0.99]$, at least two sampled individuals per time point and at least one locus. Because `r round(100*s8_n_micro/s8_n_elig)`% of these rows are microsatellite studies, each locus was simulated with `msprime` (v1.4) as a single microsatellite under a stepwise mutation model, the row's early and recent samples were drawn the row's generation interval apart (missing intervals set to 1), and He was scored from the sampled genotypes as Nei's unbiased gene diversity averaged over the row's number of loci (capped at 50; `r s8_n_cap` rows report more). The per-row mutation rate was calibrated empirically by bisection so that the mean sampled early He of a stable population of size $N_e$ equals the row's observed early diversity (one calibration table per $N_e$ over He bins of 0.05); the closed-form stepwise-model expectation $1 - (1 + 8N_e\mu)^{-1/2}$ was not used because homoplasy and finite sampling make it miss the realized sample He. Each simulated datum is a single realization---one coalescent and one mutational draw across the row's actual loci and individuals---so per-locus and per-individual sampling variance is retained rather than averaged away, as in the original studies.
 
-The demographic unknowns were swept: ancestral size $N_e \in \{100, 500, 2000, 10000\}$ and a one-step size change of $c \in \{+50, 0, -25, -50, -75, -90, -99\}$% placed immediately after the early sample, so that the whole inter-sample interval experiences the new size (the most favourable timing for detecting a real decline). Every cell of the grid was replicated 15 times, each replicate being one complete noisy realization of the dataset. The simulated relative change was applied to the row's observed early value to form a synthetic recent value, and per-row Hedges' $g$ was computed with the row's sample sizes and Shaw et al.'s effect-size standard deviations (columns `ES.Early.SD` and `ES.Recent.SD`, the SDs that, with the `ES.*.N` sample sizes, reproduce their `HedgesG` column; $g$ built from them tracks `HedgesG` with $r = 0.84$ across rows), not `Early.Error`, which is a standard error, confidence limit or variance for 720 rows; 13 of the `r format(s8_n_elig, big.mark=",")` SDs (0.6%) were imputed with group medians. Replicates were pooled with the two estimators that can be applied to hundreds of simulated datasets cheaply---the inverse-variance weighted mean of $g$ and the trimmed arithmetic mean of percentage change ($|\%| < 200$)---and, for the stable cells, with the MCMCglmm intercept used by Shaw et al. (PaperID random effect, their prior). The observed reference values were computed on exactly the same rows with exactly the same estimators, so that observation and simulation differ only in whether the recent value is real or simulated. Scripts: `nullgeneticloss/scripts/sim_msprime_micro.py`, `nullgeneticloss/R/13_aggregate_micro_matched.R`, `R/12_mcmc_null_stable.R`, `R/09_micro_sim_vs_obs.R`, `R/11_smm_perrow_null_tails.R`, `R/14_mcmc_isoline_clean.R`, `R/04b_power_count_metrics.R`.
+The demographic unknowns were swept: ancestral size $N_e \in \{100, 500, 2000, 10000\}$ and a one-step size change of $c \in \{+50, 0, -25, -50, -75, -90, -99\}$% placed immediately after the early sample, so that the whole inter-sample interval experiences the new size (the most favourable timing for detecting a real decline). Every cell of the grid was replicated 15 times, each replicate being one complete noisy realization of the dataset. The simulated relative change was applied to the row's observed early value to form a synthetic recent value, and per-row Hedges' $g$ was computed exactly as Shaw et al. computed it: from the effect-size standard deviations across loci (columns `ES.Early.SD` and `ES.Recent.SD`) and the per-locus sample sizes (`ES.Early.N`, `ES.Recent.N`), with sampling variance $(n_1+n_2)/(n_1 n_2) + g^2/[2(n_1+n_2-2)]$; this reproduces their `HedgesG` column to within 0.01 for 97.4% of rows and their `HedgesG.err` column (a variance) to within 5% for 97.3%. The `Early.Error` column, a standard error, confidence limit or variance for 720 rows, is not used; 13 of the `r format(s8_n_elig, big.mark=",")` SDs (0.6%) were imputed with group medians. Replicates were pooled with the two estimators that can be applied to hundreds of simulated datasets cheaply---the inverse-variance weighted mean of $g$ and the trimmed arithmetic mean of percentage change ($|\%| < 200$)---and, for the stable cells, with the MCMCglmm intercept used by Shaw et al. (PaperID random effect, their prior). The observed reference values were computed on exactly the same rows with exactly the same estimators, so that observation and simulation differ only in whether the recent value is real or simulated. Scripts: `nullgeneticloss/scripts/sim_msprime_micro.py`, `nullgeneticloss/R/13b_aggregate_micro_matched_perlocus.R` (Hedges' $g$ with Shaw et al.'s per-locus sample sizes), `R/12b_mcmc_null_stable_perlocus.R`, `R/14_mcmc_isoline_clean.R` (percentage scale) and `R/14b_mcmc_isoline_clean_perlocus.R` ($g$ scale), `R/09_micro_sim_vs_obs.R`, `R/11_smm_perrow_null_tails.R`, `R/04b_power_count_metrics.R`.
 
 ### What the meta-analysis recovers as a function of the true population change
 
@@ -4590,26 +4633,34 @@ ggplot(s8_pl, aes(x = decline, group = Ne)) +
 
 Three results follow (Table S\ref{tab:s8_recovered}, Figures S\ref{fig:s8_g}--S\ref{fig:s8_pct}).
 
-**The design recovers little from moderate declines unless the population is already tiny.** For $N_e \ge 500$, true declines of 25--50% recover a weighted $g$ between `r s8_sg(min(s8_mod$g_w_mean), 3)` and `r s8_sg(max(s8_mod$g_w_mean), 3)` and a percentage change within ±`r s8_f(max(abs(s8_mod$pct_trim_mean)), 1)`%, against stable-population ranges of `r s8_sg(s8_g_band[1], 3)` to `r s8_sg(s8_g_band[2], 3)` and `r s8_sg(s8_pct_band[1], 2)` to `r s8_sg(s8_pct_band[2], 2)`%; at $N_e = 10{,}000$ even a 90% collapse recovers only $g$ = `r s8_sg(s8_cell(10000, -0.9, "g_w_mean"), 3)` (`r s8_sg(s8_cell(10000, -0.9, "pct_trim_mean"), 2)`%). Declines of up to 25% at $N_e = 500$, 50% at $N_e = 2{,}000$ and 90% at $N_e = 10{,}000$ are not distinguishable from stable populations; at $N_e = 500$ a 50% decline ($g$ = `r s8_sg(s8_cell(500, -0.5, "g_w_mean"), 3)` [`r s8_sg(s8_cell(500, -0.5, "g_w_p025"), 3)`, `r s8_sg(s8_cell(500, -0.5, "g_w_p975"), 3)`]; `r s8_sg(s8_cell(500, -0.5, "pct_trim_mean"), 2)`%) sits just outside the stable range. Only at $N_e = 100$, where drift is fastest, do moderate declines register clearly (25% loss: $g$ = `r s8_sg(s8_cell(100, -0.25, "g_w_mean"), 3)`, `r s8_sg(s8_cell(100, -0.25, "pct_trim_mean"), 2)`%; 50% loss: `r s8_sg(s8_cell(100, -0.5, "g_w_mean"), 3)`, `r s8_sg(s8_cell(100, -0.5, "pct_trim_mean"), 1)`%). A uniform 50% decline of every population would thus be recovered as an average change of about `r s8_sg(s8_cell(100, -0.5, "pct_trim_mean"), 1)`% at $N_e = 100$, `r s8_sg(s8_cell(500, -0.5, "pct_trim_mean"), 1)`% at $N_e = 500$ and about 0% at $N_e \geq 2{,}000$. Within-population heterozygosity moves too slowly over a median of two generations for this design to register demographic change unless the population is tiny or the collapse nearly total.
+**The design recovers little from moderate declines unless the population is already tiny.** For $N_e \ge 500$, true declines of 25--50% recover a weighted $g$ between `r s8_sg(min(s8_mod$g_w_mean), 3)` and `r s8_sg(max(s8_mod$g_w_mean), 3)` and a percentage change within ±`r s8_f(max(abs(s8_mod$pct_trim_mean)), 1)`%, against stable-population ranges of `r s8_sg(s8_g_band[1], 3)` to `r s8_sg(s8_g_band[2], 3)` and `r s8_sg(s8_pct_band[1], 2)` to `r s8_sg(s8_pct_band[2], 2)`%; at $N_e = 10{,}000$ even a 90% collapse recovers only $g$ = `r s8_sg(s8_cell(10000, -0.9, "g_w_mean"), 3)` (`r s8_sg(s8_cell(10000, -0.9, "pct_trim_mean"), 2)`%). Taking as not distinguishable a decline whose 2.5--97.5% range over the 15 replicates overlaps the stable range, the limit is 25% at $N_e = 500$, 75% at 2,000 and 90% at 10,000 on the percentage scale (every decline on the grid separates at $N_e = 100$), and 50% at $N_e = 100$, 75% at 500 and 90% at 2,000 and 10,000 on the weighted-$g$ scale; at $N_e = 500$ a 50% decline ($g$ = `r s8_sg(s8_cell(500, -0.5, "g_w_mean"), 3)` [`r s8_sg(s8_cell(500, -0.5, "g_w_p025"), 3)`, `r s8_sg(s8_cell(500, -0.5, "g_w_p975"), 3)`]; `r s8_sg(s8_cell(500, -0.5, "pct_trim_mean"), 2)`%) separates on the percentage scale but not on the $g$ scale`r s8_gnote`. Only at $N_e = 100$, where drift is fastest, do moderate declines register clearly (25% loss: $g$ = `r s8_sg(s8_cell(100, -0.25, "g_w_mean"), 3)`, `r s8_sg(s8_cell(100, -0.25, "pct_trim_mean"), 2)`%; 50% loss: `r s8_sg(s8_cell(100, -0.5, "g_w_mean"), 3)`, `r s8_sg(s8_cell(100, -0.5, "pct_trim_mean"), 1)`%). A uniform 50% decline of every population would thus be recovered as an average change of about `r s8_sg(s8_cell(100, -0.5, "pct_trim_mean"), 1)`% at $N_e = 100$, `r s8_sg(s8_cell(500, -0.5, "pct_trim_mean"), 1)`% at $N_e = 500$ and about 0% at $N_e \geq 2{,}000$. Within-population heterozygosity moves too slowly over a median of two generations for this design to register demographic change unless the population is tiny or the collapse nearly total.
 
-**Whether the observed pooled value lies outside the stable null depends on the estimator.** On the `r format(s8_a("N_rows"), big.mark=",")` rows (`r s8_a("N_species")` species, `r s8_a("N_papers")` papers) the inverse-variance weighted $g$ is `r s8_f(s8_G_OBS, 3)` (`r s8_f(s8_a("g_weighted_obs_ShawColumns"), 3)` using Shaw's own per-row $g$), whereas the trimmed mean percentage change is `r s8_sg(s8_P_OBS, 2)`% and the median is `r s8_sg(s8_a("pct_median_obs"), 2)`%. Under a stable population the simulation gives a weighted $g$ between `r s8_sg(s8_g_band[1], 3)` and `r s8_sg(s8_g_band[2], 3)` (2.5--97.5% range over replicates and $N_e$), so the observed weighted $g$ falls just below the stable band, and a trimmed mean between `r s8_sg(s8_pct_band[1], 2)`% and `r s8_sg(s8_pct_band[2], 2)`% with a positive mean (`r s8_sg(s8_pct_mean_rng[1], 2)` to `r s8_sg(s8_pct_mean_rng[2], 2)`%, the upward bias of a ratio of noisy quantities), so the observed trimmed mean falls inside it, at its upper edge. Fitting the Shaw-style MCMCglmm intercept to the same rows gives $g$ = `r s8_f(s8_ob$mcmc_g, 3)` [`r s8_f(s8_ob$mcmc_g_lo, 3)`, `r s8_f(s8_ob$mcmc_g_hi, 3)`] (pMCMC = `r s8_f(s8_ob$mcmc_g_p, 3)`) and a percentage change of `r s8_sg(s8_ob$mcmc_pct, 2)`% [`r s8_sg(s8_ob$mcmc_pct_lo, 2)`, `r s8_sg(s8_ob$mcmc_pct_hi, 2)`] (pMCMC = `r s8_f(s8_ob$mcmc_pct_p, 2)`, not significant); fitted to the `r nrow(s8_st)` stable-population replicates it gives $g$ between `r s8_sg(quantile(s8_st$mcmc_g, .025), 3)` and `r s8_sg(quantile(s8_st$mcmc_g, .975), 3)` and a percentage change between `r s8_sg(quantile(s8_st$mcmc_pct, .025), 2)` and `r s8_sg(quantile(s8_st$mcmc_pct, .975), 2)`% (2.5--97.5% range), with `r s8_f(100*mean(s8_st$mcmc_g_p < 0.05), 0)`% of stable replicates returning a nominally significant intercept for $g$ and `r s8_f(100*mean(s8_st$mcmc_pct_p < 0.05), 0)`% for percentage change. Holding the rows fixed, the three estimators therefore read the same data differently: the Shaw-style intercepts on the same rows ($g$ = `r s8_f(s8_ob$mcmc_g, 3)`; `r s8_sg(s8_ob$mcmc_pct, 2)`%), which weight precise studies most and borrow strength across papers, lie below every one of the `r nrow(s8_st)` stable-population replicates, although the percentage estimate is itself not distinguishable from zero (95% HPI `r s8_sg(s8_ob$mcmc_pct_lo, 2)` to `r s8_sg(s8_ob$mcmc_pct_hi, 2)`); the inverse-variance weighted $g$ lies just below the stable band; the unweighted mean lies inside it. These replicates contain sampling noise only. The observations spanning $\leq 1$ generation show that technical and study-level noise of about the same size as sampling noise is present in the real data (next sections), so the replicate range is narrower than a realistic stable null, and the observed percentage change is not significantly different from zero under the model's own posterior. The clean-subset MCMCglmm estimate reported in Text S2 ($-1.40$% for $\pi$/He) is a different estimator fitted to a different subset of rows and is not read against these simulated bands directly; its own row- and estimator-matched iso-line is given below. A pooled value below the stable band is evidence that some rows changed, not a measurement of how much the populations declined.
+**Whether the observed pooled value lies outside the stable null depends on the estimator.** On the `r format(s8_a("N_rows"), big.mark=",")` rows (`r s8_a("N_species")` species, `r s8_a("N_papers")` papers) the inverse-variance weighted $g$ is `r s8_f(s8_G_OBS, 3)` (`r s8_f(s8_a("g_weighted_obs_ShawColumns_w1overErr"), 3)` using Shaw et al.'s own per-row $g$ and variance columns), whereas the trimmed mean percentage change is `r s8_sg(s8_P_OBS, 2)`% and the median is `r s8_sg(s8_a("pct_median_obs"), 2)`%. Under a stable population the simulation gives a weighted $g$ between `r s8_sg(s8_g_band[1], 3)` and `r s8_sg(s8_g_band[2], 3)` (2.5--97.5% range over replicates and $N_e$), so the observed weighted $g$ falls below the stable band and no stable replicate is as negative as the observed value`r s8_gnote`, and a trimmed mean between `r s8_sg(s8_pct_band[1], 2)`% and `r s8_sg(s8_pct_band[2], 2)`% with a positive mean (`r s8_sg(s8_pct_mean_rng[1], 2)` to `r s8_sg(s8_pct_mean_rng[2], 2)`%, the upward bias of a ratio of noisy quantities), so the observed trimmed mean falls inside it, at its upper edge. Fitting the Shaw-style MCMCglmm intercept to the same rows gives $g$ = `r s8_f(s8_ob$mcmc_g, 3)` [`r s8_f(s8_ob$mcmc_g_lo, 3)`, `r s8_f(s8_ob$mcmc_g_hi, 3)`] (pMCMC = `r s8_f(s8_ob$mcmc_g_p, 3)`) and a percentage change of `r s8_sg(s8_ob$mcmc_pct, 2)`% [`r s8_sg(s8_ob$mcmc_pct_lo, 2)`, `r s8_sg(s8_ob$mcmc_pct_hi, 2)`] (pMCMC = `r s8_f(s8_ob$mcmc_pct_p, 2)`, not significant); fitted to the `r nrow(s8_st)` stable-population replicates it gives $g$ between `r s8_sg(quantile(s8_st$mcmc_g, .025), 3)` and `r s8_sg(quantile(s8_st$mcmc_g, .975), 3)` and a percentage change between `r s8_sg(quantile(s8_st$mcmc_pct, .025), 2)` and `r s8_sg(quantile(s8_st$mcmc_pct, .975), 2)`% (2.5--97.5% range), with `r s8_f(100*mean(s8_st$mcmc_g_p < 0.05), 0)`% of stable replicates returning a nominally significant intercept for $g$ and `r s8_f(100*mean(s8_st$mcmc_pct_p < 0.05), 0)`% for percentage change. Holding the rows fixed, the three estimators therefore read the same data differently: the Shaw-style intercepts on the same rows ($g$ = `r s8_f(s8_ob$mcmc_g, 3)`; `r s8_sg(s8_ob$mcmc_pct, 2)`%), which weight precise studies most and borrow strength across papers, lie below every one of the `r nrow(s8_st)` stable-population replicates, although the percentage estimate is itself not distinguishable from zero (95% HPI `r s8_sg(s8_ob$mcmc_pct_lo, 2)` to `r s8_sg(s8_ob$mcmc_pct_hi, 2)`); the inverse-variance weighted $g$ lies below the stable band; the unweighted mean lies inside it. These replicates contain sampling noise only. The observations spanning $\leq 1$ generation show that technical and study-level noise of about the same size as sampling noise is present in the real data (next sections), so the replicate range is narrower than a realistic stable null, and the observed percentage change is not significantly different from zero under the model's own posterior. The clean-subset MCMCglmm estimate reported in Text S2 ($-1.40$% for $\pi$/He) is a different estimator fitted to a different subset of rows and is not read against these simulated bands directly; its own row- and estimator-matched iso-line is given below. A pooled value below the stable band is evidence that some rows changed, not a measurement of how much the populations declined. The clean-subset $g$ estimate is also fragile to a few rows: with the measurement-error variance correctly specified, the Shaw-specification MCMCglmm $g$ on the clean $\pi$/He subset is $-0.051$ on all 916 rows but $-0.028$ (pMCMC = 0.11, not significant) on the 901 rows that could be simulated; the 15 excluded rows carry 0.15% of the weight but include three MHC rows from a single study (Ishibashi et al. 2017) with $g$ = $-5.2$, $-2.5$ and $-1.1$.
 
-**The pooled effect is not identifiable as a decline magnitude.** Reading each curve at the observed weighted $g$ (`r s8_f(s8_G_OBS, 3)`), and assuming a uniform decline of every population, gives a true decline of about `r s8_isov(s8_iso_g, 100)`% at $N_e = 100$, `r s8_isov(s8_iso_g, 500)`% at $N_e = 500$, `r s8_isov(s8_iso_g, 2000)`% at $N_e = 2000$ and `r s8_isov(s8_iso_g, 10000)`% at $N_e = 10{,}000$ (Table S\ref{tab:s8_iso}); the Text S2 estimate has its own row- and estimator-matched iso-line: refitting the same Shaw-style MCMCglmm (Table S5, model m2) to the 901 clean $\pi$/He rows under every decline cell of the sweep (`R/14_mcmc_isoline_clean.R`; 15 replicate datasets per cell, 720 fits) places $-1.40$% at a uniform true decline of about `r s8_isoc_v("decline_at_pct_m1.40", 100)`% at $N_e = 100$, `r s8_isoc_v("decline_at_pct_m1.40", 500)`% at 500, `r s8_isoc_v("decline_at_pct_m1.40", 2000)`% at 2,000 and `r s8_isoc_v("decline_at_pct_m1.40", 10000)`% at 10,000, and the Shaw-model $g$ of $-0.05$ on $\pi$/He at `r s8_isoc_v("decline_at_g_m0.050", 100)`, `r s8_isoc_v("decline_at_g_m0.050", 500)`, `r s8_isoc_v("decline_at_g_m0.050", 2000)` and `r s8_isoc_v("decline_at_g_m0.050", 10000)`%. Under this estimator a uniform 50% decline of every population is recovered as `r s8_sg(s8_mcc_cell(100, -0.5, "pct_intercept_mean"), 1)`% ($N_e = 100$), `r s8_sg(s8_mcc_cell(500, -0.5, "pct_intercept_mean"), 1)`% (500), `r s8_sg(s8_mcc_cell(2000, -0.5, "pct_intercept_mean"), 1)`% (2,000) and `r s8_sg(s8_mcc_cell(10000, -0.5, "pct_intercept_mean"), 2)`% (10,000), and a 90% decline as `r s8_sg(s8_mcc_cell(100, -0.9, "pct_intercept_mean"), 1)`, `r s8_sg(s8_mcc_cell(500, -0.9, "pct_intercept_mean"), 1)`, `r s8_sg(s8_mcc_cell(2000, -0.9, "pct_intercept_mean"), 1)` and `r s8_sg(s8_mcc_cell(10000, -0.9, "pct_intercept_mean"), 1)`%; the `r nrow(s8_mcc_stable) * 15` stable fits range from `r s8_sg(min(s8_mcc_stable$pct_lo), 2)` to `r s8_sg(max(s8_mcc_stable$pct_hi), 2)`% and none reaches $-1.40$%. The main text quotes this clean-row hierarchical-model map because it is the estimator behind the $-1.40$% estimate; the full-row trimmed-mean map above (`r s8_sg(s8_cell(100, -0.5, "pct_trim_mean"), 1)`, `r s8_sg(s8_cell(500, -0.5, "pct_trim_mean"), 1)` and about 0% for a 50% decline) shows the same pattern on the other estimator. Because $N_e$ is reported for only `r s8_n_ne_all` of the `r format(nrow(s8_d), big.mark=",")` observations (`r round(100*s8_n_ne_all/nrow(s8_d))`%), and for `r s8_n_ne_het` of the `r format(s8_n_het, big.mark=",")` heterozygosity-type rows, the same pooled number is consistent with anything from a moderate decline to a near-total collapse, or with no change at all under the unweighted estimator. The simulation does not support reading the pooled value as a measurement of a modest global decline: at $N_e \geq 2{,}000$ declines up to 50% give a recovered signal inside the stable-population range, whereas at $N_e = 100$--500 the same weighted $g$ corresponds to a decline of `r s8_isov(s8_iso_g, 100)`--`r s8_isov(s8_iso_g, 500)`%.
+**The pooled effect is not identifiable as a decline magnitude.** Reading each curve at the observed weighted $g$ (`r s8_f(s8_G_OBS, 3)`), and assuming a uniform decline of every population, gives a true decline of about `r s8_isov(s8_iso_g, 100)`% at $N_e = 100$, `r s8_isov(s8_iso_g, 500)`% at $N_e = 500$, `r s8_isov(s8_iso_g, 2000)`% at $N_e = 2000$ and `r s8_isov(s8_iso_g, 10000)`% at $N_e = 10{,}000$ (Table S\ref{tab:s8_iso})`r s8_gnote`; the Text S2 estimate has its own row- and estimator-matched iso-line: refitting the same Shaw-style MCMCglmm (Table S7, model m2) to the 901 clean $\pi$/He rows under every decline cell of the sweep (`R/14_mcmc_isoline_clean.R` for the percentage scale and `R/14b_mcmc_isoline_clean_perlocus.R` for $g$; 15 replicate datasets per cell, 720 fits each) places $-1.40$% at a uniform true decline of about `r s8_isoc_v("decline_at_pct_m1.40", 100)`% at $N_e = 100$, `r s8_isoc_v("decline_at_pct_m1.40", 500)`% at 500, `r s8_isoc_v("decline_at_pct_m1.40", 2000)`% at 2,000 and at least `r s8_isoc_v("decline_at_pct_m1.40", 10000)`% at 10,000 (the reference lies between the 90% and 99% grid cells, so linear interpolation gives a lower bound; interpolating on $\log N$ gives about 96%), and the Shaw-model $g$ of $-0.05$ on $\pi$/He at `r s8_isocg_v(100)`, `r s8_isocg_v(500)`, `r s8_isocg_v(2000)` and `r s8_isocg_v(10000)`%. Under this estimator a uniform 50% decline of every population is recovered as `r s8_sg(s8_mcc_cell(100, -0.5, "pct_intercept_mean"), 1)`% ($N_e = 100$), `r s8_sg(s8_mcc_cell(500, -0.5, "pct_intercept_mean"), 1)`% (500), `r s8_sg(s8_mcc_cell(2000, -0.5, "pct_intercept_mean"), 1)`% (2,000) and `r s8_sg(s8_mcc_cell(10000, -0.5, "pct_intercept_mean"), 2)`% (10,000), and a 90% decline as `r s8_sg(s8_mcc_cell(100, -0.9, "pct_intercept_mean"), 1)`, `r s8_sg(s8_mcc_cell(500, -0.9, "pct_intercept_mean"), 1)`, `r s8_sg(s8_mcc_cell(2000, -0.9, "pct_intercept_mean"), 1)` and `r s8_sg(s8_mcc_cell(10000, -0.9, "pct_intercept_mean"), 1)`%; the `r nrow(s8_mcc_stable) * 15` stable fits range from `r s8_sg(min(s8_mcc_stable$pct_lo), 2)` to `r s8_sg(max(s8_mcc_stable$pct_hi), 2)`% and none reaches $-1.40$%. The same pooled value also arises from a mixture rather than a uniform decline: because the pooled mean is close to linear in the fraction of rows that change, a fraction $f$ of populations collapsing by 90% among otherwise stable ones contributes about $f$ times the 90% value, so $-1.40$% corresponds to roughly `r round(s8_fmix(100))`% of populations collapsing at $N_e = 100$ or `r round(s8_fmix(500))`% at $N_e = 500$, and is out of reach at $N_e \geq 2{,}000$ even if every population collapsed by 90%; a mixture was not simulated explicitly. The main text quotes this clean-row hierarchical-model map because it is the estimator behind the $-1.40$% estimate; the full-row trimmed-mean map above (`r s8_sg(s8_cell(100, -0.5, "pct_trim_mean"), 1)`, `r s8_sg(s8_cell(500, -0.5, "pct_trim_mean"), 1)` and about 0% for a 50% decline) shows the same pattern on the other estimator. Because $N_e$ is reported for only `r s8_n_ne_all` of the `r format(nrow(s8_d), big.mark=",")` observations (`r round(100*s8_n_ne_all/nrow(s8_d))`%), and for `r s8_n_ne_het` of the `r format(s8_n_het, big.mark=",")` heterozygosity-type rows, the same pooled number is consistent with anything from a moderate decline to a near-total collapse, or with no change at all under the unweighted estimator. The simulation does not support reading the pooled value as a measurement of a modest global decline: at $N_e \geq 2{,}000$ declines of up to 75--90% give a recovered signal inside the stable-population range, whereas at $N_e = 100$--500 the observed weighted $g$ corresponds to a decline of `r s8_isov(s8_iso_g, 100)`--`r s8_isov(s8_iso_g, 500)`%.
 
 ```{r s8_tab_iso, echo=FALSE, message=FALSE, warning=FALSE}
 s8_row1 <- s8_iso %>% dplyr::filter(reference == "g_matched_obs") %>% dplyr::arrange(Ne_anc) %>%
-  dplyr::mutate(val = ifelse(is.na(decline_pct_at_ref), "none", ifelse(decline_pct_at_ref < 0, "growth", sprintf("%.0f", decline_pct_at_ref)))) %>% dplyr::pull(val)
+  dplyr::mutate(val = ifelse(is.na(decline_pct_at_ref), "> 99", ifelse(decline_pct_at_ref < 0, "growth", sprintf("%.0f", decline_pct_at_ref)))) %>% dplyr::pull(val)
 s8_isoc_o <- s8_isoc[order(s8_isoc$Ne_anc), ]
 s8_iso_tab <- data.frame(
-  reference = c(paste0("Inverse-variance weighted $g$, all ", format(s8_a("N_rows"), big.mark=","), " rows, trimmed-mean curves ($g$ = ", s8_f(s8_G_OBS, 3), ")"),
+  reference = c(paste0("Inverse-variance weighted $g$, all ", format(s8_a("N_rows"), big.mark=","), " rows, weighted-$g$ curves ($g$ = ", s8_f(s8_G_OBS, 3), ")"),
                 "MCMCglmm \\%, clean $\\pi$/He rows (Text S2 estimate, $-1.40$\\%; same model refitted)",
                 "MCMCglmm $g$, clean $\\pi$/He rows (Shaw model on $\\pi$/He, $g = -0.05$; same model refitted)"),
-  rbind(s8_row1, sprintf("%.0f", s8_isoc_o[["decline_at_pct_m1.40"]]), sprintf("%.0f", s8_isoc_o[["decline_at_g_m0.050"]])),
+  rbind(s8_row1, sprintf("%.0f", s8_isoc_o[["decline_at_pct_m1.40"]]), sprintf("%.0f", s8_isocg$decline_linear[s8_isocg$reference == "g_m0.050"][order(s8_isocg$Ne_anc[s8_isocg$reference == "g_m0.050"])])),
   stringsAsFactors = FALSE)
 kable(s8_iso_tab, "latex", booktabs = TRUE, escape = FALSE, align = "lrrrr", row.names = FALSE,
-      caption = "True population-size decline (\\%) at which the mean recovered value equals a given reference, by ancestral $N_e$, assuming a uniform decline of every population (linear interpolation between grid points). Row 1 reads the inverse-variance weighted $g$ observed on all simulated rows against the trimmed-mean curves; rows 2--3 refit the Text S2 hierarchical model to the 901 clean $\\pi$/He rows under each simulated decline, so reference and curve share rows and estimator. The same reference value maps to very different declines depending on the unobserved $N_e$. \\label{tab:s8_iso}",
+      caption = "True population-size decline (\\%) at which the mean recovered value equals a given reference, by ancestral $N_e$, assuming a uniform decline of every population (linear interpolation between grid points). Row 1 reads the inverse-variance weighted $g$ observed on all simulated rows against the weighted-$g$ curves; rows 2--3 refit the Text S2 hierarchical model to the 901 clean $\\pi$/He rows under each simulated decline, so reference and curve share rows and estimator. The same reference value maps to very different declines depending on the unobserved $N_e$. At $N_e = 10{,}000$ the references lie between the 90\\% and 99\\% cells, so the linear interpolation is a lower bound (interpolating on $\\log N$ gives about 96\\% for the $-1.40$\\% row). \\label{tab:s8_iso}",
       col.names = c("Reference value", paste0("$N_e$=", c("100","500","2000","10000")))) %>%
   kable_styling(latex_options = c("striped", "hold_position"), font_size = 9)
+```
+
+### A few collapsing populations among stable ones
+
+A uniform decline of every population is a bounding case; the decline reported from abundance data is driven by a small fraction of populations (Leung et al. 2020). To ask what a concentrated decline would look like in this design, I mixed, within each replicate dataset, the stable draws of most rows with the 90%-collapse draws of a fraction $f$ of rows (`R/15_mixture_scenarios.R`; no new simulation), assigning the collapsing rows at random (rule A), to the rows spanning the most generations between samples (rule B), or to threatened species (IUCN VU, EN or CR; rule C, which is capped at the `r round(100*max(s8_mix$f_real_clean[s8_mix$rule == "C_threatened"]))`% of clean rows with that status), and refitted the Shaw-style hierarchical model to the 901 clean $\pi$/He rows (15 replicates per cell; percentage scale only). When 10% of populations chosen at random lose 90% of their size immediately after the first sample and the rest remain stable, the hierarchical estimate is `r s8_mixv(100, "A_random", 0.1)`% at $N_e = 100$, `r s8_mixv(500, "A_random", 0.1)`% at 500 and about 0% at $N_e \geq 2{,}000$ (`r s8_mixv(2000, "A_random", 0.1, 2)`% and `r s8_mixv(10000, "A_random", 0.1, 2)`%). Reaching the observed $-1.40$% requires `r s8_mixf(100, "A_random")` of populations to collapse at $N_e = 100$ and `r s8_mixf(500, "A_random")` at $N_e = 500$, or only `r s8_mixf(100, "B_longest_interval")` and `r s8_mixf(500, "B_longest_interval")` if the collapses fall in the studies spanning the most generations; at $N_e \geq 2{,}000$ it is not reached even when every population collapses by 90% (`r s8_mixv(2000, "A_random", 1)`% and `r s8_mixv(10000, "A_random", 1)`%). A 90% collapse of every threatened population gives `r s8_mixv(100, "C_threatened", 0.2)`% at $N_e = 100$ and `r s8_mixv(500, "C_threatened", 0.2)`% or less at $N_e \geq 500$. Three caveats: the collapse is placed immediately after the early sample, which maximizes the signal; rule B sorts on the number of generations between samples, which is also the drift time of the simulation, so it picks the rows in which a given collapse loses the most heterozygosity and is the most favourable mixture for detection, not a neutral stand-in for long-term studies; and $N_e = 100$ is a bounding case given the mutation rates it implies (limitations below). With a 99% collapse instead of 90%, 4--6% of random populations ($N_e$ = 100--500), 15% ($N_e$ = 2,000) or about half ($N_e$ = 10,000) reproduce $-1.4$%; if the collapses fall in the longest-sampled studies, 1--2% of populations suffice at $N_e \leq 2{,}000$ and 8% at $N_e = 10{,}000$ (`nullgeneticloss/tmp/mixture_scenarios_v2_summary.csv`), so anything from 1% to about half of the populations collapsing fits the same pooled number. The pooled $-1.4$% therefore cannot be converted into a number or a severity of collapsing populations either: the same value is produced by 2% of populations collapsing at $N_e = 100$ in long-interval studies, by a third of them at $N_e = 500$, and by no 90% collapse at all at $N_e \geq 2{,}000$.
+
+```{r s8_fig_mixture, echo=FALSE, out.width="80%", fig.align="center", fig.cap="Recovered hierarchical-model percentage change on the clean pi/He rows when a fraction f of populations collapses by 90\\% immediately after the first sample and the rest remain stable, by ancestral Ne and by the rule assigning the collapsing rows (random; longest generation interval; threatened species). Dashed line: the observed estimate (-1.40\\%). \\label{fig:s8_mixture}"}
+if (!is.na(s8_mixfig)) knitr::include_graphics(s8_mixfig) else cat("Figure file figs/mixture_scenarios_v2.pdf not yet available at knit time; values are in nullgeneticloss/tmp/mixture_scenarios_v2.csv.")
 ```
 
 ### Per-study change is dominated by noise, not by a shared signal
@@ -4629,7 +4680,7 @@ kable(data.frame(Scenario = s8_cr$Scenario, r = sprintf("%+.3f", s8_cr$r_pearson
   kable_styling(latex_options = c("striped", "hold_position"), font_size = 9)
 ```
 
-If the reported pattern reflected a demographic signal shared across studies, each study's simulated change under that signal should covary with its observed change. It does not: the per-row correlation is `r sprintf("%+.3f", min(s8_cr$r_pearson))` to `r sprintf("%+.3f", max(s8_cr$r_pearson))` in every scenario (Table S\ref{tab:s8_corr}). The matched model, which retains the full per-locus and per-individual sampling variance, reproduces about half of the observed per-row spread (SD `r s8_f(min(s8_cr$sd_sim), 1)`--`r s8_f(max(s8_cr$sd_sim), 1)` against `r s8_f(s8_cr$sd_obs[1], 1)`% observed; IQR `r s8_f(min(s8_cr$iqr_sim), 1)`--`r s8_f(max(s8_cr$iqr_sim), 1)` against `r s8_f(s8_cr$iqr_obs[1], 1)`%). The remainder has to come from outside a clean neutral model: different genotyping platforms, laboratories and allele-scoring between the two time points, non-replicated sampling (different localities or cohorts sampled early and recently), heterogeneity in effective size across rows, and extraction and rounding error in the meta-analytic pipeline. The dataset carries its own negative control: observations spanning at most one generation, where true demographic change is negligible by construction, make up 30% of the dataset and already show an interquartile spread of `r s8_f(s8_nf1$iqr_le, 1)`% (n = `r s8_nf1$n_le`) against `r s8_f(s8_nf1$iqr_all, 1)`% in the full $\pi$/He and AR/A data (n = `r format(s8_nf1$n_all, big.mark=",")`). Most of the spread is already present in records spanning $\leq 1$ generation; it widens only in records spanning more than 10 generations (IQR 22.8%, n = 589).
+The per-row correlation between simulated and observed change is `r sprintf("%+.3f", min(s8_cr$r_pearson))` to `r sprintf("%+.3f", max(s8_cr$r_pearson))` under every scenario (Table S\ref{tab:s8_corr}), including those that impose the same severe decline on every row; under a uniform shift this is the expected outcome whenever per-study noise dominates, so the correlation is not evidence against a shared signal and is reported only to show the size of the noise. The matched model, which retains the full per-locus and per-individual sampling variance, reproduces about half of the observed per-row spread (SD `r s8_f(min(s8_cr$sd_sim), 1)`--`r s8_f(max(s8_cr$sd_sim), 1)` against `r s8_f(s8_cr$sd_obs[1], 1)`% observed; IQR `r s8_f(min(s8_cr$iqr_sim), 1)`--`r s8_f(max(s8_cr$iqr_sim), 1)` against `r s8_f(s8_cr$iqr_obs[1], 1)`%), i.e. `r round(100*(min(s8_cr$sd_sim)/s8_cr$sd_obs[1])^2)`--`r round(100*(max(s8_cr$sd_sim)/s8_cr$sd_obs[1])^2)`% of the variance. The remainder has to come from outside a clean neutral model: different genotyping platforms, laboratories and allele-scoring between the two time points, non-replicated sampling (different localities or cohorts sampled early and recently), heterogeneity in effective size across rows, and extraction and rounding error in the meta-analytic pipeline. The dataset carries its own negative control: observations spanning at most one generation, where true demographic change is negligible by construction, make up 30% of the dataset and already show an interquartile spread of `r s8_f(s8_nf1$iqr_le, 1)`% (n = `r s8_nf1$n_le`) against `r s8_f(s8_nf1$iqr_all, 1)`% in the full $\pi$/He and AR/A data (n = `r format(s8_nf1$n_all, big.mark=",")`). Most of the spread is already present in records spanning $\leq 1$ generation; it widens only in records spanning more than 10 generations (IQR 22.8%, n = 589).
 
 ### Per-study tails against the matched null
 
@@ -4657,7 +4708,7 @@ knitr::include_graphics(s8_fig("null_scenario_SMM.pdf"))
 knitr::include_graphics(s8_fig("null_scenario_SMM_strata.pdf"))
 ```
 
-The stable cells of the sweep, with 60 further stable realizations per row and ancestral size, give each He observation a sampling null of about 300 draws (`nullgeneticloss/R/11_smm_perrow_null_tails.R`). The per-row 5% and 95% quantiles barely depend on $N_e$ (pairwise correlations 0.88--0.94 across the four sizes), so they were pooled over $N_e$. Against this null `r s8_tsel$lower_obs[s8_tsel$set=="He_all"]` of `r s8_tsel$n_obs[s8_tsel$set=="He_all"]` He observations (`r round(s8_tsel$lower_pct[s8_tsel$set=="He_all"])`%; `r s8_tsel$lower_species[s8_tsel$set=="He_all"]` species) fall below their 5% quantile and `r s8_tsel$upper_obs[s8_tsel$set=="He_all"]` (`r round(s8_tsel$upper_pct[s8_tsel$set=="He_all"])`%; `r s8_tsel$upper_species[s8_tsel$set=="He_all"]` species) above their 95% quantile (Table S\ref{tab:smm_tails}, Fig. S\ref{fig:smm_null}). Observations spanning $\leq 1$ generation exceed the null about equally in both directions (`r round(s8_tsel$lower_pct[s8_tsel$set=="He_gen_le1"])`% below, `r round(s8_tsel$upper_pct[s8_tsel$set=="He_gen_le1"])`% above; binomial $P$ = `r s8_f(s8_tsel$binom_p_lower_vs_upper[s8_tsel$set=="He_gen_le1"], 2)`), which marks technical and study-level variance rather than demography; the excess of declines over increases appears only in multi-generation studies (`r round(s8_tgen$lower_pct[s8_tgen$genbin==">10"])`% versus `r round(s8_tgen$upper_pct[s8_tgen$genbin==">10"])`% beyond 10 generations, $P < 0.001$; Fig. S\ref{fig:smm_strata}), as expected if a subset of populations has contracted. Observations that are beyond the null and significant by their own reported errors number `r s8_tsel$lower_sig_bonf[s8_tsel$set=="He_all"]` declines in 24 species, among them the kākāpō *Strigops habroptila* ($-33$% against a 5% quantile of $-3.7$%), and `r s8_tsel$upper_sig_bonf[s8_tsel$set=="He_all"]` increases in 20 species; six species appear in both lists and 32 species have observations in both tails (different populations or studies; `nullgeneticloss/tmp/smm_tail_species.csv`). The observed interquartile range is `r s8_f(s8_tails$obs_iqr[s8_tails$set=="He_all" & s8_tails$null=="SMM"] / s8_tails$median_null_iqr[s8_tails$set=="He_all" & s8_tails$null=="SMM"], 1)` times the median null interquartile range: pure sampling reproduces about half of the spread, as in the previous section. The earlier sequence-based grid null (Text S4) treats each marker as a single biallelic site and is about five times too wide for microsatellite He studies, which is why it flagged only 22 observations.
+The stable cells of the sweep, with 60 further stable realizations per row and ancestral size, give each He observation a sampling null of about 300 draws (`nullgeneticloss/R/11_smm_perrow_null_tails.R`). Per-row quantiles are highly correlated across $N_e$ ($r$ = 0.88--0.94 between sizes) but wider at small $N_e$, especially for long intervals (median 5% quantile $-7.4$% at $N_e = 100$ against $-5.5$% at 10,000 over all rows, and $-12.5$% against $-6.9$% for observations spanning more than 10 generations); pooling the draws over $N_e$ therefore makes the tail counts, and the multi-generation excess of declines, conservative. Against this null `r s8_tsel$lower_obs[s8_tsel$set=="He_all"]` of `r s8_tsel$n_obs[s8_tsel$set=="He_all"]` He observations (`r round(s8_tsel$lower_pct[s8_tsel$set=="He_all"])`%; `r s8_tsel$lower_species[s8_tsel$set=="He_all"]` species) fall below their 5% quantile and `r s8_tsel$upper_obs[s8_tsel$set=="He_all"]` (`r round(s8_tsel$upper_pct[s8_tsel$set=="He_all"])`%; `r s8_tsel$upper_species[s8_tsel$set=="He_all"]` species) above their 95% quantile (Table S\ref{tab:smm_tails}, Fig. S\ref{fig:smm_null}). Observations spanning $\leq 1$ generation exceed the null about equally in both directions (`r round(s8_tsel$lower_pct[s8_tsel$set=="He_gen_le1"])`% below, `r round(s8_tsel$upper_pct[s8_tsel$set=="He_gen_le1"])`% above; binomial $P$ = `r s8_f(s8_tsel$binom_p_lower_vs_upper[s8_tsel$set=="He_gen_le1"], 2)`), which marks technical and study-level variance rather than demography; the excess of declines over increases appears only in multi-generation studies (`r s8_r0(s8_tgen$lower_pct[s8_tgen$genbin==">10"])`% versus `r s8_r0(s8_tgen$upper_pct[s8_tgen$genbin==">10"])`% beyond 10 generations, $P < 0.001$; Fig. S\ref{fig:smm_strata}), as expected if a subset of populations has contracted. Observations that are beyond the null and significant by their own reported errors (Bonferroni; the square root of Shaw et al.'s `HedgesG.err` used as the standard error) number `r s8_tsel$lower_sig_bonf[s8_tsel$set=="He_all"]` declines in `r s8_nsp("decline_beyond_null")` species (`r s8_kakapo_txt`) and `r s8_tsel$upper_sig_bonf[s8_tsel$set=="He_all"]` increases in `r s8_nsp("increase_beyond_null")` species; `r s8_nboth_sig` species appear in both lists and `r s8_nboth_any` species have observations in both tails (different populations or studies; `nullgeneticloss/tmp/smm_tail_species.csv`). The observed interquartile range is `r s8_f(s8_tails$obs_iqr[s8_tails$set=="He_all" & s8_tails$null=="SMM"] / s8_tails$median_null_iqr[s8_tails$set=="He_all" & s8_tails$null=="SMM"], 1)` times the median null interquartile range: pure sampling reproduces about half of the spread, as in the previous section. The earlier sequence-based grid null (Text S4) treats each marker as a single biallelic site and is about five times too wide for microsatellite He studies (median 95% half-width 15.8% against 3.0%).
 
 ### The per-study detection floor
 
@@ -4674,7 +4725,7 @@ s8_ptab <- data.frame(Metric = c("He / $\\pi$", "Ho", "AR / A (allelic)", "Ne / 
                       edet6 = ifelse(is.na(s8_pm$emp_det6), "--", s8_f(s8_pm$emp_det6, 1)),
                       stringsAsFactors = FALSE)
 kable(s8_ptab, "latex", booktabs = TRUE, escape = FALSE, align = "lrrrrr",
-      caption = "Minimum detectable percentage change at 80\\% power ($\\alpha$ = 0.05, two-sided) from each study's own sample sizes and number of loci (median and interquartile range), and the share of studies that could detect a 6\\% loss. He/$\\pi$ and Ho: binomial sampling error of a bounded fraction. AR/A: Ewens sampling variance of the number of alleles per locus (infinite-alleles model, $\\theta$ calibrated to each row's early value, $n$ = rarefaction size in gene copies). Ne/Nb: no floor, because the sampling variance depends on the estimator (linkage disequilibrium, temporal, sibship) and on the unknown true $N_e$. The last two columns repeat the calculation from the errors the studies themselves report. \\label{tab:s8_power}",
+      caption = paste0("Minimum detectable percentage change at 80\\% power ($\\alpha$ = 0.05, two-sided) from each study's own sample sizes and number of loci (median and interquartile range), and the share of studies that could detect a 6\\% loss. He/$\\pi$ and Ho: binomial sampling error of a bounded fraction, an across-locus (unpaired) variance that reproduces the errors the studies report to within about 25\\%; the design-matched sampling-only null, in which the same loci are scored at both times, gives a median floor of ", s8_f(median(s8_q$floor), 1), "\\% for He observations (see text). AR/A: Ewens sampling variance of the number of alleles per locus (infinite-alleles model, $\\theta$ calibrated to each row's early value, $n$ = rarefaction size in gene copies). Ne/Nb: no floor, because the sampling variance depends on the estimator (linkage disequilibrium, temporal, sibship) and on the unknown true $N_e$. The last two columns repeat the calculation from the errors the studies themselves report. \\label{tab:s8_power}"),
       col.names = c("Metric", "N studies", "Median floor \\% (IQR)", "Detect 6\\% loss (\\%)", "Floor from reported errors \\%", "Detect 6\\% (reported)")) %>%
   kable_styling(latex_options = c("striped", "hold_position"), font_size = 9)
 ```
@@ -4683,12 +4734,12 @@ kable(s8_ptab, "latex", booktabs = TRUE, escape = FALSE, align = "lrrrrr",
 knitr::include_graphics(s8_fig("detection_floor_v2.pdf"))
 ```
 
-The blindness above has a simple origin. For He/$\pi$ the median study resolves only a `r s8_f(s8_pm$median_floor[s8_pm$Diversity.Type.Group=="Group2"], 1)`% change, and `r s8_f(s8_pm$pct_detect_6[s8_pm$Diversity.Type.Group=="Group2"], 1)`% of observations can individually resolve a 6% loss (Table S\ref{tab:s8_power}, Fig. S\ref{fig:s8_floor}). Allelic richness and allele counts are not better placed: under the Ewens sampling variance of allele counts their median floor is `r s8_f(s8_pm$median_floor[s8_pm$Diversity.Type.Group=="Group1"], 1)`% (interquartile range `r round(s8_pm$p25_floor[s8_pm$Diversity.Type.Group=="Group1"])`--`r round(s8_pm$p75_floor[s8_pm$Diversity.Type.Group=="Group1"])`%) and `r s8_f(s8_pm$pct_detect_6[s8_pm$Diversity.Type.Group=="Group1"], 1)`% of rows can resolve a 6% loss; the studies' own reported errors give `r round(s8_pm$emp_floor[s8_pm$Diversity.Type.Group=="Group1"])`% and `r s8_f(s8_pm$emp_det6[s8_pm$Diversity.Type.Group=="Group1"], 1)`%. The non-decline of AR/A therefore cannot be read as well-powered evidence of stability any more than the He/$\pi$ decline can be read as a measured magnitude. Detection floors for allelic richness use the Ewens sampling formula for the number of alleles in a sample of $n$ gene copies under the infinite-alleles model ($E[K_n] = \sum_{i=1}^{n} \theta/(\theta+i-1)$, $\mathrm{Var}[K_n] = \sum_{i=1}^{n} \theta(i-1)/(\theta+i-1)^2$; $\theta$ solved per study from its early value, $n$ = 2 $\times$ rarefaction sample size, variance averaged over $L$ loci); this reproduces the errors reported by the studies to within about 25% (`R/04b_power_count_metrics.R`), whereas the stepwise-mutation model gives about 40% smaller variance at the same allele count and would lower the floors, not raise them. A meta-analysis pools thousands of such rows and can still recover a precise mean, but that mean departs from zero only when the underlying demographic change is extreme.
+The limited resolution above has a simple origin. For He/$\pi$ the median study resolves only a `r s8_f(s8_pm$median_floor[s8_pm$Diversity.Type.Group=="Group2"], 1)`% change, and `r s8_f(s8_pm$pct_detect_6[s8_pm$Diversity.Type.Group=="Group2"], 1)`% of observations can individually resolve a 6% loss (Table S\ref{tab:s8_power}, Fig. S\ref{fig:s8_floor}). These floors are computed from the across-locus variance that the studies themselves report (an unpaired comparison of two samples, the basis of their standard errors and of Shaw et al.'s $g$). The sampling-only null of the matched simulation, in which the same loci are scored at both times, gives a smaller floor: a median of `r s8_f(median(s8_q$floor), 1)`% for the He observations, with `r s8_f(100*mean(s8_q$floor < 6), 1)`% of them able to detect a 6% loss. The two scales differ by about threefold on matched rows; the difference is the technical and study-level variance identified above, and both scales say the same thing about the per-study design: a typical study cannot resolve a change of a few percent. Allelic richness and allele counts are not better placed: under the Ewens sampling variance of allele counts their median floor is `r s8_f(s8_pm$median_floor[s8_pm$Diversity.Type.Group=="Group1"], 1)`% (interquartile range `r round(s8_pm$p25_floor[s8_pm$Diversity.Type.Group=="Group1"])`--`r round(s8_pm$p75_floor[s8_pm$Diversity.Type.Group=="Group1"])`%) and `r s8_f(s8_pm$pct_detect_6[s8_pm$Diversity.Type.Group=="Group1"], 1)`% of rows can resolve a 6% loss; the studies' own reported errors give `r round(s8_pm$emp_floor[s8_pm$Diversity.Type.Group=="Group1"])`% and `r s8_f(s8_pm$emp_det6[s8_pm$Diversity.Type.Group=="Group1"], 1)`%. The non-decline of AR/A therefore cannot be read as well-powered evidence of stability any more than the He/$\pi$ decline can be read as a measured magnitude. Detection floors for allelic richness use the Ewens sampling formula for the number of alleles in a sample of $n$ gene copies under the infinite-alleles model ($E[K_n] = \sum_{i=1}^{n} \theta/(\theta+i-1)$, $\mathrm{Var}[K_n] = \sum_{i=1}^{n} \theta(i-1)/(\theta+i-1)^2$; $\theta$ solved per study from its early value, $n$ = 2 $\times$ rarefaction sample size, variance averaged over $L$ loci); this reproduces the errors reported by the studies to within about 25% (`R/04b_power_count_metrics.R`), whereas the stepwise-mutation model gives about 40% smaller variance at the same allele count and would lower the floors, not raise them. A meta-analysis pools thousands of such rows and can still recover a precise mean, but that mean departs from zero only when the underlying demographic change is extreme.
 
 ### Limitations of the matched simulation
 
-The stepwise mutation model is a proxy for the `r s8_n_elig - s8_n_micro` non-microsatellite rows (allozymes, AFLP, haplotype and sequence data), so the per-row noise comparison is most reliable for the `r format(s8_n_micro, big.mark=",")` microsatellite rows. At $N_e = 100$ the mutation-rate calibration saturates: for the `r sum(s8_cal$n_rows[s8_cal$Ne == 100 & s8_cal$target > 0.85])` rows with early He above 0.85 (`r s8_f(100*sum(s8_cal$n_rows[s8_cal$Ne == 100 & s8_cal$target > 0.85])/s8_n_elig, 1)`% of rows) the simulated baseline is `r s8_f(abs(max(s8_cal$bias[s8_cal$Ne == 100 & s8_cal$target > 0.85])), 2)`--`r s8_f(abs(min(s8_cal$bias[s8_cal$Ne == 100 & s8_cal$target > 0.85])), 2)` lower than observed, so the $N_e = 100$ curves undershoot baseline diversity for those rows (bias below 0.015 for all bins at $N_e \ge 500$). The size change is a single step placed immediately after the early sample, which maximizes the detectable signal; gradual or earlier declines would register less. All rows within a grid cell share one $N_e$ and one change, which is the question asked here (what a shared global decline would look like) rather than a model of the heterogeneous reality; the iso-lines of Table S\ref{tab:s8_iso} therefore assume a uniform decline of every population. The simulation contains no technical or genotyping-error term, which is one reason it reproduces only half of the observed per-row spread; the stable range therefore contains no technical error, and a departure from it does not by itself indicate demographic change. Thirteen rows had their effect-size SD imputed. The iso-lines for the Text S2 estimates come from refitting the same hierarchical model to the same 901 rows, so reference and curve share rows and estimator; the full-row curves use a trimmed mean on 2,299 rows, which is why the two maps are reported side by side.
+The stepwise mutation model is a proxy for the `r s8_n_elig - s8_n_micro` non-microsatellite rows (allozymes, AFLP, haplotype and sequence data), so the per-row noise comparison is most reliable for the `r format(s8_n_micro, big.mark=",")` microsatellite rows. The eligible rows also include statistics scored as He here that are not He: Ho (846 rows, whose sampling variance exceeds that of He and which also tracks inbreeding and population structure), 137 haplotype-diversity rows, 28 sequence-based $\pi$ rows and a few dozen rows of other heterozygosity-type statistics, and 580 non-microsatellite rows (allozymes 206, AFLP 84, haplotypes 92, SNPs 65, other 133). Simulating Ho as He understates its noise, so the null is too narrow for Ho rows (the tail analysis uses He rows only); capping the number of loci at 50 makes the null too wide for the SNP rows. At $N_e = 100$ the mutation-rate calibration saturates: for the `r sum(s8_cal$n_rows[s8_cal$Ne == 100 & s8_cal$target > 0.85])` rows with early He above 0.85 (`r s8_f(100*sum(s8_cal$n_rows[s8_cal$Ne == 100 & s8_cal$target > 0.85])/s8_n_elig, 1)`% of rows) the simulated baseline is `r s8_f(abs(max(s8_cal$bias[s8_cal$Ne == 100 & s8_cal$target > 0.85])), 2)`--`r s8_f(abs(min(s8_cal$bias[s8_cal$Ne == 100 & s8_cal$target > 0.85])), 2)` lower than observed, so the $N_e = 100$ curves undershoot baseline diversity for those rows (bias below 0.015 for all bins at $N_e \ge 500$). Matching the observed baseline He at small sizes also requires implausible mutation rates: at $N_e = 100$ the calibrated rate is about $1.4 \times 10^{-2}$ per locus per generation for He of 0.5--0.7 and $3.6 \times 10^{-2}$ for He of 0.7--0.8, 10--100 times typical microsatellite rates ($10^{-4}$--$10^{-3}$), for which an equilibrium He of 0.7--0.9 under the stepwise model implies $N_e$ of roughly 2,500--25,000, the range in which a 50% decline is not recovered. The $N_e = 100$--500 cells are therefore hypothetical equilibrium populations. The stable null is mutation--drift equilibrium; a population that is small but still carries ancestral heterozygosity (not yet at equilibrium) loses He at about $H/(2N_e)$ per generation without any current decline, a case absent from this null. The size change is a single step placed immediately after the early sample, which maximizes the detectable signal; gradual or earlier declines would register less. All rows within a grid cell share one $N_e$ and one change, which is the question asked here (what a shared global decline would look like) rather than a model of the heterogeneous reality; the iso-lines of Table S\ref{tab:s8_iso} therefore assume a uniform decline of every population. The simulation contains no technical or genotyping-error term, which is one reason it reproduces only half of the observed per-row spread; the stable range therefore contains no technical error, and a departure from it does not by itself indicate demographic change. Thirteen rows had their effect-size SD imputed. Per-row $g$ in the simulation uses Shaw et al.'s per-locus effect-size SDs and sample sizes and their variance formula, so the simulated $g$ is on Shaw's scale (their `HedgesG` is reproduced to within 0.01 for 97.4% of rows); the percentage-scale results do not depend on this choice`r s8_gnote`. The iso-lines for the Text S2 estimates come from refitting the same hierarchical model to the same 901 rows, so reference and curve share rows and estimator; the full-row curves use a trimmed mean on 2,299 rows, which is why the two maps are reported side by side.
 
 ### What this adds
 
-Simulating the meta-analysis on its own design closes the loop that the analytic models of Text S4 leave open. The design recovers little from declines of up to 25% at $N_e = 500$, 50% at $N_e = 2{,}000$ and 90% at $N_e = 10{,}000$; the recovered signal is a flat-then-cliff function of the true decline whose cliff is set by the unobserved $N_e$. The observed pooled value sits below the stable null under the MCMCglmm intercept, just below it under inverse-variance weighting and inside it under the unweighted mean, and no estimator converts it into a decline magnitude: the same number maps to a `r s8_isov(s8_iso_g, 100)`% decline or a `r s8_isov(s8_iso_g, 10000)`% collapse depending on $N_e$. Per-study simulated and observed changes are uncorrelated, matched sampling noise accounts for about half of the observed per-row spread, and the observations spanning at most one generation show that the rest is technical and study-level heterogeneity. The dataset can register a near-total collapse at any ancestral size; it recovers little from a modest decline unless $N_e$ is small, and the same pooled value is consistent with a moderate decline at small $N_e$ and a near-total collapse at large $N_e$.
+Simulating the meta-analysis on its own design closes the loop that the analytic models of Text S4 leave open. The design cannot distinguish from stability declines of up to 25% at $N_e = 500$, 75% at $N_e = 2{,}000$ and 90% at $N_e = 10{,}000$ on the percentage scale (50%, 75% and 90% on the weighted-$g$ scale); the recovered signal is a flat-then-cliff function of the true decline whose cliff is set by the unobserved $N_e$. The observed pooled value sits below the stable null under the MCMCglmm intercept, below it under inverse-variance weighting and inside it under the unweighted mean, and no estimator converts it into a decline magnitude: the same number maps to a `r s8_isov(s8_iso_g, 100)`% decline or a collapse of at least `r s8_isov(s8_iso_g, 10000)`% depending on $N_e$`r s8_gnote`. Per-study simulated and observed changes are uncorrelated under every scenario, which is what a noise-dominated design produces; matched sampling noise accounts for about half of the observed per-row spread, and the observations spanning at most one generation show that the rest is technical and study-level heterogeneity. The dataset can register a near-total collapse at any ancestral size; it recovers little from a modest decline unless $N_e$ is small, and the same pooled value is consistent with a moderate decline at small $N_e$ and a near-total collapse at large $N_e$.
