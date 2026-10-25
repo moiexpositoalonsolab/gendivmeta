@@ -36,6 +36,8 @@ cd gendivmeta
 
 Timing on a 10-core Mac (R 4.5.2): the supplement knit takes about 80 s and the appendix about 13 s, both from the cached objects in `tmp/`. The simulations (`./reproduce.sh --sims`, about 1 h on 4 cores for the stable replicates and several hours for the full sweeps) take many hours (the run logs project 0.4 h for the Ne=100 SMM sweep and 2-3 h for each matched Ne sweep on one core; see `nullgeneticloss/CHECKPOINT.md`). The commands in `reproduce.sh` for `--sims` are a template; the exact arguments of the reported runs are in CHECKPOINT.md.
 
+The `_mevfix` scripts (`model-mcmc-mevfix.R`, `model-mcmc-alldataset-mevfix.R`, `analysis-ablation*-mevfix.R`, `rmd-inline-g-mevfix.R`) refit the Hedges' g models with Shaw's `HedgesG.err` (a sampling variance) as the measurement variance and write the `*_mevfix` caches in `tmp/` that the supplement reads; `nullgeneticloss/R/12b`, `13b`, `14b` give the matching per-locus-n versions of the simulation aggregation, MCMC null and iso-lines (`*_v3` outputs), and `15_mixture_scenarios.R` the mixture scenarios, all from the committed sweep summaries or the Zenodo tables.
+
 ### Caches and flags
 
 The supplement loads cached objects in `tmp/` for the slow steps. Flags inside the Rmd:

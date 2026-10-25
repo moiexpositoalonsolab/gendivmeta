@@ -42,3 +42,7 @@ nullgeneticloss/tmp/log_*.txt
 # 117 MB, read only when RELOAD=TRUE in the supplement (cached result: tmp/ms.rda)
 /pi_grid_simulation_results_realistic_loci.csv
 /pi_grid_simulation_results_realistic.csv
+
+# regenerated working caches and backups
+tmp/mevfix_parts/
+nullgeneticloss/tmp/*.pre-A1.csv
