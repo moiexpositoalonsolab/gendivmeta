@@ -1444,7 +1444,7 @@ gen_binary %>%
 
 The generation interval stratification reveals a striking pattern:
 
-- **Studies spanning ≤2 generations (N=1,950, i.e. 48.5% of the dataset)**: MCMCglmm g = -0.028, pMCMC = 0.40. **No decline signal.** Nearly half the dataset shows no evidence of genetic diversity loss.
+- **Studies spanning ≤2 generations (N=1,950, i.e. 48.5% of the dataset)**: MCMCglmm g = -0.028, pMCMC = 0.40. **No decline signal.** Nearly half the dataset spans two generations or fewer and cannot carry a demographic signal; in this stratum the estimates are not distinguishable from zero.
 - **Studies spanning ≤1 generation (N=1,203, 29.9%)**: MCMCglmm g = -0.013, pMCMC = 0.75. Essentially zero.
 - **Studies spanning >2 generations (N=2,073, 51.5%)**: MCMCglmm g = -0.213 [-0.291, -0.131]. The decline signal comes from this subset, where drift has had time to act.
 - **Quartile analysis**: The lowest quartile (Q1, median 0.27 generations, N=1,017) shows g = +0.024 (non-significant), while the highest quartile (Q4, median 20 generations, N=1,005) shows g = -0.264 (significant); the two middle quartiles are also significant (Q2 -0.123, Q3 -0.093).
@@ -2678,7 +2678,7 @@ The implications for interpreting the meta-analytic average are as follows:
 - A **5% loss**---seen only in the most extreme subgroups (studies >10 generations)---requires $N_1 = 10$ (scenario 1a), $N \approx 100$ for 10 generations (scenario 1b), or ≈64% area loss (scenario 2a).
 - Most species in the dataset are **not** classified as critically endangered; sustained populations below $N = 100$ are implausible for the majority of included taxa.
 
-Moreover, the generation interval stratification of percentage change (Text S2) shows that $\pi$/He studies spanning ≤1 generation show **zero** average percentage decline (−0.27%, pMCMC=0.52), while those spanning >1 generation show −2.07% (pMCMC=0.012). For AR/A, *no* generation interval stratum shows a significant percentage decline. This is consistent with the expected drift trajectory under scenario 1b for moderate effective population sizes ($N \sim 100$--$500$), which is the standard conservation genetics concern for *threatened* species rather than evidence of a global decline affecting all taxa.
+Moreover, the generation interval stratification of percentage change (Text S2) shows that $\pi$/He studies spanning ≤1 generation show **zero** average percentage decline (−0.27%, pMCMC=0.52), while those spanning >1 generation show −2.07% (pMCMC=0.012). For AR/A, *no* generation interval stratum shows a significant percentage decline. This is consistent with the expected drift trajectory under scenario 1b for moderate effective population sizes ($N \sim 100$--$500$), which is the standard conservation genetics concern for *threatened* species rather than a decline shared across species.
 
 In summary, the directly measured percentage diversity changes are tiny (−1.4% for $\pi$/He, non-significant for AR/A) and consistent with localized demographic scenarios affecting a subset of species over multiple generations; a decline of the reported size cannot be converted into a population-decline magnitude. The untrimmed arithmetic means are positive (+0.99% for $\pi$/He, +1.65% for AR/A) because of a few observations with changes above 200% (the trimmed $\pi$/He mean is −0.55%), so the pooled value depends on the estimator class (Text S2).
 
@@ -4653,15 +4653,15 @@ s8_row1 <- s8_iso %>% dplyr::filter(reference == "g_matched_obs") %>% dplyr::arr
   dplyr::mutate(val = ifelse(is.na(decline_pct_at_ref), "> 99", ifelse(decline_pct_at_ref < 0, "growth", sprintf("%.0f", decline_pct_at_ref)))) %>% dplyr::pull(val)
 s8_isoc_o <- s8_isoc[order(s8_isoc$Ne_anc), ]
 s8_iso_tab <- data.frame(
-  reference = c(paste0("Inverse-variance weighted $g$, all ", format(s8_a("N_rows"), big.mark=","), " rows, weighted-$g$ curves ($g$ = ", s8_f(s8_G_OBS, 3), ")"),
-                "MCMCglmm \\%, clean $\\pi$/He rows (Text S2 estimate, $-1.40$\\%; same model refitted)",
-                "MCMCglmm $g$, clean $\\pi$/He rows (Shaw-style intercept-only model on $\\pi$/He, $g = -0.05$; same model refitted)"),
+  reference = c(paste0("Weighted $g$, all ", format(s8_a("N_rows"), big.mark=","), " rows ($g$ = ", s8_f(s8_G_OBS, 3), ")"),
+                "Intercept-only model, \\%, 901 clean $\\pi$/He rows ($-1.40$\\%)",
+                "Intercept-only model, $g$, 901 clean $\\pi$/He rows ($g = -0.05$)"),
   rbind(s8_row1, sprintf("%.0f", s8_isoc_o[["decline_at_pct_m1.40"]]), sprintf("%.0f", s8_isocg$decline_linear[s8_isocg$reference == "g_m0.050"][order(s8_isocg$Ne_anc[s8_isocg$reference == "g_m0.050"])])),
   stringsAsFactors = FALSE)
 kable(s8_iso_tab, "latex", booktabs = TRUE, escape = FALSE, align = "lrrrr", row.names = FALSE,
-      caption = "True population-size decline (\\%) at which the mean recovered value equals a given reference, by ancestral $N_e$, assuming a uniform decline of every population (linear interpolation between grid points). Row 1 reads the inverse-variance weighted $g$ observed on all simulated rows against the weighted-$g$ curves; rows 2--3 refit the Text S2 hierarchical model to the 901 clean $\\pi$/He rows under each simulated decline, so reference and curve share rows and estimator. The same reference value maps to very different declines depending on the unobserved $N_e$. At $N_e = 10{,}000$ the references lie between the 90\\% and 99\\% cells, so the linear interpolation is a lower bound; the text quotes at least 93\\% for the $-1.40$\\% row (interpolating on $\\log N$ gives about 96\\%). \\label{tab:s8_iso}",
+      caption = "True population-size decline (\\%) at which the mean recovered value equals a given reference, by ancestral $N_e$, assuming a uniform decline of every population (linear interpolation between grid points). Row 1 reads the inverse-variance weighted $g$ observed on all simulated rows against the weighted-$g$ curves; rows 2--3 refit the Shaw-style intercept-only model (PaperID random effect, weak prior; the Text S2 estimator) to the 901 clean $\\pi$/He rows under each simulated decline, so reference and curve share rows and estimator. The same reference value maps to very different declines depending on the unobserved $N_e$. At $N_e = 10{,}000$ the references lie between the 90\\% and 99\\% cells, so the linear interpolation is a lower bound; the text quotes at least 93\\% for the $-1.40$\\% row (interpolating on $\\log N$ gives about 96\\%). \\label{tab:s8_iso}",
       col.names = c("Reference value", paste0("$N_e$=", c("100","500","2000","10000")))) %>%
-  kable_styling(latex_options = c("striped", "hold_position"), font_size = 9)
+  kable_styling(latex_options = c("striped", "hold_position", "scale_down"), font_size = 9)
 ```
 
 ### A few collapsing populations among stable ones
