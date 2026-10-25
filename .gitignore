@@ -46,3 +46,4 @@ nullgeneticloss/tmp/log_*.txt
 # regenerated working caches and backups
 tmp/mevfix_parts/
 nullgeneticloss/tmp/*.pre-A1.csv
+Rplots.pdf

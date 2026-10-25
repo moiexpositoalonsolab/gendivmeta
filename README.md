@@ -38,6 +38,8 @@ Timing on a 10-core Mac (R 4.5.2): the supplement knit takes about 60 s and the 
 
 The `_mevfix` scripts (`model-mcmc-mevfix.R`, `model-mcmc-alldataset-mevfix.R`, `analysis-ablation*-mevfix.R`, `rmd-inline-g-mevfix.R`) refit the Hedges' g models with Shaw's `HedgesG.err` (a sampling variance) as the measurement variance and write the `*_mevfix` caches in `tmp/` that the supplement reads; `nullgeneticloss/R/12b`, `13b`, `14b` give the matching per-locus-n versions of the simulation aggregation, MCMC null and iso-lines (`*_v3` outputs), and `15_mixture_scenarios.R` the mixture scenarios, all from the committed sweep summaries or the Zenodo tables.
 
+Three scripts added after the first submission draft: `model-mcmc-logt.R` (meta-regressions with log2 generation interval and year-centred covariates; writes `tmp/metareg_model_results_logt_*.csv`, `tmp/logt_*.csv`, `figs/pct_vs_loggen.*`), `nullgeneticloss/R/04c_power_loci_based.R` (loci-based per-study detection floors, `tmp/*_v3_loci.csv`) and `nullgeneticloss/R/16_paired_He_AR.R` (paired within-study He/pi vs allelic-richness test, `tmp/paired_he_ar_*.csv`, `figs/paired_he_ar.*`); their outputs are committed and read by the supplement.
+
 ### Caches and flags
 
 The supplement loads cached objects in `tmp/` for the slow steps. Flags inside the Rmd:
