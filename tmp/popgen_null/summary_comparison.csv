@@ -1,0 +1,11 @@
+"Scenario","pi_pct_change","M_pct_change"
+"Observed mean (pi/He clean)",-1.4,-0.3
+"Observed mean (AR/A clean)",-0.3,-0.3
+"Drift Ne=500, t=10",-1,0
+"Drift Ne=1000, t=10",-0.5,0
+"Drift Ne=500, t=5",-0.5,0
+"Drift Ne=250, t=10",-1.98,-0.13
+"Bottleneck N1=500",-0.1,NA
+"GDAR z=0.05, 25% area loss",-1.43,NA
+"GDAR z=0.05, 50% area loss",-3.41,NA
+"Pure noise (no change)",0,0
