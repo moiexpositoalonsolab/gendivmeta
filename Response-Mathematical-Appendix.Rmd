@@ -130,7 +130,7 @@ $$N = \frac{1}{2\left[1 - (1 - X_\pi)^{1/t}\right]}.$$
 
 With $N = 100$ the loss is $0.5\%$ per generation and $4.9\%$ over 10 generations; the short-term rule of thumb $N_e \ge 50$ corresponds to a loss of $1\%$ per generation. A $10\%$ loss within 5 generations requires $N \approx 24$.
 
-**The mutation-free formula is a lower bound on bottleneck severity.** At equilibrium drift loss is balanced by mutation, so a population of constant size has zero expected change in $\pi$, and the formula above describes only the transient after a change in size. If size drops from $N_0$ (equilibrium $\pi_0 = 4N_0\mu$) to $N_1$ (new equilibrium $\pi_\infty = 4N_1\mu$), heterozygosity relaxes as (the bottleneck transient of Nei, Maruyama & Chakraborty 1975; https://doi.org/10.1111/j.1558-5646.1975.tb00807.x)
+**The mutation-free formula gives an upper bound on $N_1$ (a lower bound on bottleneck severity).** At equilibrium drift loss is balanced by mutation, so a population of constant size has zero expected change in $\pi$, and the formula above describes only the transient after a change in size. If size drops from $N_0$ (equilibrium $\pi_0 = 4N_0\mu$) to $N_1$ (new equilibrium $\pi_\infty = 4N_1\mu$), heterozygosity relaxes as (the bottleneck transient of Nei, Maruyama & Chakraborty 1975; https://doi.org/10.1111/j.1558-5646.1975.tb00807.x)
 
 $$\pi_t = \pi_\infty + (\pi_0 - \pi_\infty)\left(1 - \frac{1}{2N_1}\right)^t,$$
 
