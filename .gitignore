@@ -1,0 +1,44 @@
+# ---- OS / editor ----
+.DS_Store
+**/.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+.vscode/
+.claude/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# ---- knit / LaTeX byproducts (the committed PDFs are the deliverables) ----
+*.log
+*.aux
+*.toc
+*.lof
+*.lot
+*.out
+*.knit.md
+*.tex
+*_files/
+*-knittest*
+Response-GlobalMetaAnalysisGenetics.html
+*.html
+# resultsNew.* superseded by Text S8 in the supplement (a copy of the Rmd is in nullgeneticloss/docs/)
+resultsNew.*
+# internal audit, archived outside the repo
+AUDIT-smm-integration.md
+Response-GlobalMetaAnalysisGenetics-knittest.pdf
+
+# ---- large simulation outputs: hosted on Zenodo, not in git ----
+# Fetch with nullgeneticloss/scripts/download_sim_data.sh (see README, "Large files").
+# Everything <= ~1 MB in nullgeneticloss/tmp (aggregated summaries, per-rep tables) IS tracked.
+nullgeneticloss/tmp/micro_sweep_Ne*.csv
+nullgeneticloss/tmp/msprime_matched_Ne*.csv
+nullgeneticloss/tmp/msprime_results_*.csv
+nullgeneticloss/tmp/micro_stable_Ne*_reps60.csv
+nullgeneticloss/tmp/row_posterior_grid.csv
+nullgeneticloss/tmp/*smoke*.csv
+nullgeneticloss/tmp/log_*.txt
+# 117 MB, read only when RELOAD=TRUE in the supplement (cached result: tmp/ms.rda)
+/pi_grid_simulation_results_realistic_loci.csv
+/pi_grid_simulation_results_realistic.csv

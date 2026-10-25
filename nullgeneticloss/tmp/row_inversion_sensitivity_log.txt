@@ -1,0 +1,52 @@
+Net floor: <=1-gen rows in sweep n=772, obs IQR-SD 6.47, SMM stable (Ne=2000) IQR-SD 2.69 -> net 5.89%
+      label   tech_sd
+1         0  0.000000
+2         4  4.000000
+3      8.66  8.660000
+4        12 12.000000
+5        16 16.000000
+6 iqr_le0.5  7.919140
+7   iqr_le1  8.662858
+8   iqr_le2  9.665159
+9   net_le1  5.889023
+[0] tech_sd=0.00 done in 0.3s: median entropy 0.915, >0.9 55.1%, change-entropy median 0.953
+[4] tech_sd=4.00 done in 0.2s: median entropy 0.964, >0.9 78.5%, change-entropy median 0.979
+[8.66] tech_sd=8.66 done in 0.3s: median entropy 0.979, >0.9 88.8%, change-entropy median 0.989
+[12] tech_sd=12.00 done in 0.2s: median entropy 0.985, >0.9 93.2%, change-entropy median 0.992
+[16] tech_sd=16.00 done in 0.3s: median entropy 0.990, >0.9 95.1%, change-entropy median 0.994
+[iqr_le0.5] tech_sd=7.92 done in 0.2s: median entropy 0.978, >0.9 87.8%, change-entropy median 0.988
+[iqr_le1] tech_sd=8.66 done in 0.2s: median entropy 0.979, >0.9 88.9%, change-entropy median 0.989
+[iqr_le2] tech_sd=9.67 done in 0.3s: median entropy 0.981, >0.9 90.4%, change-entropy median 0.990
+[net_le1] tech_sd=5.89 done in 0.2s: median entropy 0.972, >0.9 83.9%, change-entropy median 0.985
+     label tech_sd n_rows median_entropy frac_entropy_gt0.9 median_entropy_change frac_entropy_change_gt0.9 frac_entropy_change_lt0.5 frac_confident_ge50 frac_confident_lt50 mean_p_decline_ge50_all prior_p_decline_ge50 pooled_mass_growth50
+         0    0.00   2270          0.915              0.551                 0.953                     0.664                   0.09560              0.1340            0.014500                   0.596                0.571                0.136
+         4    4.00   2270          0.964              0.785                 0.979                     0.832                   0.04760              0.0652            0.006610                   0.566                0.571                0.146
+      8.66    8.66   2270          0.979              0.888                 0.989                     0.915                   0.02550              0.0277            0.002640                   0.553                0.571                0.150
+        12   12.00   2270          0.985              0.932                 0.992                     0.943                   0.01370              0.0181            0.000881                   0.551                0.571                0.150
+        16   16.00   2270          0.990              0.951                 0.994                     0.959                   0.00881              0.0106            0.000881                   0.550                0.571                0.151
+ iqr_le0.5    7.92   2270          0.978              0.878                 0.988                     0.907                   0.02730              0.0326            0.003520                   0.554                0.571                0.149
+   iqr_le1    8.66   2270          0.979              0.889                 0.989                     0.915                   0.02550              0.0277            0.002640                   0.553                0.571                0.150
+   iqr_le2    9.66   2270          0.981              0.904                 0.990                     0.926                   0.02250              0.0269            0.002640                   0.552                0.571                0.150
+   net_le1    5.89   2270          0.972              0.839                 0.985                     0.874                   0.03700              0.0484            0.004400                   0.559                0.571                0.148
+ pooled_mass_stable pooled_mass_d25 pooled_mass_d50 pooled_mass_d75 pooled_mass_d90 pooled_mass_d99 pooled_mass_Ne100 pooled_mass_Ne10000 RL_LC RL_NT RL_VU RL_EN RL_CR RL_spearman_rows RL_spearman_rows_p RL_kruskal_p RL_spearman_species
+              0.132           0.135           0.134           0.146           0.155           0.162             0.309               0.216 0.611 0.656 0.551 0.604 0.627         -0.01950              0.471     0.031700            -0.01600
+              0.143           0.145           0.142           0.146           0.143           0.134             0.265               0.245 0.573 0.616 0.523 0.580 0.608          0.00801              0.767     0.002000            -0.00570
+              0.148           0.149           0.146           0.147           0.140           0.120             0.246               0.257 0.559 0.577 0.525 0.563 0.582          0.01490              0.580     0.000183            -0.00935
+              0.149           0.150           0.148           0.148           0.140           0.116             0.240               0.259 0.557 0.561 0.528 0.556 0.570          0.00251              0.926     0.000140            -0.03940
+              0.149           0.150           0.148           0.148           0.140           0.114             0.237               0.261 0.555 0.553 0.532 0.552 0.564         -0.00448              0.868     0.000145            -0.06110
+              0.147           0.149           0.146           0.147           0.140           0.121             0.247               0.256 0.561 0.582 0.525 0.565 0.585          0.01570              0.562     0.000260            -0.00185
+              0.148           0.149           0.146           0.147           0.140           0.120             0.246               0.257 0.559 0.577 0.525 0.563 0.582          0.01500              0.579     0.000183            -0.00935
+              0.148           0.150           0.147           0.147           0.140           0.118             0.243               0.258 0.558 0.571 0.526 0.560 0.578          0.01190              0.658     0.000173            -0.01890
+              0.145           0.148           0.144           0.147           0.141           0.126             0.254               0.252 0.565 0.599 0.522 0.572 0.596          0.01470              0.586     0.000693             0.00342
+ RL_spearman_species_p RL_n_species
+                 0.791          275
+                 0.925          275
+                 0.877          275
+                 0.515          275
+                 0.313          275
+                 0.976          275
+                 0.877          275
+                 0.755          275
+                 0.955          275
+Reproduction check vs script 10: 2271/2271 rows matched, max |d entropy| = 1.11e-15, max |d p50| = 1.11e-15
+Done.

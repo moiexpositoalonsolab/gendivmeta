@@ -1,0 +1,314 @@
+<!-- SUPERSEDED (2026-10-24) by Text S8 in Response-GlobalMetaAnalysisGenetics.Rmd. Kept for provenance only. -->
+<!-- Its g-scale numbers (Early.Error used as SD; -0.006 [-0.04, +0.03], 35/65/85/93%) are wrong; do not cite or knit. -->
+---
+title: "New Results | What a Genetic-Diversity Meta-Analysis Can Recover"
+subtitle: "Matched per-row simulation of the Shaw et al. (2025) dataset"
+author: "| Moi Exposito-Alonso\n| \n| Department of Integrative Biology, University
+  of California Berkeley, California, USA\n| Howard Hughes Medical Institute, University
+  of California Berkeley, California, USA\n| \n| Correspondance: moisesexpositoalonso@gmail.com\n"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+output:
+  pdf_document:
+    toc: yes
+    toc_depth: 3
+    latex_engine: xelatex
+    fig_caption: yes
+fontsize: 10pt
+mainfont: Times New Roman
+indent: no
+header-includes:
+  - \usepackage{etoolbox}
+  - \usepackage{tocloft}
+  - \usepackage{caption}
+  - \renewcommand{\contentsname}{List of Texts}
+  - \pretocmd{\caption}{\addcontentsline{toc}{section}{\protect\numberline{\thefigure}#1}}{}{}
+  - \renewcommand{\figurename}{Figure N}
+  - \renewcommand{\tablename}{Table N}
+  - \pretocmd{\caption}{\addcontentsline{lot}{table}{\protect\numberline{\thetable}#1}}{}{}
+---
+
+\listoffigures
+
+\listoftables
+
+\clearpage
+
+```{r setup, echo=FALSE, message=FALSE, warning=FALSE}
+library(here); library(knitr); library(kableExtra)
+opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+root  <- here::here()
+ntmp  <- file.path(root, "nullgeneticloss", "tmp")
+nfigs <- file.path(root, "nullgeneticloss", "figs")
+rd <- function(f) read.csv(file.path(ntmp, f), check.names = FALSE, stringsAsFactors = FALSE)
+
+SHAW_G_CLEAN <- -0.084
+SHAW_PCT     <- -1.40
+```
+
+# Overview
+
+We ask a question that re-specifying the meta-analytic model cannot answer:
+**given the actual design of the Shaw et al. (2025) dataset, what change in
+genetic diversity could it recover, and how does that recovered value map onto the
+true — but unknown — change in population size?**
+
+The approach is a *fully matched, per-row forward simulation*. For every eligible
+observation we take directly from the data the quantities we know — the early and
+recent sample sizes, the number of loci, the generation interval, and the baseline
+diversity value (which fixes each row's mutation rate). The one thing we do **not**
+know is how much each population actually changed in size. So we treat the
+demographic trajectory as a free parameter and sweep it across a wide grid, rather
+than importing any external decline expectation. The output is the effect size the
+meta-analysis would report as a function of the true (assumed) population change.
+
+Everything here is anchored only on (i) the dataset itself and (ii) standard
+coalescent theory; it makes no use of external decline calibrations.
+
+\clearpage
+
+# N1. The design of the dataset
+
+```{r structure}
+g  <- rd("gen_summary.csv"); mk <- rd("marker_tab.csv")
+```
+
+The dataset comprises **`r format(g$n, big.mark=",")` observations** across 628
+species and 882 papers. The temporal window is short and strongly right-skewed: the
+**median generation interval is `r g$median`** (mean `r round(g$mean,1)`; skewness
+`r round(g$skewness,1)`), with **`r round(g$pct_le2,1)`% of observations spanning
+$\le 2$ generations** and `r round(g$pct_le10,1)`% spanning $\le 10$. Markers are
+dominated by microsatellites (`r mk$pct[mk$Marker.Type.Grouped=="Microsatellite"]`%),
+and samples are small (median 37 individuals $\times$ 10 loci). Only 4% of rows
+report $N_e$ directly — which is why we treat both the baseline size and its change
+as unknowns to be swept, not fixed.
+
+```{r marker_tab}
+kable(mk, col.names = c("Marker type","n","%"), booktabs = TRUE,
+      caption = "Marker composition of the dataset.") |>
+  kable_styling(latex_options = c("hold_position"))
+```
+
+Because the half-life of a diversity change after a size change is $\approx N_e/2$
+generations, a median 2.4-generation window is far too short for within-population
+diversity to equilibrate to even a large contraction — the central fact the
+simulation makes quantitative.
+
+\clearpage
+
+# N2. Matched simulation with the population change as the only unknown
+
+We simulated every eligible row (**`r format(2301, big.mark=",")` observations**
+carrying a heterozygosity-style metric — He, Ho, $\pi$, $h$) under a coalescent
+model matched to that row's real sampling design, using `msprime`. Because the
+dataset is dominated by microsatellites, each locus was simulated as a single
+microsatellite site under a **stepwise mutation model** (SMM), with the per-row
+mutation rate calibrated empirically so that the sampled ancestral heterozygosity
+reproduces the row's observed early diversity; He was then scored from the sampled
+genotypes (Nei's unbiased gene diversity), exactly as in the underlying studies.
+Each simulated datum is a **single noisy realization** — one coalescent and
+mutation draw across the row's actual number of loci and sampled individuals — so
+per-locus and per-individual sampling variance is retained rather than averaged
+away. We then imposed a one-step change in population size placed
+immediately after the early sample — so the entire inter-sample interval experiences
+the changed size (the most favourable case for detecting a real decline). We swept
+two unknowns: the ancestral effective size $N_e \in \{100, 500, 2000, 10000\}$ and the
+fractional size change (from +50% growth to $-99$% near-collapse), 15 replicate
+meta-analyses per cell. Per-row Hedges' $g$ and percentage change were computed with
+the data's actual SDs and sample sizes and pooled exactly as in the meta-analysis.
+
+```{r matched_tab}
+s <- rd("micro_meta_summary.csv")
+s$decline <- -s$change_c * 100
+s <- s[order(s$Ne_anc, -s$change_c), ]
+mk_tab <- function(ne){
+  x <- s[s$Ne_anc==ne, ]
+  data.frame(
+    `True decline %` = ifelse(x$decline<0, sprintf("%+d (growth)", as.integer(x$decline)),
+                              sprintf("%d", as.integer(x$decline))),
+    `Recovered g`    = sprintf("%+.3f", x$g_w_mean),
+    `Recovered %`    = sprintf("%+.2f", x$pct_trim_mean),
+    `P(recover <= obs g)` = sprintf("%.0f%%", 100*x$p_below_g),
+    check.names = FALSE)
+}
+kable(mk_tab(100), booktabs = TRUE, align="lrrr",
+      caption = "Recovered meta-analytic effect for ancestral Ne = 100. At the smallest baseline size drift is fast enough that moderate declines begin to register; here the observed value (g = -0.084) corresponds to only a ~35\\% true decline -- against 65--93\\% at larger sizes (Tables N3--N5): the mapping is set entirely by the unknown Ne.") |>
+  kable_styling(latex_options = c("hold_position"))
+```
+
+```{r matched_tab_500}
+kable(mk_tab(500), booktabs = TRUE, align="lrrr",
+      caption = "Recovered meta-analytic effect for ancestral Ne = 500. The dataset recovers essentially zero signal until the true decline exceeds ~50--75\\%; the observed value (g = -0.084) is reproduced only by a severe (~65\\%) decline.") |>
+  kable_styling(latex_options = c("hold_position"))
+```
+
+```{r matched_tab2}
+kable(mk_tab(2000), booktabs = TRUE, align="lrrr",
+      caption = "Recovered effect for ancestral Ne = 2000. The observed value is now reproduced only by an ~85\\% decline: the same reported effect maps to a very different true decline depending on the (unknown) effective size.") |>
+  kable_styling(latex_options = c("hold_position"))
+```
+
+```{r matched_tab3}
+kable(mk_tab(10000), booktabs = TRUE, align="lrrr",
+      caption = "Recovered effect for ancestral Ne = 10000. Here even a 90\\% decline barely registers; the observed value requires a ~93\\% collapse.") |>
+  kable_styling(latex_options = c("hold_position"))
+```
+
+Three findings follow directly.
+
+**(1) The meta-analysis is blind to moderate declines unless the population is
+tiny.** For ancestral sizes $N_e \ge 500$, true declines up to ~50% recover a
+negligible effect ($|g| \le 0.04$, recovered change within $\pm 0.5$%) that never
+approaches the observed value, and at $N_e = 10{,}000$ the blindness extends past a
+90% collapse. Only at the smallest baseline ($N_e = 100$), where drift is fastest,
+do moderate declines begin to register (25% loss recovers $g \approx -0.05$; 50%
+recovers $-0.14$). Within-population diversity moves too slowly over these short
+windows for the design to register demographic change unless the effective
+population is tiny or the collapse nearly total (Figure N1).
+
+```{r fig_g, fig.cap="Recovered weighted Hedges' g as a function of the true (unknown) population-size change, one curve per ancestral Ne. The recovered signal stays near zero until the population nearly collapses. Red line: Shaw's observed cleaned value.", out.width="92%", fig.align="center"}
+include_graphics(file.path(nfigs, "micro_g_vs_change.pdf"))
+```
+
+**(2) The reported effect size is not identifiable as a decline magnitude.** The
+observed value ($g=-0.084$) lies on an iso-line that crosses **~35% decline at
+$N_e=100$, ~65% at $N_e=500$, ~85% at $N_e=2000$, and ~93% at $N_e=10{,}000$.**
+Because $N_e$ is unobserved in 96% of rows, the same reported number is consistent
+with anything from a moderate decline to a near-total collapse. One cannot invert
+the meta-analytic effect into a percentage change in population size.
+
+```{r fig_pct, fig.cap="Recovered meta-analytic percentage change vs. true population-size decline. The flat-then-cliff shape shows the design transmits only catastrophic declines; the observed value (red) is reached only in the severe-decline tail.", out.width="92%", fig.align="center"}
+include_graphics(file.path(nfigs, "micro_pct_vs_change.pdf"))
+```
+
+**(3) The observed value is small and its interpretation is degenerate.** Read
+literally, the observed effect could reflect a moderate decline (if $N_e$ is tiny),
+a severe uniform decline (if $N_e$ is moderate), a near-total collapse (if $N_e$ is
+large), a mixture of a few collapsing populations among many stable ones, or drift
+and sampling noise (Section N4). What the simulation rules out is the reading that
+a **modest** global decline in population size is being cleanly measured here:
+unless the typical population is already tiny ($N_e \sim 100$), any decline in the
+policy-relevant 0--50% range maps to a recovered signal near zero.
+
+\clearpage
+
+# N3. Why the design is blind: the per-study detection floor
+
+The blindness in N2 has a simple origin. For each row we computed the minimum
+percentage change in diversity detectable at 80% power from that study's own sample
+sizes and loci.
+
+```{r power_tab}
+pm <- rd("power_by_metric.csv")
+lab <- c(Group1="AR / A (allelic)", Group2="He / pi", Group3="Ho", Group4="Ne / Nb")
+pm$Metric <- lab[pm$Diversity.Type.Group]
+tab <- data.frame(Metric=pm$Metric, N=pm$N,
+                  `Median floor %`=round(pm$median_floor,1),
+                  `Can detect 6% loss (%)`=round(pm$pct_detect_6,1), check.names=FALSE)
+kable(tab, booktabs=TRUE, align="lrrr",
+      caption="Minimum detectable percentage change at 80\\% power. For He/pi -- the metrics carrying the reported signal -- the median study resolves only a ~38\\% change, and under 2\\% can detect a 6\\% diversity loss (the kind of change only a severe demographic decline produces; Section N2).") |>
+  kable_styling(latex_options=c("hold_position"))
+```
+
+For He/$\pi$ the median detection floor is
+**`r round(pm$median_floor[pm$Diversity.Type.Group=="Group2"],1)`%**, and only
+**`r round(pm$pct_detect_6[pm$Diversity.Type.Group=="Group2"],1)`%** of those
+observations can individually resolve even a 6% diversity loss. A meta-analysis
+pools thousands of such rows and can therefore still recover a precise *mean* — but,
+as N2 shows, that mean only departs from zero when the underlying demographic change
+is extreme. The count-valued metrics (AR/A, $N_e$) are higher-powered per row but do
+not carry the reported signal.
+
+```{r fig_floor, fig.cap="Per-study detection floor for within-population diversity. Most observations sit above any moderate decline magnitude -- the undetectable zone.", out.width="80%", fig.align="center"}
+include_graphics(file.path(nfigs, "detection_floor.pdf"))
+```
+
+\clearpage
+
+# N4. Per-row change is dominated by noise, not by a shared signal
+
+Finally, using the simulations of N2, we correlated each study's simulated change
+against its observed change. If the reported pattern reflected a coherent
+demographic signal shared across studies, the two should covary.
+
+```{r corr_tab}
+cr <- rd("micro_sim_vs_obs_correlation.csv")
+sel <- data.frame(
+  Scenario = c("Stable, Ne=100","Stable, Ne=500","Stable, Ne=2000","Stable, Ne=10000",
+               "Decline 50% (Ne=2000)","Decline 90% (Ne=2000)","Decline 99% (Ne=2000)"),
+  Ne_anc   = c(100, 500, 2000, 10000, 2000, 2000, 2000),
+  change_c = c(0, 0, 0, 0, -0.5, -0.9, -0.99))
+idx <- match(paste(sel$Ne_anc, sel$change_c), paste(cr$Ne_anc, cr$change_c))
+cr2 <- cbind(sel, cr[idx, c("r_pearson","sd_sim","sd_obs","iqr_sim","iqr_obs")])
+tab <- data.frame(
+  Scenario = cr2$Scenario,
+  `r (Pearson)` = sprintf("%+.3f", cr2$r_pearson),
+  `SD simulated` = round(cr2$sd_sim,1),
+  `SD observed`  = round(cr2$sd_obs,1), check.names=FALSE)
+kable(tab, booktabs=TRUE, align="lrrr",
+      caption="Per-row correlation between simulated and observed change, with the spread of each, under the matched microsatellite (SMM) model. The correlation is ~0 under every scenario; realistic per-row sampling noise reproduces about half of the observed spread.") |>
+  kable_styling(latex_options=c("hold_position"))
+
+## empirical noise floor: rows spanning <=1 generation cannot carry real change
+dd  <- read.csv(file.path(root, "Supporting Data 3 (systematic review dataset)- Final Dataset.csv"),
+                check.names = FALSE, stringsAsFactors = FALSE)
+E_  <- suppressWarnings(as.numeric(dd[["Early.Diversity"]]))
+R_  <- suppressWarnings(as.numeric(dd[["Recent.Diversity"]]))
+gi_ <- suppressWarnings(as.numeric(dd[["Gen.interval"]]))
+pct_ <- 100*(R_-E_)/E_
+ok_ <- is.finite(pct_) & is.finite(gi_) & dd[["Diversity.Type.Group"]] %in% c("Group1","Group2")
+iqr_le1 <- IQR(pct_[ok_ & gi_ <= 1]); iqr_all <- IQR(pct_[ok_])
+```
+
+The per-row correlation is **$\approx 0$ under every scenario** — even when the
+simulation imposes the same severe decline on every row, the realized per-row
+changes are dominated by noise and do not covary with the observed ones. The
+matched SMM model, which retains the full per-locus and per-individual sampling
+variance, reproduces **roughly half of the observed per-row spread** (SD
+`r round(min(cr2$sd_sim),1)`--`r round(max(cr2$sd_sim),1)` vs.
+`r round(cr2$sd_obs[1],1)` observed). The remainder must come from sources outside
+a clean neutral model: study-level technical variance (different genotyping
+platforms, labs, and scoring between the two time points), non-replicated sampling
+designs (different localities or cohorts sampled early vs. recently), heterogeneity
+in effective size across rows, and extraction or rounding error in the
+meta-analytic pipeline itself. Consistent with a noise-dominated design, the
+observations spanning $\le 1$ generation — where any true demographic change is
+negligible by construction — already show an interquartile spread of
+**`r round(iqr_le1,1)`%**, against `r round(iqr_all,1)`% in the full dataset: the
+noise floor, not demography, sets the width of the distribution.
+
+\clearpage
+
+# Summary
+
+1. Simulating the meta-analysis on its own design shows it is **blind to moderate
+   declines** at any ancestral size $N_e \ge 500$: any true population-size loss up
+   to ~50% (and, at large $N_e$, up to ~90%) is recovered as essentially zero change
+   in within-population diversity. Only for tiny baselines ($N_e = 100$) do moderate
+   declines begin to register.
+2. The recovered effect departs from zero only when the underlying decline
+   approaches total collapse — or when the baseline population is already tiny; the
+   signal is a flat-then-cliff function of the true demographic change whose cliff
+   position is set by the unknown $N_e$.
+3. The reported effect size is therefore **not identifiable as a decline magnitude**:
+   the observed value maps to a ~35%, ~65%, ~85%, or ~93% true decline depending on
+   the unobserved effective size, and is equally consistent with a mixture of a few
+   collapsing populations or with sampling noise.
+4. Per-study simulated and observed changes are **uncorrelated**. Realistic
+   per-row sampling noise (finite loci and individuals under stepwise mutation)
+   accounts for about half of the observed spread; the rest reflects technical and
+   study-level heterogeneity — not a shared decline signal, whose contribution the
+   simulations show would be invisible at this design.
+
+Taken together, the design of this dataset cannot convert a change in within-population
+genetic diversity into a statement about the magnitude — or even the reality — of a
+*modest* global population decline. It can register only near-total collapse, and the
+small reported effect sits in a region where drift, sampling noise, and severe-decline
+scenarios are indistinguishable.
+
+<!-- Decoupled from external decline calibrations (e.g. Mualim 2026): the demographic
+scenario is a swept free parameter, not an imported number. All simulation-based
+results now use the microsatellite SMM single-realization model (sim_msprime_micro.py,
+full sweep 2026-08-19). Outstanding: matched sims for count-valued metrics (AR/A
+allele counts from the SMM genotypes; Ne estimator model), which the current
+heterozygosity model does not cover; per-row Ne distributions (step C) and a
+study-level technical-error term calibrated on the <=1-generation stratum (step D). -->

@@ -1,0 +1,5 @@
+"Diversity.Type.Group","Metric","N_rows","N","median_floor","p25_floor","p75_floor","pct_detect_6","pct_detect_1","method","old_N","old_median_floor","old_pct_detect_6"
+"Group1","AR / A (allelic)",1027,961,42.6035647860366,33.4419844195818,51.5400579777982,0.520291363163372,0,"Ewens (IAM) sampling variance; A and AR rows only",1002,0.208191711341566,99.2015968063872
+"Group2","He / pi",1675,1621,37.6221892147008,22.1706395427475,77.3573027699525,1.72732880937693,0.370141887723627,"bounded-fraction SE, unchanged from 04",1621,37.6221892147008,1.72732880937693
+"Group3","Ho",894,866,31.3231062023272,21.1897700848498,46.9553252344277,1.38568129330254,0.808314087759815,"bounded-fraction SE, unchanged from 04",866,31.3231062023271,1.38568129330254
+"Group4","Ne / Nb",427,NA,NA,NA,NA,NA,NA,"excluded (estimator-dependent variance)",258,0.0151553254330813,100
