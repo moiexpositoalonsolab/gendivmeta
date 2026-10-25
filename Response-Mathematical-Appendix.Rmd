@@ -20,262 +20,273 @@ editor_options:
 
 ## SETUP
 
-### Overview of evolutionary population genetics parameters
+### Notation
 
 **Diversity parameters**
 
-- $\pi$ = nucleotide diversity or expected heterozygosity (identical under biallelic loci)
-- $S$ = allelic richness, segregating sites, number of variable positions, or number of mutations in a DNA strand. **Note**: We use $M$ instead of $S$ to avoid confusion with species richness from ecology, and avoid $A$ (alleles) to prevent confusion with area of habitat
-- $\theta$ = diversity parameter of a population; under equilibrium $\theta = 4N_e \mu$
+- $\pi$ = nucleotide diversity, or expected heterozygosity $H_e$ (identical for biallelic loci). Both are the probability that two gene copies drawn at random from a population differ.
+- $M$ = allelic richness, number of segregating sites, or number of mutations in a stretch of DNA. We write $M$ rather than $S$ (species richness in ecology) or $A$ (habitat area).
+- $\theta = 4N_e\mu$ = population-scaled mutation rate.
+- $n$ = number of individuals sampled; $m = 2n$ = number of gene copies sampled (diploids).
 
 **Population parameters**
 
-- $N_0$ = population size at some past time (long-term equilibrium size)
-- $N_1$ = population size after instantaneous reduction from human impact or contraction (smaller population, not in equilibrium)
-- $N_t$ = population size at time $t$
-- $A_0$ = original habitat area of a species with multiple populations
-- $A_1$ = reduced habitat area after human impact or contraction
+- $N_0$ = population size at some past time (long-term equilibrium size).
+- $N_1$ = population size after an instantaneous reduction (not in equilibrium).
+- $N_t$ = population size at time $t$.
+- $A_0$, $A_1$ = habitat area of a species before and after contraction.
+- $k$ = number of populations of a species; $x$ = number of populations lost.
 
 **Parameters of change**
 
-- $X_{\pi}$ = fraction loss of genetic diversity $\pi$ (intuitive % loss when $X_{\pi} \times 100$)
-- $X_M$ = fraction loss of allelic richness $M$
-- $X_N$ = fraction loss of population size = $1 - (N_1/N_0)$
+- $X_{\pi} = 1 - \pi_1/\pi_0$ = fraction of $\pi$ lost ($\times 100$ gives % loss). $X_M$ likewise for $M$.
+- $X_N = 1 - N_1/N_0$ = fraction of population size lost; $X_A = 1 - A_1/A_0$ for area.
 
-### Stable state of genetic diversity in a population
+### Equilibrium genetic diversity
 
-Under equilibrium conditions (where $N_e = N_0$), the expected genetic diversity follows from the coalescent process. The total length of all coalescent branches in a population genealogy is $L_{\text{total}}$, and the number of mutations is $M = \mu L_{\text{total}}$.
+Under the coalescent, the expected total branch length of the genealogy of $n$ gene copies is
 
-The expected genealogy size under the coalescent is:
+$$E[T_{\text{total}}] = 4N_e H_{n-1}, \qquad H_{n-1} = \sum_{i=1}^{n-1} \frac{1}{i} \approx \ln(n-1) + 0.577,$$
 
-$$E[L_{\text{total}}] = 2N_e H_{n-1} \approx 2N_e \log(n-1) + c$$
+so the expected number of segregating sites (or distinct mutations) in the sample is
 
-where:
-- $2N_e$ = average time to coalescence between any two samples
-- $H_{n-1}$ = harmonic number representing progressive coalescent of all samples
-- This can be approximated with $\log(n-1)$ for large $n$
+$$E[M] = \mu\, E[T_{\text{total}}] = \theta H_{n-1} \approx \theta \ln(n-1)$$
 
-Therefore:
-$$E[M] = \mu E[L_{\text{total}}] \approx \mu \cdot 2N_e \log(n-1)$$
+(Watterson 1975). Under the infinite-alleles model the expected number of distinct alleles in the sample is $\sum_{i=0}^{n-1} \theta/(\theta+i)$ (Ewens 1972), which grows with $n$ in the same logarithmic way; the allele-count arguments below use the infinite-sites form.
 
-For nucleotide diversity $\pi$ (equivalent to expected heterozygosity under biallelic variants), under equilibrium:
+For $n = 2$ the total length is $4N_e$ (two lineages, each with expected length $2N_e$), which gives the expected pairwise diversity per site under the infinite-sites model:
 
-$$E[\pi] = 4N_e \mu$$
+$$E[\pi] = 4N_e\mu = \theta.$$
 
-This represents the average number of genetic variants between two samples along a DNA stretch, derived from the average pairwise coalescent time:
+For multi-allelic loci such as microsatellites, heterozygosity saturates: $H_e = \theta/(1+\theta)$ under the infinite-alleles model and $H_e = 1 - (1 + 2\theta)^{-1/2}$ under the stepwise mutation model (Ohta & Kimura 1973).
 
-$$E[L_{\text{pairwise}}] = 2 \times 2N_e = 4N_e$$
+$M$ grows with sample size and counts every variant present at least once, so it is dominated by rare alleles. $\pi$ does not depend on sample size (apart from the estimator correction below) and is dominated by intermediate-frequency variants: a biallelic site at frequency $p$ contributes $2p(1-p)$, which is largest at $p = 0.5$.
 
-**Key insight**: $M$ is more sensitive to low-frequency variants (any mutation in ≥1 individual counts), while $\pi$ is more sensitive to intermediate-frequency variants. For a biallelic variant with frequency $p$, the probability that two random samples differ is $2p(1-p)$, maximized at $p=0.5$.
+**Estimation.** The plug-in estimator $1 - \sum_i \hat p_i^2$ from $m$ gene copies is biased downward by the factor $(1 - 1/m)$. Nei's unbiased estimator removes it:
+
+$$\hat H = \frac{m}{m-1}\left(1 - \sum_i \hat p_i^2\right).$$
+
+The $(1-1/m)$ factor is a property of the estimator, not a loss of diversity. We omit it from all loss formulas below; it cancels in any comparison of two time points sampled with the same $m$, and most studies in the dataset report Nei's unbiased $H_e$.
 
 ### Summary of loss and gain scenarios
 
-We examine genetic diversity changes for both $\pi$ and $M$ under different spatio-temporal scenarios:
+We examine changes of $\pi$ and $M$ under:
 
-**Spatial scenarios:**
-- **Scenario 1**: Single population declining (applicable to threatened species)
-- **Scenario 2**: Multiple populations with fraction of populations lost
+**Spatial scenarios:** (1) a single population declining (threatened species); (2) multiple populations, a fraction of which are lost.
 
-**Temporal scenarios:**
-- **Scenario a**: Sudden immediate decline (direct mortality effect)
-- **Scenario b**: Loss due to demographic stochasticity over time (genetic drift)
+**Temporal scenarios:** (a) a sudden decline within one generation; (b) genetic drift over $t$ generations.
 
-**Combined scenarios**: 1a, 1b, 2a, 2b
+**Combined scenarios:** 1a, 1b, 2a, 2b.
 
 ------------------------------------------------------------------------
 
 ## DIVERSITY DECLINES
 
-### Loss scenario 1a: Immediate population contraction (no drift effects)
+### Loss scenario 1a: immediate population contraction (no drift accumulated)
 
-When a population contracts immediately from $N_0$ to $N_1$ within a single generation, we can model this as statistical subsampling.
+#### Loss of $\pi$
 
-#### Loss of π
+When a population contracts from $N_0$ to $N_1$ within one generation, the survivors are, to first approximation, a random sample of the original population. The expected pairwise diversity among survivors equals that of the original population (a random subsample has unbiased $\pi$), so the census contraction itself does not reduce $\pi$ in expectation. The first reduction appears when the $N_1$ survivors reproduce: two gene copies of the next generation descend from the same parental copy with probability $1/(2N_1)$, so
 
-For nucleotide diversity, the sampling effect creates a downward bias. Under the coalescent, when sampling $n$ individuals from a finite population of size $N$, there's a probability $\frac{1}{2N}$ that samples coalesce to the same ancestor (yielding zero diversity). Additionally, finite sampling creates bias captured by $(1 - \frac{1}{n})$.
+$$\pi_1 = \pi_0\left(1 - \frac{1}{2N_1}\right), \qquad X_\pi = \frac{1}{2N_1}.$$
 
-The relationship becomes:
-$$\pi_1 = \pi_0 \cdot \left(1 - \frac{1}{2N_1}\right) \cdot \left(1 - \frac{1}{n}\right)$$
+This is the first step of the drift process of scenario 1b, and it is small unless $N_1$ is tiny: $N_1 = 40$ gives $X_\pi = 1.25\%$; $N_1 = 500$ gives $0.1\%$. Within one generation, $\pi$ is essentially unaffected by a bottleneck unless the population is nearly eradicated.
 
-**Key result**: Loss is proportional to $\frac{1}{2N_1}$, so $X_\pi \approx \frac{1}{2N_1}$. This means:
-- Very small genetic diversity loss unless $N_1 < 40$
-- Even at $N_1 = 40$: $X_\pi = 0.0125$ (1.25% loss)
-- $\pi$ is largely unaffected by bottlenecks within one generation unless near-complete population eradication occurs
+#### Loss of alleles $M$
 
-#### Loss of alleles M
+Two effects act within the first generation, and both can be computed from the equilibrium frequency spectrum of the ancestral population, $f(i) \propto \theta/i$ for alleles present in $i$ of the $2N_0$ gene copies (Fu 1995).
 
-Since $M_0 \propto \log(N_0)$ under equilibrium, the fractional loss is:
+*(i) Alleles whose carriers die.* The $2N_1$ gene copies of the survivors are a sample without replacement from the $2N_0$ copies of the original population. Because $\theta$ is set by the ancestral equilibrium and has not had time to change, the expected number of distinct alleles in a census of $m$ gene copies is $\theta H_{m-1}$, so
 
-$$X_M = 1 - \frac{M_1}{M_0} = 1 - \frac{\log(N_1)}{\log(N_0)}$$
+$$X_M = 1 - \frac{H_{2N_1-1}}{H_{2N_0-1}} \approx 1 - \frac{\ln(2N_1)+0.577}{\ln(2N_0)+0.577} \approx -\frac{\ln(1-X_N)}{\ln(2N_0)+0.577}.$$
 
-Substituting $N_1 = N_0(1 - X_N)$:
+The same number follows from the spectrum: $X_M = \sum_i f(i)\,P(\text{allele } i \text{ absent among } 2N_1 \text{ survivors})$ with the hypergeometric absence probability (both forms agree to three decimals; $N_0 = 10{,}000 \to 5{,}000$ gives $X_M = 6.6\%$; $10{,}000 \to 1{,}000$ gives $22\%$).
 
-$$X_M = 1 - \frac{\log(N_0(1 - X_N))}{\log(N_0)} = 1 - \frac{\log(N_0) + \log(1 - X_N)}{\log(N_0)}$$
+*(ii) The first generation of reproduction by the survivors.* The $2N_1$ gene copies of the next generation are drawn with replacement, so an allele at frequency $p$ is lost with probability $(1-p)^{2N_1}$:
 
-$$X_M = -\frac{\log(1 - X_N)}{\log(N_0)}$$
+$$X_M^{(1)} = \frac{\sum_i f(i)\,(1 - i/2N_0)^{2N_1}}{\sum_i f(i)}.$$
 
-**Key insights**:
-- Genetic diversity loss $X_M$ is log-proportional to population size loss $\log(1 - X_N)$
-- Species with larger initial populations lose smaller fractions of genetic diversity
-- **Example**: $N_0 = 10,000$, 50% reduction ($X_N = 0.5$) → $X_M = 7.5%$ allelic diversity loss
+For $N_0 = 1{,}000 \to N_1 = 100$ this is $29\%$ of segregating alleles lost in a single generation (a three-bin approximation with rare $<1\%$, uncommon $1$–$10\%$ and common $>10\%$ alleles gives $25\%$; essentially all of the loss is in the rare bin). A stable population of $N = 1{,}000$ also loses $5.6\%$ of its segregating alleles per generation, but at equilibrium this is replaced by new mutations, so the net expected change is zero (the same equilibrium argument as for $\pi$ below).
+
+Both effects scale with $\ln(1 - X_N)$: species with larger $N_0$ lose smaller fractions of $M$ for the same proportional contraction, and $M$ responds far more than $\pi$ to the same bottleneck ($22\%$ vs $0.05\%$ for $10{,}000 \to 1{,}000$).
 
 ------------------------------------------------------------------------
 
-### Loss scenario 1b: Effect of drift over time
+### Loss scenario 1b: drift over time
 
-#### Loss of π over time
+#### Loss of $\pi$ over time
 
-Changes in nucleotide diversity over time follow the classic formula:
+Ignoring new mutations, heterozygosity decays as
 
-$$\pi_t = \pi_0 \times \left(1 - \frac{1}{2N}\right)^t$$
+$$\pi_t = \pi_0\left(1 - \frac{1}{2N}\right)^t, \qquad X_\pi^{\text{free}} = 1 - \left(1 - \frac{1}{2N}\right)^t,$$
 
-The fractional loss after $t$ generations:
-$$X_\pi = 1 - \left(1 - \frac{1}{2N}\right)^t$$
+which inverts to the population size required to produce an observed loss $X_\pi$ in $t$ generations:
 
-Rearranging to solve for effective population size:
-$$N = \frac{1}{2\left[1 - (1 - X_\pi)^{1/t}\right]}$$
+$$N = \frac{1}{2\left[1 - (1 - X_\pi)^{1/t}\right]}.$$
 
-**Example**: For $N = 100$ individuals:
-- $X_\pi = 0.5\%$ per generation
-- ~5% loss over 10 generations
-- This insight supports the conservation genetics recommendation of maintaining $N > 500$
+With $N = 100$ the loss is $0.5\%$ per generation and $4.9\%$ over 10 generations, the classic basis for the $N > 500$ rule of thumb. A $10\%$ loss within 5 generations requires $N \approx 24$.
 
-#### Loss of alleles M over time
+**The mutation-free formula is a lower bound on bottleneck severity.** At equilibrium drift loss is balanced by mutation, so a population of constant size has zero expected change in $\pi$, and the formula above describes only the transient after a change in size. If size drops from $N_0$ (equilibrium $\pi_0 = 4N_0\mu$) to $N_1$ (new equilibrium $\pi_\infty = 4N_1\mu$), heterozygosity relaxes as (the bottleneck transient of Nei, Maruyama & Chakraborty 1975; https://doi.org/10.1111/j.1558-5646.1975.tb00807.x)
 
-The probability that an allele with frequency $p_i$ is lost in one generation is $(1 - p_i)^{2N}$.
+$$\pi_t = \pi_\infty + (\pi_0 - \pi_\infty)\left(1 - \frac{1}{2N_1}\right)^t,$$
 
-The allelic richness after one generation:
-$$M_1 = M_0 - \sum_i (1 - p_i)^{2N}$$
+so the fractional loss with mutation is
 
-**Simplified approximation**: Discretizing frequency distribution into:
-- Rare alleles (<1%): high loss probability (>50%)
-- Uncommon alleles (1-10%): moderate loss probability  
-- Common alleles (>10%): very low loss probability (<0.1%)
+$$X_\pi^{\text{mut}}(t) = \left(1 - \frac{N_1}{N_0}\right)\left[1 - \left(1 - \frac{1}{2N_1}\right)^t\right] = X_N\, X_\pi^{\text{free}}(t).$$
 
-Using the standard frequency distribution $f(p) \propto \theta/p$:
+The two transients differ by the factor $X_\pi^{\text{free}}/X_\pi^{\text{mut}} = 1/X_N = N_0/(N_0 - N_1)$: for the same $(N_1, t)$ the mutation-free formula predicts more loss, and therefore inverting an observed loss with it returns a *larger* $N_1$ (a milder bottleneck) than the true one. The maximum possible loss with mutation, reached only as $t \to \infty$, equals $X_N$ itself. The two formulas agree when $N_1 \ll N_0$ ($X_N \to 1$), which is the regime of the bottlenecks inferred in Fig. 2: for a $10\%$ loss in 5 generations the mutation-free inversion gives $N_1 = 24$ and the with-mutation inversion gives $N_1 = 19$–$24$ for $N_0 = 100$–$10{,}000$; for the $1.4\%$ loss of the $\pi$/He subset within 10 generations from $N_0 = 10{,}000$, $N_1 = 355$ versus $343$ (a $96.6\%$ reduction). Bottleneck sizes inferred from the mutation-free formula in the main text and Text S4 should therefore be read as upper bounds on $N_1$, i.e. lower bounds on the severity of the required contraction.
 
-$$X_M \approx f(p<0.01) \cdot (1 - \bar{p}_{\text{rare}})^{2N} + f(p_{0.01-0.1}) \cdot (1 - \bar{p}_{\text{uncommon}})^{2N} + f(p>0.1) \cdot (1 - \bar{p}_{\text{common}})^{2N}$$
+#### Loss of alleles $M$ over time
 
-**Example**: 90% population decline ($N_0 = 1000 → N_1 = 100$):
-- $X_M \approx 15\%$ allelic richness loss per generation
+The probability that an allele at frequency $p$ is lost in one generation of reproduction by $N$ diploids is $(1-p)^{2N}$ (binomial sampling of $2N$ gene copies). Applied to the equilibrium frequency spectrum, as above,
 
-Over $t$ generations, survival probability for allele with frequency $p$:
-$$P_{\text{survival}}(p) = 1 - (1 - p)^{2N_1 t}$$
+$$M_1 = M_0 - \sum_i f(i)\,(1 - p_i)^{2N_1},$$
+
+which gives the $29\%$ first-generation loss for $N_0 = 1{,}000 \to N_1 = 100$. Over several generations the loss compounds, but more slowly than an independent repetition of the first generation: alleles that survive the first generation tend to have risen in frequency, and alleles that are lost are not replaced on these time scales. For a singleton ($p = 1/2N$), the probability of loss is $0.37$ after one generation, $0.53$ after two and $0.84$ after ten (critical branching process), whereas treating generations as independent predicts $0.99$ after ten. Multi-generation allele loss is therefore evaluated by forward Wright–Fisher simulation (Wright–Fisher bottleneck table in Text S4 of the Supplementary Materials, which also confirms that $M$ declines faster than $H_e$ under every contraction).
 
 ------------------------------------------------------------------------
 
-### Loss scenario 2a: Spatial geographic contraction (immediate)
+### Loss scenario 2a: spatial geographic contraction (immediate)
 
-#### Loss of π with population structure
+#### Loss of $\pi$ with population structure
 
-We use the fixation index $F_{ST}$ (Nei's definition):
-$$F_{ST} = \frac{\pi_{\text{total}} - \pi_{\text{within}}}{\pi_{\text{total}}}$$
+Consider $k$ populations of equal size with within-population diversity $\pi_{\text{within}}$ (two copies from the same population) and between-population diversity $\pi_{\text{between}}$ (two copies from different populations). Drawing two copies at random from the species, they come from the same population with probability $1/k$, so
 
-where $\pi_{\text{total}} = \pi_{\text{within}} + \pi_{\text{between}}$.
+$$\pi_{\text{total}} = \frac{1}{k}\pi_{\text{within}} + \frac{k-1}{k}\pi_{\text{between}}.$$
 
-For a species with $k$ populations, total genetic diversity is:
-$$\pi_{\text{total}} = \frac{1}{k}\pi_{\text{within}} + \frac{k-1}{k}\pi_{\text{between}}$$
+With Nei's definition $F_{ST} = (\pi_{\text{total}} - \pi_{\text{within}})/\pi_{\text{total}}$,
 
-We can express components in terms of $F_{ST}$:
-$$\pi_{\text{within}} = (1 - F_{ST}) \times \pi_{\text{total}}$$
-$$\pi_{\text{between}} = \frac{F_{ST}}{k-1} \times k \times \pi_{\text{total}}$$
+$$\pi_{\text{within}} = (1 - F_{ST})\,\pi_{\text{total}}, \qquad \pi_{\text{between}} = \left(1 + \frac{F_{ST}}{k-1}\right)\pi_{\text{total}}.$$
 
-After losing $x$ populations, the new total diversity:
-$$\pi_{\text{total}}' = \frac{1}{k-x}\pi_{\text{within}} + \frac{k-x-1}{k-x}\pi_{\text{between}}$$
+(The second expression reduces to $\pi_{\text{total}}$ when $F_{ST} = 0$, as it must.) After $x$ populations are lost, the $k - x$ remaining populations have
 
-The fractional change:
-$$X_\pi = \frac{\pi_{\text{total}}'}{\pi_{\text{total}}} - 1$$
+$$\pi'_{\text{total}} = \frac{1}{k-x}\pi_{\text{within}} + \frac{k-x-1}{k-x}\pi_{\text{between}},$$
 
-Substituting and simplifying:
-$$X_\pi = \frac{1}{k-x}(1-F_{ST}) + \frac{k-x-1}{k-x} \times \frac{k-(1-F_{ST})}{k-1} - 1$$
+and the fractional loss of species-wide diversity simplifies to
 
-**Key insights**:
-- Minimum populations ($k=2$): $X_\pi = F_{ST}$
-- As $k$ increases, loss per population decreases
-- **Example**: $F_{ST} = 0.2$, 50% area contraction → $X_\pi \approx 0.2\%$ to 20% (depending on $k = 2$ to 100)
+$$X_\pi = 1 - \frac{\pi'_{\text{total}}}{\pi_{\text{total}}} = \frac{F_{ST}\, x}{(k-1)(k-x)}.$$
 
-**Continuous space approximation**: Using the Genetic Diversity-Area Relationship (GDAR):
-$$\pi = cA^{z_{\text{GDAR}}}$$
+Two populations ($k = 2$, $x = 1$) give $X_\pi = F_{ST}$; losing half of the populations ($x = k/2$) gives $X_\pi = F_{ST}/(k-1)$. With $F_{ST} = 0.2$ and a $50\%$ contraction, $X_\pi$ ranges from $20\%$ ($k = 2$) to $0.2\%$ ($k = 100$). Within-population diversity is unchanged under this scenario; the loss is entirely between-population diversity, which temporal within-population measurements do not register.
 
-where empirically $z_{\text{GDAR}} \approx 0.05$. This gives:
-$$X_\pi = 1 - \left(\frac{A_1}{A_0}\right)^{z_{\text{GDAR}}} = 1 - (1 - X_A)^{z_{\text{GDAR}}}$$
+**Continuous-space approximation.** The genetic diversity–area relationship (GDAR) gives species-wide diversity as a power law of area, $\pi = cA^{z_{\text{GDAR}}}$, so
 
-**Example**: 50% area reduction → $X_\pi \approx 3.4\%$
+$$X_\pi = 1 - \left(\frac{A_1}{A_0}\right)^{z_{\text{GDAR}}} = 1 - (1 - X_A)^{z_{\text{GDAR}}}.$$
 
-#### Loss of alleles M with spatial contraction
+Genome-wide estimates of $z_{\text{GDAR}}$ for $\pi$ are small (mean $\approx 0.03$, range $0$–$0.45$ across 29 species; https://doi.org/10.1073/pnas.2514371123); the main text uses $z = 0.05$ as a conservative value. A $50\%$ area loss gives $X_\pi = 3.4\%$ at $z = 0.05$ ($2.1\%$ at $z = 0.03$). Inverting, $X_A = 1 - (1 - X_\pi)^{1/z}$: a $10\%$ loss of $\pi$ at $z = 0.05$ requires an $88\%$ loss of area ($1 - 0.9^{20} = 0.878$), the value quoted in the main text.
 
-Using the Mutations-Area Relationship (MAR):
-$$M = cA^{z_{\text{MAR}}}$$
+#### Loss of alleles $M$ with spatial contraction
 
-where empirically $z_{\text{MAR}} \approx 0.25$. This gives:
-$$X_M = 1 - (1 - X_A)^{z_{\text{MAR}}}$$
+Using the mutations–area relationship (MAR), $M = cA^{z_{\text{MAR}}}$,
 
-**Example**: 50% area reduction → $X_M \approx 19\%$ allelic richness loss
+$$X_M = 1 - (1 - X_A)^{z_{\text{MAR}}}.$$
+
+Empirically $z_{\text{MAR}} \approx 0.3$ (mean across 20 species, range about $0.1$–$0.6$; https://doi.org/10.1126/science.abn5642), so a $50\%$ area loss gives $X_M \approx 19\%$ ($16\%$ at $z = 0.25$).
+
+<!-- PI to confirm z_MAR against Exposito-Alonso et al. 2022 Science Table 1 (mean ~0.3 and the 0.1-0.6 range were taken from the project's notes; the PDF was not available to the agents). -->
 
 ------------------------------------------------------------------------
 
-### Loss scenario 2b: Spatial contraction with drift over time
+### Loss scenario 2b: spatial contraction with drift over time
 
-This scenario combines spatial extinction with ongoing demographic stochasticity. The temporal dynamics require sophisticated numerical methods (e.g., Wright-Fisher moments) and are beyond simple analytical solutions. These models are particularly relevant for:
-
-- Non-threatened species with moderate to large geographic ranges
-- Global within-species diversity loss (vs. classic conservation studies of extremely reduced populations)
-- Long-term predictions of genetic diversity under habitat fragmentation
+This scenario combines the loss of populations with ongoing drift in the remaining ones. Within-population diversity in the survivors decays towards a new equilibrium with the time scale of scenario 1b, while the species-wide loss of scenario 2a is immediate. The dynamics require numerical methods (Wright–Fisher moment equations; https://doi.org/10.1073/pnas.2514371123) and are evaluated in the Supplementary Materials (scenario 2b). They are most relevant for non-threatened species with large ranges, for species-wide rather than within-population diversity, and for long-term projections under habitat fragmentation.
 
 ------------------------------------------------------------------------
 
 ## DIVERSITY INCREASES
 
-### Gain scenario 1b: Population growth over time
+### Gain scenario 1b: population growth over time
 
-Starting from the classic equation, rearranged for expansion. $\pi_0 = 4N_0\mu$ (diversity before expansion). $\pi_\infty = 4N_1\mu$ (new equilibrium after expansion). $\pi_t$ = diversity $t$ generations after expansion
+Starting from $\pi_0 = 4N_0\mu$ and growing to $N_1 > N_0$ with new equilibrium $\pi_\infty = 4N_1\mu$,
 
-The trajectory follows:
-$$\pi_t = \pi_\infty + (\pi_0 - \pi_\infty)\left(1 - \frac{1}{2N_1}\right)^t$$
+$$\pi_t = \pi_\infty + (\pi_0 - \pi_\infty)\left(1 - \frac{1}{2N_1}\right)^t.$$
 
-**Derivation of fractional change**:
+With $r = N_1/N_0$ and $X_n = r - 1$ the fractional change from baseline is
 
-Define the population growth ratio: $r = \frac{N_1}{N_0}$
+$$X_t = \frac{\pi_t - \pi_0}{\pi_0} = (r - 1)\left[1 - \left(1 - \frac{1}{2N_1}\right)^t\right] = X_n\left[1 - \left(1 - \frac{1}{2N_0(1+X_n)}\right)^t\right].$$
 
-Then $\frac{\pi_\infty}{\pi_0} = \frac{4N_1\mu}{4N_0\mu} = r$
+The increase is driven by new mutations and approaches the new equilibrium on a time scale of $2N_1$ generations, set by the *expanded* size. Gains are therefore slower than the losses of scenario 1b for the same proportional change: a population that doubles gains at most $X_t \approx t/(4N_0)$ in the first generations.
 
-The fractional change from baseline:
-$$X_t = \frac{\pi_t - \pi_0}{\pi_0}$$
+### Gain scenario 2a: spatial expansion or mixing of populations ($F_{ST}$ based)
 
-Substituting and simplifying:
-$$X_t = r + (1-r)\left(1 - \frac{1}{2N_1}\right)^t - 1$$
+If all $k$ differentiated populations of a species merge into one panmictic population, the within-population diversity rises from $\pi_{\text{within}}$ to $\pi_{\text{total}}$, so with $F_{ST} = 1 - \pi_{\text{within}}/\pi_{\text{total}}$
 
-$$X_t = (r-1) + (1-r)\left(1 - \frac{1}{2N_1}\right)^t$$
+$$X_\pi = \frac{\pi_{\text{total}}}{\pi_{\text{within}}} - 1 = \frac{F_{ST}}{1 - F_{ST}}, \qquad F_{ST} = \frac{X_\pi}{1 + X_\pi}.$$
 
-Expressing in terms of population change $X_n = \frac{N_1-N_0}{N_0} = r-1$:
+This assumes complete admixture. If only $m$ of the $k$ populations mix (for example, supplementation of one population with individuals from another, $m = 2$),
 
-$$X_t = X_n\left[1 - \left(1 - \frac{1}{2N_1}\right)^t\right]$$
+$$X_\pi = \frac{m-1}{m}\cdot\frac{k\,F_{ST}}{(k-1)(1 - F_{ST})},$$
 
-Or in terms of original population size:
-$$X_t = X_n\left[1 - \left(1 - \frac{1}{2N_0(1+X_n)}\right)^t\right]$$
+which recovers $F_{ST}/(1-F_{ST})$ for $m = k$. With $F_{ST} = 0.2$, complete mixing raises within-population $\pi$ by $25\%$, and mixing two of ten populations by $14\%$. Higher differentiation gives larger gains on mixing, and these gains appear immediately, unlike the mutation-limited gains of scenario 1b.
 
-**Interpretation**: The genetic diversity approaches the new equilibrium value exponentially, with rate depending on the expanded population size $N_1$.
+------------------------------------------------------------------------
 
-### Gain scenario 2a: Spatial expansion ($F_{ST}$ based)
+## MATCHED PER-ROW SIMULATION OF THE META-ANALYSIS (Text S8)
 
-When populations expand spatially and come into contact, genetic diversity increases. The proportional increase can be derived from population differentiation, starting from: $F_{ST} = 1 - \frac{\pi_{\text{within}}}{\pi_{\text{total}}}$.
+The analytic scenarios above give expectations. To ask what the meta-analysis *could recover* given its own design, each eligible observation was simulated forward under a coalescent model matched to that observation (`nullgeneticloss/scripts/sim_msprime_micro.py`; aggregation and pooling in `R/13_aggregate_micro_matched.R`, `R/12_mcmc_null_stable.R` and `R/09_micro_sim_vs_obs.R`).
 
-The relationship between diversity gain and population structure can be re-arranged then as:
+**Rows and fixed quantities.** Eligible rows are the heterozygosity-type metrics (He, Ho, $\pi$, $h$; Shaw groups 2 and 3) with $0 < H_{\text{early}}, H_{\text{recent}} < 0.99$, at least two individuals at each time point and at least one locus: $2{,}301$ observations ($2{,}299$ with a finite effect size) from 454 species and 592 publications, 1,721 of them microsatellite rows. For each row the following are taken from the data and held fixed: early and recent sample sizes $n_e$, $n_r$; number of loci $L$ (capped at 50; 197 rows report more); generation interval $t$ (missing values set to 1, minimum 0.1); and the early diversity $H_{\text{early}}$, which fixes the row's mutation rate.
 
-$$X_\pi = \frac{F_{ST}}{1 - F_{ST}}$$
+**Demography.** A single population of ancestral size $N_{\text{anc}}$ at equilibrium. The early sample is taken $t$ generations before the present, and immediately afterwards the size changes once to $N_{\text{pres}} = N_{\text{anc}}(1 + c)$ (floor of 2), so that the whole inter-sample interval experiences the changed size, the most favourable case for detecting a real decline. The two unknowns are swept: $N_{\text{anc}} \in \{100, 500, 2{,}000, 10{,}000\}$ and $c \in \{+0.5, 0, -0.25, -0.5, -0.75, -0.9, -0.99\}$.
 
-Conversely: $F_{ST} = \frac{X_\pi}{1 + X_\pi}$.
+**Mutation and calibration.** Each locus is one microsatellite site evolving under the stepwise mutation model (SMM; allele range 0–80, never approached over these intervals). The SMM equilibrium gene diversity is $H = 1 - (1 + 8N\mu)^{-1/2}$ (Ohta & Kimura 1973), so analytically $\mu = [(1-H)^{-2} - 1]/(8N)$. In practice the gene diversity realized in a sample of $n$ individuals and $L$ loci deviates from this value, so $\mu$ was calibrated empirically: for each $N_{\text{anc}}$ and each target $H$ (bins of 0.05 from 0.05 to 0.95), $\mu$ was found by bisection (12 steps on a log scale between $10^{-6}$ and $5 \times 10^{-2}$) such that the mean sampled $\hat H_{\text{early}}$ of a stable population matches the target. At $N_{\text{anc}} = 100$ the highest observed diversities ($H \gtrsim 0.9$) are not attainable at SMM equilibrium and the calibration saturates; the $N_{\text{anc}} = 100$ curves therefore undershoot baseline diversity for those rows (130 rows with $H_{\text{early}} > 0.85$).
 
-\
+**Scoring.** Gene diversity is scored from the sampled genotypes at each time point with Nei's unbiased estimator $\hat H = \frac{m}{m-1}(1 - \sum_i \hat p_i^2)$, $m = 2n$, and averaged over the $L$ loci (monomorphic loci contribute 0). Each simulated datum is a *single realization*, one coalescent and mutation draw across the row's loci and individuals, so per-locus and per-individual sampling variance is retained rather than averaged away. Fifteen independent realizations of the whole dataset were generated per grid cell. The simulated relative change $\delta = (\hat H_{\text{recent}} - \hat H_{\text{early}})/\hat H_{\text{early}}$ is transferred to the data scale as a synthetic recent value $D_{\text{recent}} = D_{\text{early}}(1 + \delta)$.
 
-**Interpretation**: Higher population differentiation leads to greater potential diversity gains upon population mixing or expansion.
+**Effect sizes.** Per row, Hedges' $g$ is computed as in the meta-analysis from the synthetic recent value, the observed early value, the sample sizes and the standard deviations of the two diversity estimates:
+
+$$g = J\,\frac{D_{\text{recent}} - D_{\text{early}}}{s_p}, \quad s_p = \sqrt{\frac{(n_e - 1)s_e^2 + (n_r - 1)s_r^2}{n_e + n_r - 2}}, \quad J = 1 - \frac{3}{4(n_e + n_r) - 9},$$
+
+$$\operatorname{Var}(g) = \frac{n_e + n_r}{n_e n_r} + \frac{g^2}{2(n_e + n_r - 2)}$$
+
+(Hedges 1981). The standard deviations $s_e$, $s_r$ are those of the dataset's effect-size columns (`ES.Early.SD`, `ES.Recent.SD`), the closest available to Shaw et al.'s own standard deviations: $g$ built from them with the diversity sample sizes $n_e$, $n_r$ used here tracks the published Hedges' $g$ column ($r = 0.84$, median absolute difference 0.006 over 2,492 rows; the discrepancies arise because the published values used the effect-size sample sizes `ES.Early.N`, `ES.Recent.N`, with which the same standard deviations reproduce the column). The columns `Early.Error` and `Recent.Error` are not used: for 720 of the 2,301 rows they report a standard error, confidence limit or variance rather than a standard deviation, and taking them as standard deviations inflates $|g|$ about 3.5-fold for those rows. The 13 rows (0.6% of 2,301) without a reported standard deviation use the median standard deviation of their metric group.
+
+**Pooling.** Rows are pooled per realization with three estimators: (i) the inverse-variance weighted mean $\bar g_w = \sum g/\operatorname{Var}(g) \,/\, \sum 1/\operatorname{Var}(g)$; (ii) the trimmed arithmetic mean of the percentage change ($|\delta| < 200\%$); and (iii), for the stable cells, the Shaw-style hierarchical model (MCMCglmm, Gaussian response weighted by the effect-size variance, random intercept for publication, the prior of Shaw et al. 2025; Hadfield 2010), fitted to $g$ and to the percentage change of each of the 60 stable realizations. Across the 15 realizations per cell we report the mean and the 2.5–97.5% range.
+
+**Observed reference values on the same rows.** With the same estimators applied to the 2,299 observed rows: weighted $g = -0.022$ (with the dataset's own $g$ and variance columns, $-0.020$); trimmed mean percentage change $+0.61\%$; median $-0.21\%$; hierarchical model $g = -0.054$ [$-0.098$, $-0.013$], pMCMC 0.018, and percentage change $-0.79\%$ [$-1.94$, $+0.54$], pMCMC 0.23. The hierarchical-model estimate of Text S2 ($-1.40\%$ on the clean $\pi$/He subset of 910 observations) is computed on a different row set and is compared with the simulation only approximately.
+
+**Results used in Text S8.** Stable populations ($c = 0$; 60 realizations over the four $N_{\text{anc}}$): $\bar g_w$ between $-0.013$ and $+0.019$ (SD 0.009); trimmed percentage change between $-0.20$ and $+0.65\%$ (per-$N_{\text{anc}}$ means $+0.09$ to $+0.30\%$; the positive mean is the upward bias of a noisy ratio); hierarchical model $g$ between $-0.009$ and $+0.015$ and percentage change between $-0.03$ and $+0.90\%$ (95% ranges; 8% of stable fits are nominally significant). Under the hierarchical model both observed estimates on the same rows lie below all 60 stable fits, although the observed percentage estimate is itself not distinguishable from zero; under the weighted estimator the observed $g$ lies just below the stable range and the trimmed percentage change inside it. These stable replicates contain sampling noise only: records spanning one generation or less show that technical and study-level noise of about the same size is present in the real data (Text S8), so the replicate range is narrower than a realistic stable null. A uniform 50% decline of every population is recovered as $-2.3\%$ at $N_{\text{anc}} = 100$, $-0.5\%$ at 500, $+0.03\%$ at 2,000 and $+0.14\%$ at 10,000; a 90% collapse at $N_{\text{anc}} = 10{,}000$ is recovered as $-0.29\%$ ($\bar g_w = -0.013$). Declines of up to 25% at $N_{\text{anc}} = 500$, 50% at 2,000 and 90% at 10,000 are not distinguishable from stable populations (their 2.5–97.5% ranges overlap the stable range); at $N_{\text{anc}} = 500$ a 50% decline separates ($\bar g_w$ $-0.037$ to $-0.014$; $-0.67$ to $-0.15\%$). Only at $N_{\text{anc}} = 100$ do moderate declines register ($-25\%$: $\bar g_w = -0.026$, $-0.79\%$; $-50\%$: $-0.086$, $-2.3\%$).
+
+**Per-row comparison.** For the noise analysis (Text S8), each row's simulated change is correlated with its observed change across rows, and the dispersion of simulated changes (SD, IQR) is compared with that of the observed changes.
+
+------------------------------------------------------------------------
+
+## ANALYTIC INVERSIONS AND SIMULATED ISO-LINES
+
+The analytic inversions of Text S4 (contraction-scenario and transient-dynamics tables, Supplementary Materials) and the matched simulation answer the same question from opposite directions. The transient of scenario 1b with mutation states that a $1.4\%$ loss of $\pi$ within 10 generations from $N_0 = 10{,}000$ requires $N_1 \approx 343$, a $96.6\%$ reduction (355 with the mutation-free formula). The simulation sweeps the true decline and reads off the recovered effect. Assuming a uniform decline of every population, the recovered trimmed percentage change reaches $-1.4\%$ at a decline of about $35\%$ for $N_{\text{anc}} = 100$, $69\%$ for 500, $89\%$ for 2,000 and $93\%$ for 10,000 (linear interpolation between grid cells). These values are approximate: the $-1.40\%$ of Text S2 is a hierarchical-model estimate on the clean $\pi$/He subset, whereas the simulated curve is a trimmed mean over all 2,299 simulated rows. The same-row weighted $g$ ($-0.022$) is reached at declines of about $22\%$, $47\%$, $75\%$ and $91\%$ for the four $N_{\text{anc}}$. The analytic and simulated answers agree that at $N_0 \sim 10^4$ a $1.4\%$ loss corresponds to a near-total collapse. The remaining gap ($96.6\%$ versus $93\%$) has three sources: the analytic example fixes $t = 10$ generations whereas the simulation uses each row's own interval (median 2.4, long right tail); the simulation pools rows with different $t$, $n$ and $L$; and it retains single-realization sampling noise. Because the mutation-free inversion returns an upper bound on $N_1$ (above), and the simulation includes mutation and sampling, the simulated iso-lines are the more conservative statement of the same result. Neither inversion fixes the size of the decline without $N_{\text{anc}}$, which is unreported for 96% of observations; declines of up to 25–90% (for $N_{\text{anc}}$ = 500–10,000) would not have been distinguishable from stability.
 
 ------------------------------------------------------------------------
 
 ## REFERENCES
 
 \
-Exposito-Alonso M, Booker TR, Czech L, et al. Genetic diversity loss in the Anthropocene. Science. 2022;377(6613):1431-1435. doi:10.1126/science.abn5642
+Exposito-Alonso M, Booker TR, Czech L, et al. Genetic diversity loss in the Anthropocene. Science. 2022;377(6613):1431–1435. https://doi.org/10.1126/science.abn5642
 
 \
-Mualim KS, Spence JP, Weiß C, Selmoni O, Lin M, Exposito-Alonso M. Genetic diversity loss in the Anthropocene will continue long after habitat destruction ends. bioRxiv. Published online October 22, 2024:2024.10.21.619096. doi:10.1101/2024.10.21.619096
+Ewens WJ. The sampling theory of selectively neutral alleles. Theor Popul Biol. 1972;3(1):87–112. https://doi.org/10.1016/0040-5809(72)90035-4
+
+\
+Fu Y-X. Statistical properties of segregating sites. Theor Popul Biol. 1995;48(2):172–197. https://doi.org/10.1006/tpbi.1995.1025
+
+\
+Hadfield JD. MCMC methods for multi-response generalized linear mixed models: the MCMCglmm R package. J Stat Softw. 2010;33(2):1–22. https://doi.org/10.18637/jss.v033.i02
+
+\
+Hedges LV. Distribution theory for Glass's estimator of effect size and related estimators. J Educ Stat. 1981;6(2):107–128. https://doi.org/10.3102/10769986006002107
+
+\
+Mualim KS, Spence JP, Weiß C, Selmoni O, Lin M, Exposito-Alonso M. Large future genetic diversity losses are predicted from conservation indicators even with habitat protection. Proc Natl Acad Sci USA. 2026;123(13):e2514371123. https://doi.org/10.1073/pnas.2514371123
+
+\
+Nei M. Estimation of average heterozygosity and genetic distance from a small number of individuals. Genetics. 1978;89(3):583–590. https://doi.org/10.1093/genetics/89.3.583
+
+\
+Nei M, Maruyama T, Chakraborty R. The bottleneck effect and genetic variability in populations. Evolution. 1975;29(1):1–10. https://doi.org/10.1111/j.1558-5646.1975.tb00807.x
+
+\
+Ohta T, Kimura M. A model of mutation appropriate to estimate the number of electrophoretically detectable alleles in a finite population. Genet Res. 1973;22(2):201–204. https://doi.org/10.1017/S0016672300012994
+
+\
+Shaw RE, Farquharson KA, Bruford MW, et al. Global meta-analysis shows action is needed to halt genetic diversity loss. Nature. 2025;638:704–710. https://doi.org/10.1038/s41586-024-08458-x
+
+\
+Watterson GA. On the number of segregating sites in genetical models without recombination. Theor Popul Biol. 1975;7(2):256–276. https://doi.org/10.1016/0040-5809(75)90020-9
