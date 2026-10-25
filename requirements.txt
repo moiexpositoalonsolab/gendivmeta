@@ -1,0 +1,7 @@
+# Python environment for nullgeneticloss/scripts/*.py and sampling_simulation_*.py
+# Versions are those used for the reported results (Python 3.12.3, macOS arm64).
+# Create with:  python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+msprime==1.4.2
+tskit==1.0.3
+numpy==2.4.6
+pandas==3.0.3

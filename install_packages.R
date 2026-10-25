@@ -1,0 +1,21 @@
+## Install the R packages needed to knit the supplement, the appendix and Text S8,
+## and to run nullgeneticloss/R/*.R and analysis-*.R.
+## Versions below are those used for the reported results (R 4.5.2).
+## Usage: Rscript R/install_packages.R   (or: Rscript install_packages.R)
+pkgs <- c(
+  "here", "dplyr", "tidyr", "stringr", "data.table",
+  "ggplot2", "ggrepel", "ggside", "cowplot", "scales", "RColorBrewer", "latex2exp",
+  "showtext",              # Times New Roman via font_add(); needs the TTF on disk
+  "knitr", "kableExtra", "rmarkdown", "tinytex",
+  "MCMCglmm", "coda"
+)
+tested <- c(here="1.0.2", dplyr="1.2.0", tidyr="1.3.2", stringr="1.6.0", data.table="1.18.2.1",
+            ggplot2="4.0.2", ggrepel="0.9.6", ggside="0.4.1", cowplot="1.2.0", scales="1.4.0",
+            RColorBrewer="1.1.3", latex2exp="0.9.6", showtext="0.9.7", knitr="1.51",
+            kableExtra="1.4.0", rmarkdown="2.30", tinytex="0.58", MCMCglmm="2.36", coda="0.19.4.1")
+missing <- setdiff(pkgs, rownames(installed.packages()))
+if (length(missing)) install.packages(missing, repos = "https://cloud.r-project.org")
+cat(sprintf("%-14s %-10s %s\n", "package", "installed", "tested"))
+for (p in pkgs) cat(sprintf("%-14s %-10s %s\n", p, as.character(packageVersion(p)), tested[[p]]))
+## Optional, exact reproduction: renv::init(); renv::snapshot()  (commit renv.lock)
+## LaTeX: install TinyTeX (tinytex::install_tinytex()) or MacTeX; xelatex is required.
