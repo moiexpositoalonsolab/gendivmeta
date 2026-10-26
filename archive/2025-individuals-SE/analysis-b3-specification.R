@@ -11,7 +11,7 @@
 # mev = SE^2 with SE a true SE (SE.Percent.Change / SE.Log.Change). Seed 20261024.
 # Output: tmp/b3_specification.csv
 suppressPackageStartupMessages({library(MCMCglmm); library(parallel)})
-setwd("/Users/moisesexpositoalonso/Google Drive/masterprojects/extinction/Response-GenDivMetaAnalysis/gendivmeta")
+if (!file.exists("Response-functions.R")) setwd(here::here())  # run from the repository root
 
 NITT <- 60000; BURN <- 10000; THIN <- 25
 

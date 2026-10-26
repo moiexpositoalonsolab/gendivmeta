@@ -4,7 +4,7 @@
 # (SE.Percent.Change.individuals), and (c) Shaw's g (z = HedgesG / sqrt(HedgesG.err), the test behind pvalue_color).
 # Bonferroni threshold 0.05 / 916 (all clean pi/He rows, as in the Rmd); Holm and BH adjustments across the same 916 rows.
 # Output: tmp/e3_kakapo.csv
-setwd("/Users/moisesexpositoalonso/Google Drive/masterprojects/extinction/Response-GenDivMetaAnalysis/gendivmeta")
+if (!file.exists("Response-functions.R")) setwd(here::here())  # run from the repository root
 d <- read.csv("tmp/dfpici_locise.csv"); K <- nrow(d); alpha <- 0.05 / K
 tests <- list(
   reported_error_R1 = d$Percent.Change / d$SE.Percent.Change,

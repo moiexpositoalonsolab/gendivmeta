@@ -47,3 +47,9 @@ nullgeneticloss/tmp/log_*.txt
 tmp/mevfix_parts/
 nullgeneticloss/tmp/*.pre-A1.csv
 Rplots.pdf
+
+# intermediate chunks and logs of the 2026-10-25 re-runs
+tmp/locise_parts/
+nullgeneticloss/tmp/sampvar_parts/
+nullgeneticloss/tmp/e4_log_*.txt
+tmp/locise_parts_e0_backup/

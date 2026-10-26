@@ -10,7 +10,7 @@
 # The old (individuals-SE) values from tmp/filter_sensitivity.csv are merged as old_* columns by variant code.
 # Output: tmp/filter_sensitivity_locise.csv
 suppressPackageStartupMessages({library(dplyr); library(MCMCglmm); library(coda); library(parallel)})
-setwd("/Users/moisesexpositoalonso/Google Drive/masterprojects/extinction/Response-GenDivMetaAnalysis/gendivmeta")
+if (!file.exists("Response-functions.R")) setwd(here::here())  # run from the repository root
 source("Response-functions.R"); source("Response-functions-locise.R")
 t0 <- Sys.time()
 d <- read.csv("Supporting Data 3 (systematic review dataset)- Final Dataset.csv") %>%

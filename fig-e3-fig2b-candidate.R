@@ -5,7 +5,7 @@
 # N1 = N1_new_t from tmp/inversion_fixed.csv (E1, corrected inversion); horizontal reference: median number of individuals
 # genotyped in the first sample (Early.Sample.N) of those 14 observations (tmp/dfpici_locise.csv, same row order).
 # Output: figs/fig2b_candidate_N1_needed.pdf (cairo, fonts embedded) and .png (600 dpi), 90 x 90 mm; tmp/e3_fig2b_points.csv.
-setwd("/Users/moisesexpositoalonso/Google Drive/masterprojects/extinction/Response-GenDivMetaAnalysis/gendivmeta")
+if (!file.exists("Response-functions.R")) setwd(here::here())  # run from the repository root
 inv <- read.csv("tmp/inversion_fixed.csv"); d <- read.csv("tmp/dfpici_locise.csv")
 stopifnot(nrow(inv) == nrow(d), all(inv$Binomen.rotl == d$Binomen.rotl), max(abs(inv$Percent.Change - d$Percent.Change)) < 1e-8)
 s <- which(inv$pvalue_color == -1); stopifnot(length(s) == 14)

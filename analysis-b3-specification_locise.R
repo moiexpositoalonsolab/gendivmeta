@@ -16,7 +16,7 @@
 #         also posterior mean of 100*(exp(b)-1); pMCMC; ESS; variance components; 95% prediction interval
 #         b ± 1.96 sqrt(sum of variance components) from posterior means, back-transformed; OLD-SE values from tmp/b3_specification.csv).
 suppressPackageStartupMessages({library(MCMCglmm); library(parallel); library(coda)})
-setwd("/Users/moisesexpositoalonso/Google Drive/masterprojects/extinction/Response-GenDivMetaAnalysis/gendivmeta")
+if (!file.exists("Response-functions.R")) setwd(here::here())  # run from the repository root
 t0 <- Sys.time()
 NITT <- 100000; BURN <- 10000; THIN <- 45
 prep <- function(f) {

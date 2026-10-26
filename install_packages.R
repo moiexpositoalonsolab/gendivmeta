@@ -15,6 +15,9 @@ tested <- c(here="1.0.2", dplyr="1.2.0", tidyr="1.3.2", stringr="1.6.0", data.ta
             kableExtra="1.4.0", rmarkdown="2.30", tinytex="0.58", MCMCglmm="2.36", coda="0.19.4.1")
 missing <- setdiff(pkgs, rownames(installed.packages()))
 if (length(missing)) install.packages(missing, repos = "https://cloud.r-project.org")
+## knitr is pinned: knitr 1.52 (CRAN, Oct 2026) breaks the LaTeX table captions and cross-references of the supplement
+## (6 "Table S??" references, literal \label/\% in captions); 1.51 is the tested version.
+if (packageVersion("knitr") != "1.51") { if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes", repos = "https://cloud.r-project.org"); remotes::install_version("knitr", version = "1.51", repos = "https://cloud.r-project.org", upgrade = "never") }
 cat(sprintf("%-14s %-10s %s\n", "package", "installed", "tested"))
 for (p in pkgs) cat(sprintf("%-14s %-10s %s\n", p, as.character(packageVersion(p)), tested[[p]]))
 ## Optional, exact reproduction: renv::init(); renv::snapshot()  (commit renv.lock)
