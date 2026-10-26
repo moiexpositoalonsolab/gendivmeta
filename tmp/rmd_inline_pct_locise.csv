@@ -1,10 +1,10 @@
 "subset","se_convention","estimator","N","estimate","lo","hi","p","median_SE_pct"
-"clean pi/He","locise","inverse-variance weighted mean",916,0.245075815369687,0.0153679995189438,0.47478363122043,0.0365165318181982,11.8253433767613
-"clean pi/He","locise","arithmetic mean (rows with finite SE)",916,0.991616439383006,-0.950453845413634,2.93368672417965,NA,11.8253433767613
-"clean pi/He","locise","trimmed arithmetic mean |%|<200",912,-0.549317359916261,NA,NA,NA,11.792474103325
-"clean pi/He","locise","MCMCglmm rmd_cached_spec (no random, nitt 13000)",916,-1.42127076358126,-2.14451931339863,-0.751683368391241,0.001,11.8253433767613
-"clean pi/He","locise","MCMCglmm intercept + PaperID, weak prior (nitt 110000)",916,-1.54199867999799,-2.4101186075859,-0.790759960722426,0.001,11.8253433767613
-"clean pi/He","locise","SE<5% subset, MCMCglmm rmd_cached_spec (subsetmodel)",164,-1.42209447759281,-2.72138720100611,-0.284902411105577,0.022,3.14272411146321
+"clean pi/He","locise","inverse-variance weighted mean",913,0.400964042578058,0.170540011935483,0.631388073220633,0.000648146167757145,11.8506938266378
+"clean pi/He","locise","arithmetic mean (rows with finite SE)",913,1.09225076801823,-0.851561161860765,3.03606269789722,NA,11.8506938266378
+"clean pi/He","locise","trimmed arithmetic mean |%|<200",909,-0.45332578604821,NA,NA,NA,11.8214795916852
+"clean pi/He","locise","MCMCglmm rmd_cached_spec (no random, nitt 13000)",913,-1.16201578569512,-1.77639752723917,-0.431252744900121,0.002,11.8506938266378
+"clean pi/He","locise","MCMCglmm intercept + PaperID, weak prior (nitt 110000)",913,-1.239417864976,-1.98117016928154,-0.469221791718155,0.001,11.8506938266378
+"clean pi/He","locise","SE<5% subset, MCMCglmm rmd_cached_spec (subsetmodel)",162,-1.01380701514162,-1.97724541369826,-0.017456612404203,0.046,3.1483428969272
 "clean pi/He","individuals","inverse-variance weighted mean",910,0.162212164172449,0.0735640207519304,0.250860307592968,0.000335156564994156,7.42187740888307
 "clean pi/He","individuals","arithmetic mean (rows with finite SE)",910,0.989495905066456,-0.965341154548411,2.94433296468132,NA,7.42187740888307
 "clean pi/He","individuals","trimmed arithmetic mean |%|<200",906,-0.561652116013233,NA,NA,NA,7.37504259125534
@@ -23,11 +23,11 @@
 "clean AR/A","individuals","MCMCglmm rmd_cached_spec (no random, nitt 13000)",760,0.463160926143653,-0.982726662659843,2.07105447605136,0.55,10.3642052264571
 "clean AR/A","individuals","MCMCglmm intercept + PaperID, weak prior (nitt 110000)",760,-0.291253482957707,-1.9503695339954,1.86035093189275,0.77,10.3642052264571
 "clean AR/A","individuals","SE<5% subset, MCMCglmm rmd_cached_spec (subsetmodel)",118,-0.559841769439628,-3.57535807408567,2.04278245399473,0.72,2.77467432201968
-"all data","locise","inverse-variance weighted mean",3777,1.14024755205492,1.08341526690757,1.19707983720227,0,15.8477770354228
-"all data","locise","arithmetic mean (rows with finite SE)",3777,39.8302049319533,-17.3707230487245,97.0311329126311,NA,15.8477770354228
-"all data","locise","trimmed arithmetic mean |%|<200",3713,1.26532040163732,NA,NA,NA,15.654756645127
-"all data","locise","MCMCglmm rmd_cached_spec (no random, nitt 13000)",3777,1.13776473162095,0.2361912489323,2.09314272318443,0.016,15.8477770354228
-"all data","locise","MCMCglmm intercept + PaperID, weak prior (nitt 110000)",3777,0.81912807371125,-1.00970582730952,2.88826624309877,0.412,15.8477770354228
+"all data","locise","inverse-variance weighted mean",3753,1.18119758973579,1.12058138058572,1.24181379888586,3.60549345709108e-319,15.8957663043432
+"all data","locise","arithmetic mean (rows with finite SE)",3753,39.8911994150709,-17.675305873012,97.4577047031538,NA,15.8957663043432
+"all data","locise","trimmed arithmetic mean |%|<200",3689,1.07647655951565,NA,NA,NA,15.7127176790537
+"all data","locise","MCMCglmm rmd_cached_spec (no random, nitt 13000)",3753,0.806425050982525,-0.236008014137042,1.69584903371288,0.114,15.8957663043432
+"all data","locise","MCMCglmm intercept + PaperID, weak prior (nitt 110000)",3753,0.423255500231717,-1.43934350486961,2.35638765246404,0.708,15.8957663043432
 "all data","individuals","inverse-variance weighted mean",3397,-1.88589542328978,-1.93585144182202,-1.83593940475754,0,9.50022826460043
 "all data","individuals","arithmetic mean (rows with finite SE)",3397,6.6883986033642,4.42941390888556,8.94738329784283,NA,9.50022826460043
 "all data","individuals","trimmed arithmetic mean |%|<200",3358,1.26523901677814,NA,NA,NA,9.38275252641304

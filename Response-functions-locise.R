@@ -71,6 +71,17 @@ compute_diversity_change_locise <- function(df) {
   se_e <- num(df$ES.Early.SD) / sqrt(num(df$ES.Early.N))
   se_r <- num(df$ES.Recent.SD) / sqrt(num(df$ES.Recent.N))
   ok1 <- is.finite(se_e) & se_e > 0 & is.finite(se_r) & se_r > 0
+  # R7 (E6, 2026-10-25): for multi-locus marker types with no locus count, Shaw's ES.N sometimes equals the number of
+  # individuals (e.g. MHC rows of Ursus thibetanus: SD across loci, ES.N = 53/199). SD/sqrt(individuals) is then not a
+  # per-locus SE and understates the error ~5-10x. Treat the SE as undefined for such rows (they stay in unweighted
+  # statistics); single-locus sequence markers (nucleotide, haplotype) keep SD/sqrt(individuals), which is their unit.
+  first_int <- function(x) suppressWarnings(as.numeric(sub("^[^0-9]*([0-9]+).*$", "\\1", as.character(x))))
+  ind_e <- first_int(df$Early.Sample.N); ind_r <- first_int(df$Recent.Sample.N)
+  single_locus <- as.character(df$Marker.Type) %in% c("Nucleotide", "Haplotype", "mtDNA", "Sequence")
+  undefined_L <- !is.finite(nl) & is.finite(L_e) & is.finite(L_r) & is.finite(ind_e) & is.finite(ind_r) &
+                 L_e == ind_e & L_r == ind_r & !single_locus & as.character(df$Error.Type) %in% c("SD", "Var")
+  undefined_L[is.na(undefined_L)] <- FALSE
+  df$SE.undefined.L <- undefined_L
   # R2
   se_e2 <- se_from_error_type(df$Early.Error, L_e, df$Error.Type)
   se_r2 <- se_from_error_type(df$Recent.Error, L_r, df$Error.Type)
@@ -78,6 +89,7 @@ compute_diversity_change_locise <- function(df) {
   df$Early.SE  <- ifelse(ok1, se_e, ifelse(ok2, se_e2, NA_real_))
   df$Recent.SE <- ifelse(ok1, se_r, ifelse(ok2, se_r2, NA_real_))
   df$SE.source <- ifelse(ok1, "ES", ifelse(ok2, "ErrorType", NA_character_))
+  df$Early.SE[undefined_L] <- NA_real_; df$Recent.SE[undefined_L] <- NA_real_; df$SE.source[undefined_L] <- "undefined (ES.N = individuals, multi-locus marker)"
   df$L.Early <- L_e; df$L.Recent <- L_r
 
   # old (individuals) SE of % change, for comparison
@@ -108,7 +120,7 @@ compute_diversity_change_locise <- function(df) {
   dfree <- L_e + L_r - 2
   J <- 1 - (3 / (4 * dfree - 1))
   df$Hedges.g.recalc <- J * (df$Recent.Diversity - df$Early.Diversity) / df$SD.Pooled
-  df$Hedges.g.SE.recalc <- sqrt((L_e + L_r) / (L_e * L_r) + df$Hedges.g.recalc^2 / (2 * (L_e + L_r)))
+  df$Hedges.g.SE.recalc <- sqrt((L_e + L_r) / (L_e * L_r) + df$Hedges.g.recalc^2 / (2 * (L_e + L_r - 2)))  # Shaw's HedgesG.err convention: g^2 / (2 (n1 + n2 - 2))
   df$Hedges.g.CI.lower.recalc <- df$Hedges.g.recalc - 1.96 * df$Hedges.g.SE.recalc
   df$Hedges.g.CI.upper.recalc <- df$Hedges.g.recalc + 1.96 * df$Hedges.g.SE.recalc
 
@@ -122,5 +134,5 @@ compute_diversity_change_locise <- function(df) {
          "Log.Change", "SE.Log.Change", "Effective.N",
          "Hedges.g.recalc", "Hedges.g.SE.recalc", "Hedges.g.CI.lower.recalc", "Hedges.g.CI.upper.recalc",
          "SD.Percent.Change", "CV.Percent.Change",
-         "Early.SE", "Recent.SE", "SE.source", "L.Early", "L.Recent", "SE.Percent.Change.individuals")]
+         "Early.SE", "Recent.SE", "SE.source", "SE.undefined.L", "L.Early", "L.Recent", "SE.Percent.Change.individuals")]
 }

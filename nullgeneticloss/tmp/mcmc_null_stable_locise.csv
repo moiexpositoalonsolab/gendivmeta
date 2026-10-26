@@ -361,5 +361,5 @@
 "simulated_stable","loci","sweep15",10000,14,0.146260383826366,-0.127887495922532,-0.555393016944436,0.273735206574202,0.568,898,"nitt 23000 burnin 3000 thin 20; prior R/G V=1 nu=0.002; random ~PaperID; mev = SE^2"
 "observed","loci","dfpici_locise_901",NA,NA,1.11376790072899,-1.26750397343155,-1.95065293871448,-0.577984144561924,0,901,"nitt 23000 burnin 3000 thin 20; prior R/G V=1 nu=0.002; random ~PaperID; mev = SE^2"
 "observed","individuals","dfpici_locise_901",NA,NA,1.11376790072899,-1.31620466190023,-2.34659934928459,-0.372996266894916,0.016,899,"nitt 23000 burnin 3000 thin 20; prior R/G V=1 nu=0.002; random ~PaperID; mev = SE^2"
-"observed","loci","dfpici_locise_916",NA,NA,0.991616439383006,-1.54752110251958,-2.35123396206109,-0.644433979439782,0.002,916,"nitt 23000 burnin 3000 thin 20; prior R/G V=1 nu=0.002; random ~PaperID; mev = SE^2"
+"observed","loci","dfpici_locise_916",NA,NA,0.991616439383006,-1.27011087859241,-2.00493652169826,-0.580512824235484,0,913,"nitt 23000 burnin 3000 thin 20; prior R/G V=1 nu=0.002; random ~PaperID; mev = SE^2"
 "observed","individuals","dfpici_locise_916",NA,NA,0.991616439383006,-1.4227167237533,-2.44023094099248,-0.456198238282525,0.008,910,"nitt 23000 burnin 3000 thin 20; prior R/G V=1 nu=0.002; random ~PaperID; mev = SE^2"
