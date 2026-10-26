@@ -94,7 +94,7 @@ d$Interval<-as.numeric(d$Interval)
 d$N.Loci<-as.numeric(d$N.Loci)
 
 # Shaw et al.'s HedgesG.err column is the sampling VARIANCE of Hedges' g: it equals (n1+n2)/(n1 n2) + g^2/(2(n1+n2))
-# with the per-locus ES.Early.N/ES.Recent.N sample sizes for 99.9% of rows. The standard error is its square root; HedgesG.se is used wherever an SE is needed.
+# with the per-locus ES.Early.N/ES.Recent.N sample sizes for 99.4% of rows. The standard error is its square root; HedgesG.se is used wherever an SE is needed.
 d$HedgesG.var<-as.numeric(d$HedgesG.err)
 d$HedgesG.se<-sqrt(d$HedgesG.var)
 
