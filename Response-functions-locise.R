@@ -120,7 +120,7 @@ compute_diversity_change_locise <- function(df) {
   dfree <- L_e + L_r - 2
   J <- 1 - (3 / (4 * dfree - 1))
   df$Hedges.g.recalc <- J * (df$Recent.Diversity - df$Early.Diversity) / df$SD.Pooled
-  df$Hedges.g.SE.recalc <- sqrt((L_e + L_r) / (L_e * L_r) + df$Hedges.g.recalc^2 / (2 * (L_e + L_r - 2)))  # Shaw's HedgesG.err convention: g^2 / (2 (n1 + n2 - 2))
+  df$Hedges.g.SE.recalc <- sqrt((L_e + L_r) / (L_e * L_r) + df$Hedges.g.recalc^2 / (2 * (L_e + L_r)))  # Shaw's HedgesG.err convention: g^2 / (2 (n1 + n2)); matches 99.4% of rows at 1e-6
   df$Hedges.g.CI.lower.recalc <- df$Hedges.g.recalc - 1.96 * df$Hedges.g.SE.recalc
   df$Hedges.g.CI.upper.recalc <- df$Hedges.g.recalc + 1.96 * df$Hedges.g.SE.recalc
 

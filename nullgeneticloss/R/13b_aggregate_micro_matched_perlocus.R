@@ -3,7 +3,7 @@
 ## the Hedges' g sample sizes are Shaw et al.'s PER-LOCUS sample sizes n1 = ES.Early.N, n2 = ES.Recent.N
 ## (fallback: N.Loci for both when ES.*.N is missing; rows documented below), not individuals
 ## (Early.Sample.N / Recent.Sample.N). ES.*.SD are SDs across loci, so these are the n that reproduce
-## Shaw's HedgesG and HedgesG.err (= sampling VARIANCE v = (n1+n2)/(n1 n2) + g^2/(2(n1+n2-2))).
+## Shaw's HedgesG and HedgesG.err (= sampling VARIANCE v = (n1+n2)/(n1 n2) + g^2/(2(n1+n2))).
 ## Applied to the simulated rows AND to the same-row observed references. Everything else identical.
 ## Additions: reproduction check of HedgesG/HedgesG.err; Shaw-column weighted g with weights 1/HedgesG.err;
 ## iso-lines also interpolated on log(N0/N1); distinguishability (95% range overlap with stable) per Ne.
@@ -25,7 +25,7 @@ d <- d %>% mutate(fb_n = !(is.finite(ES.Early.N) & ES.Early.N > 0 & is.finite(ES
 compute_hedges <- function(M1, M2, SD1, SD2, N1, N2) {
   pooled <- pmax(sqrt(((N1-1)*SD1^2 + (N2-1)*SD2^2) / (N1+N2-2)), 1e-9)
   g <- (1 - 3/(4*(N1+N2) - 9)) * (M2 - M1) / pooled
-  list(g = g, var = (N1+N2)/(N1*N2) + g^2/(2*(N1+N2-2)))
+  list(g = g, var = (N1+N2)/(N1*N2) + g^2/(2*(N1+N2)))
 }
 
 ## ---- (b) reproduce Shaw's g and variance (all rows with Shaw's own ES SDs) ----

@@ -2,7 +2,7 @@
 title: "Mathematical appendix | Response to Shaw et al. (2025)"
 author: "| Moi Exposito-Alonso\n| \n| Department of Integrative Biology, University
   of California Berkeley, California, USA\n| Howard Hughes Medical Institute, University
-  of California Berkeley, California, USA\n| \n| Correspondance: moisesexpositoalonso@gmail.com\n"
+  of California Berkeley, California, USA\n| \n| Correspondence: moisesexpositoalonso@gmail.com\n"
 date: "October 2026"
 output:
   pdf_document:
