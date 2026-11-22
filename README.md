@@ -18,7 +18,8 @@ Each observation's percentage change has a standard error computed from the repo
 | `Response-Mathematical-Appendix.Rmd` / `.pdf` | Mathematical appendix: loss and gain scenarios (1a immediate contraction, 1b drift, 2a spatial contraction, 2b spatial contraction with drift; growth and expansion), sampling variance of He, π and allelic richness in individuals and loci, the matched-simulation calibration (about 4 s). |
 | `Response-functions.R` | Helper functions sourced by both Rmd files (effect sizes, MCMCglmm wrappers, drift inversions, plotting). `Response-functions-locise.R` holds the same percentage-change functions and is sourced by the `_locise` producer scripts. |
 | `create-dfci-locise.R`, `rmd-inline-pct_locise.R` | Clean π/He and AR/A tables with the loci-based SE (`tmp/dfpici_locise.csv`, `tmp/dfmci_locise.csv`) and the inline means (`tmp/rmd_inline_pct_locise*.csv`). |
-| `model-mcmc-primary-final.R` | The quoted primary estimates: two chains of 250,000 iterations for the clean π/He and AR/A intercept models and the log-generation models (`tmp/primary_final*.csv`). |
+| `model-mcmc-primary-final.R` | The quoted percentage-scale estimates: two chains of 250,000 iterations for the clean π/He and AR/A intercept models and the log-generation models (`tmp/primary_final*.csv`). |
+| `analysis-b3-lnRR-strata-interval_locise.R` | The primary estimate since 2026-11-22: the log response ratio ln(π_present/π_past) ~ 1 with a PaperID random effect (two chains of 250,000; back-transformed 100(exp(b)−1)), its generation strata and log-interval models, and the geometric means (`tmp/b3_lnRR_strata_interval_locise.csv`). |
 | `model-mcmc-pct_locise.R`, `model-mcmc-ratio_locise.R`, `model-mcmc-mevfix.R`, `model-mcmc-alldataset-mevfix.R` | Model ensembles on the percentage, log-ratio and Hedges' g scales (`tmp/metareg_model_results_*.csv`). |
 | `analysis-ablation-pctchange_locise.R`, `analysis-ablation-*-mevfix.R`, `analysis-filter-sensitivity_locise.R`, `model-mcmc-logt_locise.R`, `analysis-b3-specification_locise*.R`, `analysis-e3-*.R`, `analysis-popgen-null.R` | Generation strata, filter variants, log-generation models, the lnRR + species model, heterogeneity (τ, prediction interval) and the kākāpō test (`tmp/ablation/`, `tmp/*.csv`). |
 | `analysis-inversion-fix.R`, `rmd-inline-g-mevfix.R` | Drift-inversion check (`tmp/inversion_fixed*.csv`) and g-scale inline values. |
@@ -48,6 +49,7 @@ Timing on a 10-core Mac (R 4.5.2): supplement about 70 s, appendix about 4 s, bo
 |---|---|---|
 | `tmp/dfpici_locise.csv`, `tmp/dfmci_locise.csv`, `tmp/rmd_inline_pct_locise*.csv` | `Rscript create-dfci-locise.R`; `Rscript rmd-inline-pct_locise.R` | 1 min |
 | `tmp/primary_final*.csv` | `Rscript model-mcmc-primary-final.R` | 2 min |
+| `tmp/b3_lnRR_strata_interval_locise.csv` | `Rscript analysis-b3-lnRR-strata-interval_locise.R` | 5 min |
 | `tmp/metareg_model_results{,_m,_deltaSE}_locise.csv` | `Rscript model-mcmc-pct_locise.R <pi|m> <SE column> <k> <K>` for each chunk, then `Rscript model-mcmc-pct_locise.R combine` | hours (32 models × 2 outcomes) |
 | `tmp/metareg_model_results_logratio{,_m}_locise.csv` | `Rscript model-mcmc-ratio_locise.R` | 30 min |
 | `tmp/metareg_model_results*_mevfix.csv`, `tmp/*_mevfix.rda` | `Rscript model-mcmc-mevfix.R`; `Rscript model-mcmc-alldataset-mevfix.R`; `Rscript analysis-ablation-*-mevfix.R` | hours |
@@ -58,6 +60,7 @@ Timing on a 10-core Mac (R 4.5.2): supplement about 70 s, appendix about 4 s, bo
 | `nullgeneticloss/tmp/calibrated_tails*.csv`, `e4_*.csv`, `e5_*.csv` | `Rscript nullgeneticloss/R/22_calibrated_tails.R`, `24_era_tails_e4.R`, `25_stable_bonferroni_e4.R`, `26_era_contrast_e5.R` (run from `nullgeneticloss/`) | seconds to 1 min |
 | `nullgeneticloss/tmp/mcmc_null_stable_locise*.csv` | `Rscript nullgeneticloss/R/12c_mcmc_null_stable_locise.R` | 10 min, 3 cores |
 | `nullgeneticloss/tmp/mcmc_isoline_clean_v2*_locise.csv`, `mixture_scenarios_v2*_locise.csv` | `14_mcmc_isoline_clean_locise.R` + `14_isoline_summary_locise.R`; `15_mixture_scenarios_locise.R` | hours |
+| `nullgeneticloss/tmp/lnrr_null_stable*.csv`, `lnrr_isoline_clean*.csv`, `lnrr_mixture*.csv` | `NCORE=8 Rscript R/27_lnrr_stable_isoline_mixture.R` (from `nullgeneticloss/`): the stable null, iso-line and 90%-collapse mixtures (rules A, B) refitted with the log response ratio as the response | 15 min, 8 cores |
 | `nullgeneticloss/tmp/paired_he_ar_*_locise.csv` | `16_paired_He_AR_locise.R` | 5 min |
 | `nullgeneticloss/tmp/per_row_power_v3_loci.csv`, `figs/detection_floor_v3_loci.pdf` | `04c_power_loci_based.R`; `23_detection_floor_fig_locise.R` | minutes |
 
