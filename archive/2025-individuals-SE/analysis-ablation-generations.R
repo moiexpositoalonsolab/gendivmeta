@@ -12,7 +12,7 @@ library(ggplot2)
 library(cowplot)
 
 setwd(here::here())
-source("Response-functions.R")
+source("functions-gendivmeta.R")
 dir.create("tmp/ablation", showWarnings = FALSE, recursive = TRUE)
 
 cat("=== Loading data ===\n")

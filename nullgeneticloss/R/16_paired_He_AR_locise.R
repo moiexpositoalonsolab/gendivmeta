@@ -6,7 +6,7 @@
 ## Run from nullgeneticloss/:  Rscript R/16_paired_He_AR.R
 suppressPackageStartupMessages({ library(dplyr); library(ggplot2); library(MCMCglmm); library(coda) })
 set.seed(20261024)
-source("../Response-functions.R")   # compute_diversity_change, metaztest, metamcmc
+source("../functions-gendivmeta.R")   # compute_diversity_change, metaztest, metamcmc
 DATA <- "../Supporting Data 3 (systematic review dataset)- Final Dataset.csv"
 d <- read.csv(DATA, stringsAsFactors = FALSE)
 num <- function(x) suppressWarnings(as.numeric(x))
@@ -18,7 +18,7 @@ d$HedgesG.se <- sqrt(d$HedgesG.var <- d$HedgesG.err)   # HedgesG.err is the samp
 d$row <- seq_len(nrow(d))
 
 ## ---- per-row percent change and SE (Error.Type-aware, as the supplement does) ----
-source("../Response-functions-locise.R"); cdc <- compute_diversity_change_locise(d)   # E0: loci-based SE (R1 = ES.SD/sqrt(ES.N))
+source("../functions-gendivmeta-locise.R"); cdc <- compute_diversity_change_locise(d)   # E0: loci-based SE (R1 = ES.SD/sqrt(ES.N))
 stopifnot(nrow(cdc) == nrow(d))
 d$pct <- cdc$Percent.Change; d$pct_se <- cdc$SE.Percent.Change
 ## loci-based SE alternative: reported SD treated as across-locus SD -> SE = SD/sqrt(L) (PI point 1)

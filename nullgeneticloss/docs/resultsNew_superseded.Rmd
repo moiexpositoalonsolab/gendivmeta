@@ -1,4 +1,4 @@
-<!-- SUPERSEDED (2026-10-24) by Text S8 in Response-GlobalMetaAnalysisGenetics.Rmd. Kept for provenance only. -->
+<!-- SUPERSEDED (2026-10-24) by Text S8 in Supplemental-Materials.Rmd. Kept for provenance only. -->
 <!-- Its g-scale numbers (Early.Error used as SD; -0.006 [-0.04, +0.03], 35/65/85/93%) are wrong; do not cite or knit. -->
 ---
 title: "New Results | What a Genetic-Diversity Meta-Analysis Can Recover"

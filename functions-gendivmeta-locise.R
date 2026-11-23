@@ -1,6 +1,6 @@
-## Response-functions-locise.R  (side task E0, 2026-10-25)
+## functions-gendivmeta-locise.R  (side task E0, 2026-10-25)
 ## Loci-based standard-error convention for the percentage-change analyses (audit B2, item 1).
-## Source AFTER Response-functions.R. Defines compute_diversity_change_locise(); nothing else is changed.
+## Source AFTER functions-gendivmeta.R. Defines compute_diversity_change_locise(); nothing else is changed.
 ##
 ## WHY. compute_diversity_change() divides a reported SD by sqrt(Early.Sample.N) (individuals). The errors
 ## in Shaw et al.'s table are ACROSS LOCI: for SD rows ES.Early.SD == Early.Error, and for SE rows

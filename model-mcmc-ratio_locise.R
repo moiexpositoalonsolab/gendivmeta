@@ -3,7 +3,7 @@ library(dplyr)
 library(purrr)
 library(tidyr)
 library(MCMCglmm)
-source("Response-functions.R")
+source("functions-gendivmeta.R")
 
 d<-read.csv("tmp/d.csv") 
 dfpici<-read.csv("tmp/dfpici_locise.csv")

@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # analysis-filter-sensitivity_locise.R  (side task E3, 2026-10-25)
 # Copy of analysis-filter-sensitivity.R (B1) with the loci-based SE of ruling R1: every variant's SEs come from
-# compute_diversity_change_locise() (Response-functions-locise.R, E0): SE_t = ES.t.SD / sqrt(ES.t.N), fallback by Error.Type.
+# compute_diversity_change_locise() (functions-gendivmeta-locise.R, E0): SE_t = ES.t.SD / sqrt(ES.t.N), fallback by Error.Type.
 # Same filter variants, same estimators: arithmetic mean, trimmed mean (|%|<200), inverse-variance weighted mean,
 # MCMCglmm intercept (m2-type: ~1, random = ~PaperID, weak prior V = 1, nu = 0.002, mev = SE^2).
 # Changes vs the original: (1) SE convention (R1); (2) V10/V11 are now "L = N.Loci instead of Shaw's ES.N" (R2 rules with L = N.Loci;
@@ -10,8 +10,8 @@
 # The old (individuals-SE) values from tmp/filter_sensitivity.csv are merged as old_* columns by variant code.
 # Output: tmp/filter_sensitivity_locise.csv
 suppressPackageStartupMessages({library(dplyr); library(MCMCglmm); library(coda); library(parallel)})
-if (!file.exists("Response-functions.R")) setwd(here::here())  # run from the repository root
-source("Response-functions.R"); source("Response-functions-locise.R")
+if (!file.exists("functions-gendivmeta.R")) setwd(here::here())  # run from the repository root
+source("functions-gendivmeta.R"); source("functions-gendivmeta-locise.R")
 t0 <- Sys.time()
 d <- read.csv("Supporting Data 3 (systematic review dataset)- Final Dataset.csv") %>%
   mutate(Common.Name = ifelse(Common.Name == "maize", "Maize", Common.Name))

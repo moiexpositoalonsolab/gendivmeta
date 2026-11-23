@@ -7,7 +7,7 @@
 # Percent-change parts skipped (unaffected). Fits run in parallel (mclapply);
 # each fit's summary is cached in tmp/mevfix_parts/ so partial results survive.
 suppressMessages({library(dplyr); library(purrr); library(tidyr); library(MCMCglmm); library(parallel)})
-source("Response-functions.R")
+source("functions-gendivmeta.R")
 
 dfpici <- read.csv("tmp/dfpici.csv")
 dfmci  <- read.csv("tmp/dfmci.csv")

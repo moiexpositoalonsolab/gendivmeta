@@ -1,11 +1,11 @@
 #!/usr/bin/env Rscript
 # rmd-inline-g-mevfix.R (A5, 2026-10-24): corrected versions of the Hedges' g quantities
-# computed inline in Response-GlobalMetaAnalysisGenetics.Rmd (chunks compute_CIs,
+# computed inline in Supplemental-Materials.Rmd (chunks compute_CIs,
 # meta_hedge, meta_m_hedge). HedgesG.err is the sampling VARIANCE (DECISIONS.md G1);
 # SE = sqrt(HedgesG.err). Writes tmp/inline_g_mevfix.csv, tmp/bonferroni_mevfix.csv,
 # tmp/mcmcg_mevfix.rda, tmp/mcmcgall_mevfix.rda, tmp/mmcmcg_mevfix.rda (objects keep old names).
 suppressMessages({library(dplyr); library(MCMCglmm)})
-source("Response-functions.R")
+source("functions-gendivmeta.R")
 d <- read.csv("tmp/d.csv"); dfpici <- read.csv("tmp/dfpici.csv"); dfmci <- read.csv("tmp/dfmci.csv")
 for (nm in c("d","dfpici","dfmci")) { x <- get(nm); x$HedgesG.se <- sqrt(x$HedgesG.err); assign(nm, x) }
 

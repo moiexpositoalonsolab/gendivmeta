@@ -14,7 +14,7 @@
 #     on all clean pi/He rows and by generation stratum (<=1, (1,2], (2,10], >10 generations).
 # Output: tmp/e3_heterogeneity.csv
 suppressPackageStartupMessages({library(MCMCglmm); library(coda)})
-if (!file.exists("Response-functions.R")) setwd(here::here())  # run from the repository root
+if (!file.exists("functions-gendivmeta.R")) setwd(here::here())  # run from the repository root
 t0 <- Sys.time()
 d <- read.csv("tmp/dfpici_locise.csv")
 d <- d[is.finite(d$Percent.Change) & is.finite(d$SE.Percent.Change) & d$SE.Percent.Change > 0, ]

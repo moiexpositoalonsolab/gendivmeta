@@ -5,7 +5,7 @@
 ## Usage: Rscript model-mcmc-pct_locise.R <pi|m> <SE.Percent.Change|SE.Percent.Change.delta> <chunk k> <K>
 ##        Rscript model-mcmc-pct_locise.R combine
 suppressPackageStartupMessages({library(dplyr); library(purrr); library(tidyr); library(MCMCglmm)})
-source("Response-functions.R")
+source("functions-gendivmeta.R")
 args <- commandArgs(TRUE)
 prior_str_fun <- function(p) { if (is.null(p)) return("none"); comp <- c()
   if (!is.null(p$R)) comp <- c(comp, paste0("R(nu=", p$R$nu, ")"))

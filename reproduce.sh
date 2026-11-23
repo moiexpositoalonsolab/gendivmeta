@@ -50,6 +50,6 @@ if [ $DO_SIMS -eq 1 ]; then
   cd ..
 fi
 
-render Response-GlobalMetaAnalysisGenetics.Rmd
-render Response-Mathematical-Appendix.Rmd
-echo "Done: Response-GlobalMetaAnalysisGenetics.pdf  Response-Mathematical-Appendix.pdf"
+render Supplemental-Materials.Rmd
+render Mathematical-Appendix.Rmd
+echo "Done: Supplemental-Materials.pdf  Mathematical-Appendix.pdf"

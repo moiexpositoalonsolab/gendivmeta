@@ -2,7 +2,7 @@
 ## Run from nullgeneticloss/:  Rscript R/21_b8_metric_checks.R   (outputs tmp/b8_*.csv)
 suppressPackageStartupMessages({ library(dplyr); library(MCMCglmm) })
 set.seed(20261024)
-source("../Response-functions.R")
+source("../functions-gendivmeta.R")
 num <- function(x) suppressWarnings(as.numeric(x))
 p <- read.csv("tmp/paired_he_ar_pairs.csv", stringsAsFactors = FALSE)
 d <- read.csv("../Supporting Data 3 (systematic review dataset)- Final Dataset.csv", stringsAsFactors = FALSE)

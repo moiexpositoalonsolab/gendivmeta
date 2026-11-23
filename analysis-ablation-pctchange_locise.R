@@ -25,7 +25,7 @@ library(cowplot)
 
 # Setup
 setwd(here::here())
-source("Response-functions.R"); source("Response-functions-locise.R")
+source("functions-gendivmeta.R"); source("functions-gendivmeta-locise.R")
 compute_diversity_change <- compute_diversity_change_locise  # E0: loci-based SE
 set.seed(20261024)
 dir.create("tmp/ablation", showWarnings = FALSE, recursive = TRUE)
@@ -54,7 +54,7 @@ shaw_prior <- list(
 )
 
 # ============================================================================
-# SUBSET DEFINITIONS (mirrors Response-GlobalMetaAnalysisGenetics.Rmd)
+# SUBSET DEFINITIONS (mirrors Supplemental-Materials.Rmd)
 # ============================================================================
 
 # pi + He clean subset (He requires Error.Type in SD/SE, then concatenate)

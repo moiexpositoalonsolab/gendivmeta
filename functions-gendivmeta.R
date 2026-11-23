@@ -222,7 +222,7 @@ compute_diversity_change_individuals <- function(df) {
                 "SD.Percent.Change", "CV.Percent.Change")])
 }
 
-## ---- Loci-based SE convention (from Response-functions-locise.R, side task E0; rules R1-R6 documented there) ----
+## ---- Loci-based SE convention (from functions-gendivmeta-locise.R, side task E0; rules R1-R6 documented there) ----
 parse_interval_se <- function(x, level) {
   x <- as.character(x)
   z <- qnorm(1 - (1 - level) / 2)

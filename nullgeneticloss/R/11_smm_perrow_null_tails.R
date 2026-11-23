@@ -7,7 +7,7 @@
 ## Inputs (relative to nullgeneticloss/):
 ##   tmp/micro_sweep_Ne{100,500,2000,10000}.csv      stable cells (change_c==0), 15 reps/row/Ne
 ##   tmp/micro_stable_Ne{..}_reps60.csv (optional)   extra stable-only draws, 60 reps/row/Ne
-##   ../tmp/dfpici.csv   clean pi/He observation table (Response-GlobalMetaAnalysisGenetics.Rmd)
+##   ../tmp/dfpici.csv   clean pi/He observation table (Supplemental-Materials.Rmd)
 ##   ../tmp/ms.rda       the sequence-coalescent-grid null used for the current Fig. 1C,D (306 obs)
 ##   ../Supporting Data 3 (systematic review dataset)- Final Dataset.csv
 ## Outputs:

@@ -21,13 +21,13 @@ __pycache__/
 *.tex
 *_files/
 *-knittest*
-Response-GlobalMetaAnalysisGenetics.html
+Supplemental-Materials.html
 *.html
 # resultsNew.* superseded by Text S8 in the supplement (a copy of the Rmd is in nullgeneticloss/docs/)
 resultsNew.*
 # internal audit, archived outside the repo
 AUDIT-smm-integration.md
-Response-GlobalMetaAnalysisGenetics-knittest.pdf
+Supplemental-Materials-knittest.pdf
 
 # ---- large simulation outputs: hosted on Zenodo, not in git ----
 # Fetch with nullgeneticloss/scripts/download_sim_data.sh (see README, "Large files").

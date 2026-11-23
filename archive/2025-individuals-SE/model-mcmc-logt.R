@@ -5,7 +5,7 @@
 ## mev = SE^2 with SE = SE.Percent.Change (% change) or sqrt(HedgesG.err) (Hedges' g; HedgesG.err is the variance).
 ## Run from gendivmeta/:  Rscript model-mcmc-logt.R
 suppressPackageStartupMessages({library(dplyr); library(MCMCglmm); library(parallel); library(ggplot2)})
-source("Response-functions.R")
+source("functions-gendivmeta.R")
 NITT <- 60000; BURN <- 6000; THIN <- 20   # modest (model-mcmc.R used nitt = 100000, default burnin/thin)
 CORES <- 8
 

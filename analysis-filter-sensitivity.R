@@ -5,7 +5,7 @@
 # Estimators: arithmetic mean, trimmed mean (|%|<200), inverse-variance weighted mean,
 # MCMCglmm intercept (Shaw-style: PaperID random effect, weak prior, mev = SE^2).
 suppressPackageStartupMessages({library(dplyr); library(MCMCglmm); library(coda)})
-setwd(here::here()); source("Response-functions.R")
+setwd(here::here()); source("functions-gendivmeta.R")
 set.seed(20261024)
 d <- read.csv("Supporting Data 3 (systematic review dataset)- Final Dataset.csv") %>%
   mutate(Common.Name = ifelse(Common.Name=="maize","Maize",Common.Name))

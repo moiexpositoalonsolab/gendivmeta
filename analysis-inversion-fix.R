@@ -9,8 +9,8 @@ showtext_auto()
 font_add(family = "Times New Roman", regular = "/System/Library/Fonts/Supplemental/Times New Roman.ttf",
          italic = "/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf")
 DEBUG <- FALSE
-source("Response-functions.R")              # original (buggy) G_inv_drift_population_loss
-source("Response-functions-fix-inversion.R") # corrected
+source("functions-gendivmeta.R")              # original (buggy) G_inv_drift_population_loss
+source("functions-gendivmeta-fix-inversion.R") # corrected
 set.seed(20261024)
 
 d <- read.csv("tmp/dfpici.csv")

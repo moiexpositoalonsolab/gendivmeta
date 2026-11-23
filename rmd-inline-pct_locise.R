@@ -8,7 +8,7 @@
 ##  - inverse-variance weighted mean (metaztest), arithmetic mean, trimmed (|%|<200) mean, median SE, SE<5 subset model
 ## Output: tmp/rmd_inline_pct_locise.csv
 suppressPackageStartupMessages({library(dplyr); library(MCMCglmm); library(coda)})
-source("Response-functions.R")
+source("functions-gendivmeta.R")
 pi <- read.csv("tmp/dfpici_locise.csv"); ar <- read.csv("tmp/dfmci_locise.csv"); dp <- read.csv("tmp/dp_locise.csv")
 for (x in c("pi","ar","dp")) { z <- get(x); z$SE.old <- z$SE.Percent.Change.individuals; assign(x, z) }
 sets <- list("clean pi/He" = pi, "clean AR/A" = ar, "all data" = dp)

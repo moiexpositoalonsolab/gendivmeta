@@ -3,7 +3,7 @@
 # with seed 20261025 + spec index for L18 (lnRR | PaperID + species, PX), L02 (lnRR | PaperID, weak) and P03 (% | PaperID + species, PX).
 # Output: tmp/b3_lnRR_species_locise_chain2.csv
 suppressPackageStartupMessages({library(MCMCglmm); library(parallel); library(coda)})
-if (!file.exists("Response-functions.R")) setwd(here::here())  # run from the repository root
+if (!file.exists("functions-gendivmeta.R")) setwd(here::here())  # run from the repository root
 t0 <- Sys.time()
 d <- read.csv("tmp/dfpici_locise.csv"); d$PaperID <- factor(d$PaperID); d$Binomen.rotl <- factor(d$Binomen.rotl)
 pxG <- function(k, aV) setNames(lapply(1:k, function(i) list(V = 1, nu = 1, alpha.mu = 0, alpha.V = aV)), paste0("G", 1:k))

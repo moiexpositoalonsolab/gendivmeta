@@ -11,7 +11,7 @@
 ## Outputs (new): tmp/primary_final.csv (one row per model x term), tmp/primary_final_chains.csv, tmp/primary_final_predictions.csv,
 ##                tmp/primary_final_samples.rda (pooled Sol/VCV samples per model).   Run from gendivmeta/:  NCORE=6 Rscript model-mcmc-primary-final.R
 suppressPackageStartupMessages({ library(dplyr); library(MCMCglmm); library(coda); library(parallel) })
-source("Response-functions.R")
+source("functions-gendivmeta.R")
 NITT <- 250000; BURN <- 50000; THIN <- 100; NCORE <- as.integer(Sys.getenv("NCORE", "6")); SEEDS <- c(20261024, 20261025)
 pweak <- list(R = list(V = 1, nu = 0.002), G = list(G1 = list(V = 1, nu = 0.002)))
 prep <- function(f) { df <- read.csv(f, check.names = TRUE, stringsAsFactors = FALSE)

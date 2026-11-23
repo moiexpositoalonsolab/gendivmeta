@@ -26,7 +26,7 @@ library(cowplot)
 
 # Setup
 # setwd(here::here())  # run from REPO
-source("Response-functions.R")
+source("functions-gendivmeta.R")
 library(parallel)
 NCORES <- as.integer(Sys.getenv("MEVFIX_CORES", "3"))
 MCMCglmm <- function(...) { set.seed(20261024); MCMCglmm::MCMCglmm(...) }

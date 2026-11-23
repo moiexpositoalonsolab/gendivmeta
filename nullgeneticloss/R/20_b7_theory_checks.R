@@ -24,7 +24,7 @@ A$N1 <- signif(A$N1, 4); out$A <- A; print(A)
 fwrite(A, "tmp/b7_inversions.csv")
 
 ## ---- B. N1 inversion of Fig. 2a / Fig. S26 / Fig. S24: reproduce the code and the percent bug ------------------
-## Response-functions.R::G_inv_drift_population_loss passes the FRACTION Mxzero to G_estim_drift, which computes
+## functions-gendivmeta.R::G_inv_drift_population_loss passes the FRACTION Mxzero to G_estim_drift, which computes
 ## retained <- 1 - X/100 (i.e. treats X as a percentage) -> N1 inflated ~100-fold.
 d <- fread("../tmp/dfpici.csv")
 s <- d[SE.Percent.Change < 5]                              # dfpicisubset as in the Rmd (BIG_SUBSET chunk)

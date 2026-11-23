@@ -5,7 +5,7 @@
 ## Run from nullgeneticloss/:  Rscript R/16_paired_He_AR.R
 suppressPackageStartupMessages({ library(dplyr); library(ggplot2); library(MCMCglmm); library(coda) })
 set.seed(20261024)
-source("../Response-functions.R")   # compute_diversity_change, metaztest, metamcmc
+source("../functions-gendivmeta.R")   # compute_diversity_change, metaztest, metamcmc
 DATA <- "../Supporting Data 3 (systematic review dataset)- Final Dataset.csv"
 d <- read.csv(DATA, stringsAsFactors = FALSE)
 num <- function(x) suppressWarnings(as.numeric(x))

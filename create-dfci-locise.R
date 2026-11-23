@@ -1,10 +1,10 @@
 ## create-dfci-locise.R  (side task E0, 2026-10-25)
 ## Builds tmp/dfpici_locise.csv and tmp/dfmci_locise.csv: identical to tmp/dfpici.csv / tmp/dfmci.csv
 ## (same rows, same order, same non-SE columns) but with every SE-derived column recomputed by
-## compute_diversity_change_locise() (loci-based SE; see Response-functions-locise.R).
+## compute_diversity_change_locise() (loci-based SE; see functions-gendivmeta-locise.R).
 ## Also writes tmp/dp_locise.csv (all data, as dp in the Rmd / model-mcmc-logt.R).
 suppressPackageStartupMessages(library(dplyr))
-source("Response-functions.R"); source("Response-functions-locise.R")
+source("functions-gendivmeta.R"); source("functions-gendivmeta-locise.R")
 d <- read.csv("Supporting Data 3 (systematic review dataset)- Final Dataset.csv") %>%
   dplyr::mutate(Common.Name = ifelse(Common.Name == "maize", "Maize", Common.Name))
 for (c in c("Early.Sample.N","Recent.Sample.N","Gen.interval","Interval","N.Loci")) d[[c]] <- as.numeric(d[[c]])

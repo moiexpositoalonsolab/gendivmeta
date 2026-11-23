@@ -2,7 +2,7 @@
 ## in the loci-based SE: (A) Shaw's ES.t.N (the _locise default, R1); (B) N.Loci with Error.Type rules (B2's se_loc;
 ## CL rows dropped as in B2); (C) = A without observation 3312 (He, N.Loci 593 but ES.N 4, the row that dominates (B)).
 ## Output: tmp/rmd_inline_pct_locise_nloci.csv
-suppressPackageStartupMessages({library(MCMCglmm)}); source("Response-functions.R")
+suppressPackageStartupMessages({library(MCMCglmm)}); source("functions-gendivmeta.R")
 d <- read.csv("Supporting Data 3 (systematic review dataset)- Final Dataset.csv", check.names = TRUE, stringsAsFactors = FALSE)
 num <- function(x) suppressWarnings(as.numeric(x))
 se_b2 <- function(e, L, t) ifelse(t == "SD", e / sqrt(L), ifelse(t == "SE", e, NA))

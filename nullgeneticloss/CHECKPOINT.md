@@ -26,7 +26,7 @@ Binding decisions for what is cited from this folder: v2 pipeline only; all v1 g
 - **Count-metric power (F3).** `R/04_power_analysis.R` clamped D to 0.999 for AR/A and Ne, so SE collapsed to about 0 and the AR/A "99.2% detect 6%" and Ne "100%" rows were artifacts. `R/04b_power_count_metrics.R` uses Ewens sampling variance for AR/A (`tmp/*_v2.csv`, `scripts/sim_smm_allele_count_variance.py`). Result: AR/A is not better powered than He/pi (floor 42.6% vs 37.6%); the earlier claim is retired. Header of `04_power_analysis.R` now points to 04b.
 - **Row-level inversion and noise floor (F9).** `R/10b_row_level_inversion_sensitivity.R` and `R/10c_noise_floor_stats.R` vary the technical-noise floor added to each row's simulated SD. The posteriors stay near the prior at every floor; only 1-10% of rows are informative, nearly all with large observed changes. Decision (option C): one short bullet in Text S7 (inverse-model limitations); no figure, no pooled-marginal result, no hierarchical-model promise, and no Red List claim. The earlier Red-List-flatness remark in the 2026-09-22 entry is withdrawn. Noise-floor wording: most of the spread in observed %-change is already present in records spanning <= 1 generation (IQR 10.6% vs 13.9% overall) and widens only for records spanning > 10 generations.
 - **MCMC iso-line (I5).** `R/14_mcmc_isoline_clean.R` fits the Shaw-style MCMCglmm (Table S5 m2_pweak) to the clean pi/He rows of the sweep cells (4 Ne x 6 changes x 15 reps) and interpolates the decline that reproduces -1.40% (`tmp/mcmc_isoline_clean_v2*.csv`). Text S8 only, always with 'assuming a uniform decline of every population'.
-- **Superseded.** `R/08_aggregate_micro.R` (v1 g; `micro_meta_summary.csv`, `micro_g_vs_change.*` not cited) and the draft `resultsNew.Rmd/.pdf` (g-scale numbers wrong; copy kept in `docs/resultsNew_superseded.Rmd`, replaced by Text S8 in `Response-GlobalMetaAnalysisGenetics.Rmd`). v1 numbers must not be quoted: -0.006 [-0.04, +0.03], 35/65/85/93%, "blind to 0-50%".
+- **Superseded.** `R/08_aggregate_micro.R` (v1 g; `micro_meta_summary.csv`, `micro_g_vs_change.*` not cited) and the draft `resultsNew.Rmd/.pdf` (g-scale numbers wrong; copy kept in `docs/resultsNew_superseded.Rmd`, replaced by Text S8 in `Supplemental-Materials.Rmd`). v1 numbers must not be quoted: -0.006 [-0.04, +0.03], 35/65/85/93%, "blind to 0-50%".
 - **Repository housekeeping (I4).** Absolute paths in R/01-06 and the msprime scripts replaced by `here::here()` / `Path(__file__)`. Factor-4 docstring typo in `scripts/sim_msprime_micro.py` fixed (comment only; calibration is empirical). Large raw tables (> 50 MB sweeps, `msprime_results_*`, `micro_stable_*_reps60`, `row_posterior_grid.csv`) are git-ignored; `scripts/download_sim_data.sh` and `scripts/SHA256SUMS.txt` fetch and verify them from Zenodo (record id to be added).
 - **Phase 8: done.**
 
@@ -129,7 +129,7 @@ updated; re-knitted.
 Next: per-row Ne distribution (step C); study-level technical-error term
 calibrated on the ≤1-generation stratum (step D); SMM-based count-metric
 (AR/A) sims; consider same SMM treatment for the coalescent-grid sims used in
-Response-GlobalMetaAnalysisGenetics.Rmd.
+Supplemental-Materials.Rmd.
 
 ## What's done
 

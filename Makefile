@@ -1,22 +1,22 @@
 # Build the supplement (Texts S1-S8) and the mathematical appendix.
 #   make              both PDFs
-#   make supplement   Response-GlobalMetaAnalysisGenetics.pdf only (about 70 s from the cached objects in tmp/)
-#   make appendix     Response-Mathematical-Appendix.pdf only
+#   make supplement   Supplemental-Materials.pdf only (about 70 s from the cached objects in tmp/)
+#   make appendix     Mathematical-Appendix.pdf only
 #   make packages     install the R packages (install_packages.R)
 #   make data         download the large simulation tables from Zenodo (see README, "Large files")
 # Needs R >= 4.5, pandoc >= 3.1 and xelatex on PATH. Run from the repository root.
 RSCRIPT ?= Rscript
 RENDER   = $(RSCRIPT) -e "rmarkdown::render('$<', output_format='pdf_document')"
-CACHED   = Response-functions.R $(wildcard tmp/*.rda tmp/*.csv tmp/ablation/*.csv tmp/popgen_null/*.csv nullgeneticloss/tmp/*.csv)
+CACHED   = functions-gendivmeta.R $(wildcard tmp/*.rda tmp/*.csv tmp/ablation/*.csv tmp/popgen_null/*.csv nullgeneticloss/tmp/*.csv)
 
 all: supplement appendix
 
-supplement: Response-GlobalMetaAnalysisGenetics.pdf
-appendix:   Response-Mathematical-Appendix.pdf
+supplement: Supplemental-Materials.pdf
+appendix:   Mathematical-Appendix.pdf
 
-Response-GlobalMetaAnalysisGenetics.pdf: Response-GlobalMetaAnalysisGenetics.Rmd $(CACHED)
+Supplemental-Materials.pdf: Supplemental-Materials.Rmd $(CACHED)
 	$(RENDER)
-Response-Mathematical-Appendix.pdf: Response-Mathematical-Appendix.Rmd FORCE
+Mathematical-Appendix.pdf: Mathematical-Appendix.Rmd FORCE
 	$(RENDER)
 
 packages:

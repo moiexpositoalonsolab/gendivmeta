@@ -1,7 +1,7 @@
-# Response-functions-fix-inversion.R
+# functions-gendivmeta-fix-inversion.R
 # Agent E1, 2026-10-25. Corrected drift inversion for scenario 1b (Text S4).
 #
-# Bug in Response-functions.R::G_inv_drift_population_loss (line ~1039):
+# Bug in functions-gendivmeta.R::G_inv_drift_population_loss (line ~1039):
 #   Mx <- -dat$Percent.Change / 100      # percent -> fraction
 #   G_estim_drift(): retained <- 1 - X / 100   # divides the fraction by 100 again
 # so X entered the formula as a fraction of a fraction and N1 was inflated ~100x
