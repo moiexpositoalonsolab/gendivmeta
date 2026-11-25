@@ -1,7 +1,7 @@
 ## fig-main-figures.R  (2026-11-23)
 ## Main-text Fig. 1 and Fig. 2 drawn by one script from the cached clean pi/He table (tmp/dfpici_locise.csv), the log-ratio
 ## model outputs (tmp/b3_lnRR_strata_interval_locise.csv) and the log-scale stable null (nullgeneticloss/tmp/lnrr_null_stable_summary.csv).
-## The look follows the author's Illustrator versions (Times New Roman; navy / grey / red; labels inside the panels instead of
+## The look follows the author's Illustrator versions (navy / grey / red; labels inside the panels instead of
 ## legends; organism silhouettes). Change in diversity is drawn on the log-response-ratio axis, ln(pi_present / pi_past), with
 ## percent tick labels, so a halving and a doubling sit at the same distance from zero.
 ## Silhouettes: figs/silhouettes/*.png from PhyloPic (licences and credits in figs/silhouettes/ATTRIBUTION.tsv).
@@ -11,7 +11,8 @@ if (!file.exists("functions-gendivmeta.R")) setwd(here::here())
 ## measure text on a device that knows the system fonts (the default pdf device of Rscript cannot load Times New Roman)
 options(device = function(...) ragg::agg_png(filename = tempfile(fileext = ".png"), width = 7.2, height = 6.9, units = "in", res = 100))
 
-FAM <- "Times New Roman"; BASE <- 9
+## typeface: any font installed on the system; set FIGFONT to try another (e.g. FIGFONT="Avenir Next" Rscript fig-main-figures.R). FIGOUT changes the output stem.
+FAM <- Sys.getenv("FIGFONT", "Avenir Next"); BASE <- 9; OUT <- Sys.getenv("FIGOUT", "figs/fig")
 col_dec <- "#E8262B"; col_inc <- "#27307F"; col_ns <- "grey70"; col_pool <- "#4DA63A"; col_med <- "#6B4FA0"
 MINUS <- "−"
 pc  <- function(p) log(1 + p / 100)                                   # percent -> log ratio
@@ -35,7 +36,7 @@ pooled <- lrr("primary")
 
 th <- theme_minimal(base_family = FAM, base_size = BASE) +
   theme(panel.grid = element_blank(), axis.ticks = element_line(colour = "grey55", linewidth = 0.25), axis.ticks.length = unit(2, "pt"),
-        axis.text = element_text(colour = "black", size = BASE), axis.title = element_text(size = BASE + 1), legend.position = "none",
+        axis.text = element_text(colour = "black", size = BASE), axis.title = element_text(size = BASE + 0.5), legend.position = "none",
         plot.tag = element_text(face = "bold", size = BASE + 4), plot.tag.position = c(0.005, 0.995), plot.margin = margin(5, 7, 3, 5))
 ns  <- function(.x) subset(.x, trend == "ns"); sig <- function(.x) subset(.x, trend != "ns")
 cloud <- function() list(                                             # grey cloud with thin intervals, coloured significant points on top
@@ -44,7 +45,7 @@ cloud <- function() list(                                             # grey clo
   geom_linerange(data = sig, aes(ymin = lo, ymax = hi), linewidth = 0.4, alpha = 0.75),
   geom_point(data = sig, size = 1.8, alpha = 0.9, shape = 16),
   scale_colour_manual(values = cols))
-ylab_change <- "Genetic diversity change (π%, log-ratio scale)"
+ylab_change <- expression("Genetic diversity change (" * pi * "%, log-ratio scale)")   # Greek pi from the symbol font: the same in every typeface
 
 ## ---------------------------------------------------------------- Fig. 1a: change against significance ----
 d$x <- pmin(-log10(d$pvalue + 1e-17), 17); bonf <- -log10(0.05 / nrow(d))
@@ -57,9 +58,9 @@ pa <- ggplot(d, aes(x, y, colour = trend)) +
   tl(x = 12.4, y = pc(100), label = "doubling", size = 2.6, colour = "grey40", fontface = "italic") +
   tl(x = 12.4, y = pc(-50), label = "halving", size = 2.6, colour = "grey40", fontface = "italic") +
   tx(x = bonf + 0.2, y = ya[2] - 0.06, label = "Bonferroni threshold", hjust = 0, size = 2.6, colour = "grey40", fontface = "italic") +
-  tx(x = 9.2, y = pc(430), label = paste(n_inc, "increases"), hjust = 0, size = 3.6, colour = col_inc) +
-  tx(x = 9.2, y = pc(330), label = paste(n_ns, "not significant"), hjust = 0, size = 3.6, colour = "grey45") +
-  tx(x = 9.2, y = pc(250), label = paste(n_dec, "declines"), hjust = 0, size = 3.6, colour = col_dec) +
+  tx(x = 8.8, y = pc(430), label = paste(n_inc, "increases"), hjust = 0, size = 3.4, colour = col_inc) +
+  tx(x = 8.8, y = pc(330), label = paste(n_ns, "not significant"), hjust = 0, size = 3.4, colour = "grey45") +
+  tx(x = 8.8, y = pc(250), label = paste(n_dec, "declines"), hjust = 0, size = 3.4, colour = col_dec) +
   scale_y_continuous(breaks = pc(bra), labels = lab_pct(bra)) +
   scale_x_continuous(breaks = c(0, 5, 10, 15, 17), labels = c("0", "5", "10", "15", "≥17")) +
   coord_cartesian(xlim = xa, ylim = ya, expand = FALSE) +
@@ -174,13 +175,11 @@ p2b <- ggplot(need, aes(t, N)) +
   theme(panel.grid.major = element_line(colour = "grey93", linewidth = 0.25), plot.margin = margin(5, 58, 3, 5))
 fig2 <- (p2a | p2b) + plot_layout(widths = c(1.5, 1))
 
-## ---------------------------------------------------------------- write PNG (ragg) and PDF (showtext, text as outlines) ----
-tnr <- "/System/Library/Fonts/Supplemental/Times New Roman"
+## ---------------------------------------------------------------- write PNG (ragg) and PDF (quartz: system fonts, text stays editable) ----
 save_fig <- function(p, stem, w, h) {
   ggsave(paste0(stem, ".png"), p, width = w, height = h, dpi = 400, device = ragg::agg_png, bg = "white")
-  if (requireNamespace("showtext", quietly = TRUE) && file.exists(paste0(tnr, ".ttf"))) {
-    sysfonts::font_add(FAM, regular = paste0(tnr, ".ttf"), italic = paste0(tnr, " Italic.ttf"), bold = paste0(tnr, " Bold.ttf"), bolditalic = paste0(tnr, " Bold Italic.ttf"))
-    grDevices::pdf(paste0(stem, ".pdf"), width = w, height = h); showtext::showtext_begin(); print(p); showtext::showtext_end(); invisible(grDevices::dev.off()) } }
-save_fig(fig1, "figs/fig1_main", 7.2, 6.9)
-save_fig(fig2, "figs/fig2_main", 7.2, 4.0)
-cat("wrote figs/fig1_main.{pdf,png} and figs/fig2_main.{pdf,png}\n")
+  if (capabilities("aqua")) { grDevices::quartz(file = paste0(stem, ".pdf"), type = "pdf", width = w, height = h, family = FAM); print(p); invisible(grDevices::dev.off()) }
+  else message("no quartz device: PDF not written (PNG only)") }
+save_fig(fig1, paste0(OUT, "1_main"), 7.2, 6.9)
+save_fig(fig2, paste0(OUT, "2_main"), 7.2, 4.0)
+cat("font:", FAM, "| wrote", paste0(OUT, "1_main"), "and", paste0(OUT, "2_main"), "(.png, .pdf)\n")
