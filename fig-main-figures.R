@@ -1,6 +1,6 @@
 ## fig-main-figures.R  (2026-11-23)
 ## Main-text Fig. 1 and Fig. 2 drawn by one script from the cached clean pi/He table (tmp/dfpici_locise.csv), the log-ratio
-## model outputs (tmp/b3_lnRR_strata_interval_locise.csv) and the log-scale stable null (nullgeneticloss/tmp/lnrr_null_stable_summary.csv).
+## model outputs (tmp/b3_lnRR_strata_interval_locise.csv) and the sign-randomised null of the pooled change (nullgeneticloss/tmp/realistic_null.csv, realistic_null_strata.csv).
 ## The look follows the author's Illustrator versions (navy / grey / red; labels inside the panels instead of
 ## legends; organism silhouettes). Change in diversity is drawn on the log-response-ratio axis, ln(pi_present / pi_past), with
 ## percent tick labels, so a halving and a doubling sit at the same distance from zero.
@@ -22,7 +22,11 @@ tl <- function(...) annotate("label", ..., family = FAM, fill = scales::alpha("w
 
 d   <- read.csv("tmp/dfpici_locise.csv", check.names = TRUE, stringsAsFactors = FALSE)
 lr  <- read.csv("tmp/b3_lnRR_strata_interval_locise.csv", stringsAsFactors = FALSE)
-nul <- read.csv("nullgeneticloss/tmp/lnrr_null_stable_summary.csv", stringsAsFactors = FALSE); nul <- nul[nul$source == "sweep15+extra60", ][1, ]
+## null for the pooled change: each paper's log ratios with their sign assigned at random (nullgeneticloss/R/29, R/30). It carries the dispersion of the data
+## and its clustering by paper; the simulated stable datasets (sampling noise only) give a range about half as wide and are not drawn.
+rnc <- c("null", "set", "estimator", "null_q025", "null_q975")
+nul <- rbind(read.csv("nullgeneticloss/tmp/realistic_null.csv", stringsAsFactors = FALSE)[, rnc], read.csv("nullgeneticloss/tmp/realistic_null_strata.csv", stringsAsFactors = FALSE)[, rnc])
+nul <- nul[startsWith(nul$null, "A") & nul$estimator == "MCMCglmm", ]
 lrr <- function(key) lr[grepl(key, lr$label, fixed = TRUE), ][1, ]
 
 d$y  <- d$Log.Change
@@ -99,18 +103,19 @@ pcn <- ggplot(d, aes(t, y, colour = trend)) +
   coord_cartesian(xlim = c(0.085, 280), ylim = yb, expand = FALSE) +
   labs(x = "Time between samples (generations)", y = "Diversity change", tag = "c") + th
 
-## ---------------------------------------------------------------- Fig. 1d: pooled change by time stratum against the stable null ----
+## ---------------------------------------------------------------- Fig. 1d: pooled change by time stratum against the no-change null ----
 st <- data.frame(lab = c("all", "≤1", "1–2", "2–10", ">10"), key = c("primary", "<=1 gen", "1-2 gen", "2-10 gen", ">10 gen"), stringsAsFactors = FALSE)
 st <- cbind(st, do.call(rbind, lapply(st$key, function(k) { r <- lrr(k); data.frame(pct = r$center_pct, est = pc(r$center_pct), lo = pc(r$lo_pct), hi = pc(r$hi_pct), n = r$n) })))
-st$lab <- factor(st$lab, levels = st$lab); st$sigd <- st$hi < 0; brd <- c(-6, -4, -2, 0, 2); yd <- pc(c(-9.8, 4.4))
+st$lab <- factor(st$lab, levels = st$lab); st$sigd <- st$hi < 0; brd <- c(-6, -4, -2, 0, 2); yd <- pc(c(-9.8, 5.3))
+st$set <- c("all", "<=1 gen", "1-2 gen", "2-10 gen", ">10 gen"); st$nlo <- pc(nul$null_q025[match(st$set, nul$set)]); st$nhi <- pc(nul$null_q975[match(st$set, nul$set)]); st$xi <- seq_len(nrow(st))
 pd <- ggplot(st, aes(lab, est)) +
-  annotate("rect", xmin = -Inf, xmax = Inf, ymin = pc(nul$q025_pct), ymax = pc(nul$q975_pct), fill = "grey87") +
+  geom_rect(aes(xmin = xi - 0.34, xmax = xi + 0.34, ymin = nlo, ymax = nhi), fill = "grey87", inherit.aes = FALSE) +
   geom_hline(yintercept = 0, colour = "grey50", linewidth = 0.3) +
   geom_vline(xintercept = 1.5, colour = "grey75", linewidth = 0.25, linetype = "22") +
   geom_linerange(aes(ymin = lo, ymax = hi, colour = sigd), linewidth = 0.6) + geom_point(aes(colour = sigd), size = 2.2, shape = 16) +
   geom_text(aes(y = lo - 0.004, label = lab_pct(pct, 1), colour = sigd), vjust = 1, size = 2.9, family = FAM) +
   geom_text(aes(y = yd[1] + 0.007, label = paste0("n = ", n)), size = 2.4, colour = "grey45", family = FAM) +
-  tx(x = 5.5, y = yd[2] - 0.006, label = "grey band: stable populations (simulated)", hjust = 1, vjust = 1, size = 2.6, colour = "grey40", fontface = "italic") +
+  tx(x = 5.5, y = yd[2] - 0.006, label = "grey: range expected with no change", hjust = 1, vjust = 1, size = 2.6, colour = "grey40", fontface = "italic") +
   scale_colour_manual(values = c(`TRUE` = col_dec, `FALSE` = "grey35")) +
   scale_x_discrete(expand = expansion(add = 0.55)) +
   scale_y_continuous(breaks = pc(brd), labels = lab_pct(brd), expand = c(0, 0)) + coord_cartesian(ylim = yd) +

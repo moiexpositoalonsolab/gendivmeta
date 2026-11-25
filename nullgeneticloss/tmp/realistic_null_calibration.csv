@@ -1,0 +1,16 @@
+"stat","value"
+"n_rows_le1",317
+"obs_rsd_lnrr",0.04347430170242
+"sim_rsd_lnrr",0.0222341485995656
+"k",1.95529419567113
+"k_lo",1.56904211124304
+"k_hi",2.48557475274505
+"obs_rsd_pct",4.41179765902517
+"sim_rowsd_pct_le1",2.4135714052193
+"sim_rowsd_pct_all",3.44779861405633
+"nonsampling_sd_pct",3.69305180793442
+"k_standardised",1.64254783692776
+"obs_iqrsd_pct",4.44837409439655
+"sim_iqrsd_pct_le1",2.2980104475232
+"sim_iqrsd_pct_all",3.17641914440123
+"nonsampling_iqrsd_pct",3.80882922520459
