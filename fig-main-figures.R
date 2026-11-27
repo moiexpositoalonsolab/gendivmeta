@@ -1,4 +1,4 @@
-## fig-main-figures.R  (2026-11-23)
+## fig-main-figures.R  (2026-11-23; Fig. 1 made more compact 2026-11-27)
 ## Main-text Fig. 1 and Fig. 2 drawn by one script from the cached clean pi/He table (tmp/dfpici_locise.csv), the log-ratio
 ## model outputs (tmp/b3_lnRR_strata_interval_locise.csv) and the sign-randomised null of the pooled change (nullgeneticloss/tmp/realistic_null.csv, realistic_null_strata.csv).
 ## The look follows the author's Illustrator versions (navy / grey / red; labels inside the panels instead of
@@ -9,7 +9,9 @@
 suppressPackageStartupMessages({ library(ggplot2); library(patchwork); library(dplyr); library(grid) })
 if (!file.exists("functions-gendivmeta.R")) setwd(here::here())
 ## measure text on a device that knows the system fonts (the default pdf device of Rscript cannot load Times New Roman)
-options(device = function(...) ragg::agg_png(filename = tempfile(fileext = ".png"), width = 7.2, height = 6.9, units = "in", res = 100))
+## figure sizes in inches (FIGH1 changes the height of Fig. 1)
+W <- 7.2; H1 <- as.numeric(Sys.getenv("FIGH1", "5.2")); H2 <- 4.0
+options(device = function(...) ragg::agg_png(filename = tempfile(fileext = ".png"), width = W, height = H1, units = "in", res = 100))
 
 ## typeface: any font installed on the system; set FIGFONT to try another (e.g. FIGFONT="Avenir Next" Rscript fig-main-figures.R). FIGOUT changes the output stem.
 FAM <- Sys.getenv("FIGFONT", "Avenir Next"); BASE <- 9; OUT <- Sys.getenv("FIGOUT", "figs/fig")
@@ -42,6 +44,7 @@ th <- theme_minimal(base_family = FAM, base_size = BASE) +
   theme(panel.grid = element_blank(), axis.ticks = element_line(colour = "grey55", linewidth = 0.25), axis.ticks.length = unit(2, "pt"),
         axis.text = element_text(colour = "black", size = BASE), axis.title = element_text(size = BASE + 0.5), legend.position = "none",
         plot.tag = element_text(face = "bold", size = BASE + 4), plot.tag.position = c(0.005, 0.995), plot.margin = margin(5, 7, 3, 5))
+th1 <- th + theme(axis.title.y = element_text(angle = 90, margin = margin(r = 2.25, l = 10)))   # Fig. 1: the y title leaves the far-left column to the panel letter
 ns  <- function(.x) subset(.x, trend == "ns"); sig <- function(.x) subset(.x, trend != "ns")
 cloud <- function() list(                                             # grey cloud with thin intervals, coloured significant points on top
   geom_linerange(data = ns, aes(ymin = lo, ymax = hi), linewidth = 0.15, alpha = 0.22),
@@ -61,17 +64,18 @@ pa <- ggplot(d, aes(x, y, colour = trend)) +
   cloud() +
   tl(x = 12.4, y = pc(100), label = "doubling", size = 2.6, colour = "grey40", fontface = "italic") +
   tl(x = 12.4, y = pc(-50), label = "halving", size = 2.6, colour = "grey40", fontface = "italic") +
-  tx(x = bonf + 0.2, y = ya[2] - 0.06, label = "Bonferroni threshold", hjust = 0, size = 2.6, colour = "grey40", fontface = "italic") +
+  tx(x = bonf + 0.2, y = ya[1] + 0.03, label = "Bonferroni threshold", hjust = 0, vjust = 0, size = 2.6, colour = "grey40", fontface = "italic") +
   tx(x = 8.8, y = pc(430), label = paste(n_inc, "increases"), hjust = 0, size = 3.4, colour = col_inc) +
   tx(x = 8.8, y = pc(330), label = paste(n_ns, "not significant"), hjust = 0, size = 3.4, colour = "grey45") +
   tx(x = 8.8, y = pc(250), label = paste(n_dec, "declines"), hjust = 0, size = 3.4, colour = col_dec) +
   scale_y_continuous(breaks = pc(bra), labels = lab_pct(bra)) +
   scale_x_continuous(breaks = c(0, 5, 10, 15, 17), labels = c("0", "5", "10", "15", "≥17")) +
   coord_cartesian(xlim = xa, ylim = ya, expand = FALSE) +
-  labs(x = expression("Significance (" * -log[10] ~ italic(P) * ")"), y = ylab_change) + th
+  labs(x = expression("Significance (" * -log[10] ~ italic(P) * ")"), y = ylab_change) + th1
 ph <- ggplot(d, aes(x)) + geom_histogram(binwidth = 0.5, boundary = 0, fill = "grey70") +
-  scale_y_continuous(breaks = c(0, 400), name = "# obs.") + coord_cartesian(xlim = xa, expand = FALSE) + labs(tag = "a") + th +
-  theme(axis.title.x = element_blank(), axis.text.x = element_blank(), axis.ticks.x = element_blank(), plot.margin = margin(5, 7, 0, 5))
+  tx(x = 1.5, y = 420, label = "number of observations", hjust = 0, size = 2.6, colour = "grey40", fontface = "italic") +
+  scale_y_continuous(breaks = c(0, 400)) + coord_cartesian(xlim = xa, expand = FALSE) + labs(tag = "a") + th1 +
+  theme(axis.title.x = element_blank(), axis.title.y = element_blank(), axis.text.x = element_blank(), axis.ticks.x = element_blank(), plot.margin = margin(5, 7, 0, 5))
 
 ## ---------------------------------------------------------------- Fig. 1b: change against Shaw's g ----
 yb <- pc(c(-70, 100 * (1 / 0.3 - 1))); brb <- c(-50, -25, 0, 100 / 3, 100); gl <- 2.6
@@ -81,12 +85,12 @@ pb <- ggplot(d, aes(HedgesG, y, colour = trend)) +
   geom_segment(data = sig, aes(x = HedgesG - 1.96 * HedgesG.se, xend = HedgesG + 1.96 * HedgesG.se, yend = y), linewidth = 0.4, alpha = 0.75) +
   cloud() +
   geom_vline(xintercept = -0.11, colour = col_pool, linewidth = 0.45) + geom_hline(yintercept = pooled$raw_center, colour = col_pool, linewidth = 0.45) +
-  tl(x = -0.22, y = yb[2] - 0.1, label = paste0("Shaw's g = ", MINUS, "0.11"), hjust = 1, size = 3, colour = col_pool, fontface = "italic") +
-  tl(x = gl - 0.08, y = pooled$raw_center - 0.11, label = paste0("pooled ", lab_pct(pooled$center_pct, 1)), hjust = 1, size = 3, colour = col_pool, fontface = "italic") +
+  tl(x = -0.22, y = yb[2] - 0.04, label = paste0("Shaw's g = ", MINUS, "0.11"), hjust = 1, vjust = 1, size = 3, colour = col_pool, fontface = "italic") +
+  tl(x = gl - 0.08, y = pooled$raw_center - 0.05, label = paste0("pooled ", lab_pct(pooled$center_pct, 1)), hjust = 1, vjust = 1, size = 3, colour = col_pool, fontface = "italic") +
   scale_y_continuous(breaks = pc(brb), labels = lab_pct(brb)) +
   scale_x_continuous(breaks = -2:2, labels = c(paste0(MINUS, 2:1), "0", "+1", "+2")) +
   coord_cartesian(xlim = c(-gl, gl), ylim = yb, expand = FALSE) +
-  labs(x = "Hedges' g (effect size in Shaw et al.)", y = "Diversity change", tag = "b") + th
+  labs(x = "Hedges' g (effect size in Shaw et al.)", y = "Diversity change", tag = "b") + th1
 
 ## ---------------------------------------------------------------- Fig. 1c: change against time between samples ----
 d$t <- pmax(d$Gen.interval, 0.1); med <- median(d$Gen.interval, na.rm = TRUE); lg <- lrr("log_gen:")
@@ -96,17 +100,17 @@ pcn <- ggplot(d, aes(t, y, colour = trend)) +
   geom_vline(xintercept = med, colour = col_med, linewidth = 0.3, linetype = "22") +
   cloud() +
   geom_line(data = fitc, aes(t, y), inherit.aes = FALSE, colour = col_pool, linewidth = 0.6) +
-  tl(x = med * 1.25, y = yb[1] + 0.1, label = paste0("median ", round(med), " generations"), hjust = 0, size = 3, colour = col_med, fontface = "italic") +
-  tl(x = 250, y = yb[2] - 0.1, label = paste0(lab_pct(100 * (exp(lg$slope) - 1), 1), " per doubling"), hjust = 1, size = 3, colour = col_pool, fontface = "italic") +
+  tl(x = med * 1.25, y = yb[1] + 0.04, label = paste0("median ", round(med), " generations"), hjust = 0, vjust = 0, size = 3, colour = col_med, fontface = "italic") +
+  tl(x = 250, y = yb[2] - 0.04, label = paste0(lab_pct(100 * (exp(lg$slope) - 1), 1), " per doubling"), hjust = 1, vjust = 1, size = 3, colour = col_pool, fontface = "italic") +
   scale_y_continuous(breaks = pc(brb), labels = lab_pct(brb)) +
   scale_x_log10(breaks = c(0.1, 1, 10, 100), labels = c("≤0.1", "1", "10", "100")) +
   coord_cartesian(xlim = c(0.085, 280), ylim = yb, expand = FALSE) +
-  labs(x = "Time between samples (generations)", y = "Diversity change", tag = "c") + th
+  labs(x = "Time between samples (generations)", y = "Diversity change", tag = "c") + th1
 
 ## ---------------------------------------------------------------- Fig. 1d: pooled change by time stratum against the no-change null ----
 st <- data.frame(lab = c("all", "≤1", "1–2", "2–10", ">10"), key = c("primary", "<=1 gen", "1-2 gen", "2-10 gen", ">10 gen"), stringsAsFactors = FALSE)
 st <- cbind(st, do.call(rbind, lapply(st$key, function(k) { r <- lrr(k); data.frame(pct = r$center_pct, est = pc(r$center_pct), lo = pc(r$lo_pct), hi = pc(r$hi_pct), n = r$n) })))
-st$lab <- factor(st$lab, levels = st$lab); st$sigd <- st$hi < 0; brd <- c(-6, -4, -2, 0, 2); yd <- pc(c(-9.8, 5.3))
+st$lab <- factor(st$lab, levels = st$lab); st$sigd <- st$hi < 0; brd <- c(-6, -3, 0, 3); yd <- pc(c(-10.2, 5.9))
 st$set <- c("all", "<=1 gen", "1-2 gen", "2-10 gen", ">10 gen"); st$nlo <- pc(nul$null_q025[match(st$set, nul$set)]); st$nhi <- pc(nul$null_q975[match(st$set, nul$set)]); st$xi <- seq_len(nrow(st))
 pd <- ggplot(st, aes(lab, est)) +
   geom_rect(aes(xmin = xi - 0.34, xmax = xi + 0.34, ymin = nlo, ymax = nhi), fill = "grey87", inherit.aes = FALSE) +
@@ -114,15 +118,15 @@ pd <- ggplot(st, aes(lab, est)) +
   geom_vline(xintercept = 1.5, colour = "grey75", linewidth = 0.25, linetype = "22") +
   geom_linerange(aes(ymin = lo, ymax = hi, colour = sigd), linewidth = 0.6) + geom_point(aes(colour = sigd), size = 2.2, shape = 16) +
   geom_text(aes(y = lo - 0.004, label = lab_pct(pct, 1), colour = sigd), vjust = 1, size = 2.9, family = FAM) +
-  geom_text(aes(y = yd[1] + 0.007, label = paste0("n = ", n)), size = 2.4, colour = "grey45", family = FAM) +
+  geom_text(aes(y = yd[1] + 0.003, label = paste0("n = ", n)), vjust = 0, size = 2.4, colour = "grey45", family = FAM) +
   tx(x = 5.5, y = yd[2] - 0.006, label = "grey: range expected with no change", hjust = 1, vjust = 1, size = 2.6, colour = "grey40", fontface = "italic") +
   scale_colour_manual(values = c(`TRUE` = col_dec, `FALSE` = "grey35")) +
   scale_x_discrete(expand = expansion(add = 0.55)) +
   scale_y_continuous(breaks = pc(brd), labels = lab_pct(brd), expand = c(0, 0)) + coord_cartesian(ylim = yd) +
-  labs(x = "Time between samples (generations)", y = "Pooled change", tag = "d") + th
+  labs(x = "Time between samples (generations)", y = "Pooled change", tag = "d") + th1
 
 left  <- ph / pa + plot_layout(heights = c(1, 10))
-right <- pb / pcn / pd + plot_layout(heights = c(1, 1, 0.85))
+right <- pb / pcn / pd + plot_layout(heights = c(1, 1, 0.9))
 fig1  <- (wrap_elements(full = left) | wrap_elements(full = right)) + plot_layout(widths = c(1.22, 1))
 
 ## ---------------------------------------------------------------- Fig. 2a: effective size implied by each decline ----
@@ -185,6 +189,6 @@ save_fig <- function(p, stem, w, h) {
   ggsave(paste0(stem, ".png"), p, width = w, height = h, dpi = 400, device = ragg::agg_png, bg = "white")
   if (capabilities("aqua")) { grDevices::quartz(file = paste0(stem, ".pdf"), type = "pdf", width = w, height = h, family = FAM); print(p); invisible(grDevices::dev.off()) }
   else message("no quartz device: PDF not written (PNG only)") }
-save_fig(fig1, paste0(OUT, "1_main"), 7.2, 6.9)
-save_fig(fig2, paste0(OUT, "2_main"), 7.2, 4.0)
+save_fig(fig1, paste0(OUT, "1_main"), W, H1)
+save_fig(fig2, paste0(OUT, "2_main"), W, H2)
 cat("font:", FAM, "| wrote", paste0(OUT, "1_main"), "and", paste0(OUT, "2_main"), "(.png, .pdf)\n")
