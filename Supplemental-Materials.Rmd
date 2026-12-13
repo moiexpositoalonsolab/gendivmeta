@@ -4970,3 +4970,49 @@ kable(s9t_tab, "latex", booktabs = TRUE, escape = FALSE, align = "lrrrrl", row.n
 ```
 
 \endgroup
+
+\clearpage
+
+### The source papers
+
+```{r s9_papers_setup, echo=FALSE, message=FALSE, warning=FALSE}
+## Source papers of the units of the figure above, each with a link. figs/table_s31_decline_source_papers.tsv holds one row per paper
+## (paper_id is the PaperID of the dataset; two units draw on two papers). It was compiled from the Citation column of the dataset, and
+## every DOI was compared with its Crossref record (title, first author, year) on 2026-12-13. One paper has no DOI and is linked at the
+## repository of its journal.
+s9p <- read.delim("figs/table_s31_decline_source_papers.tsv", stringsAsFactors = FALSE, quote = "")
+stopifnot(setequal(s9p$unit, s9$unit), !anyDuplicated(s9p$paper_id), all(s9p$paper_id %in% s9_d$PaperID), all(nzchar(s9p$doi) | nzchar(s9p$url)))
+s9p$k   <- match(s9p$unit, s9$unit)
+s9p$cls <- s9$cls[s9p$k]
+## largest decline of the species of the unit among the clean pi/He observations that come from that paper
+s9p$pct <- sapply(seq_len(nrow(s9p)), function(i) min(s9_d$Percent.Change[s9_d$PaperID == s9p$paper_id[i] & s9_d$Binomen.rotl %in% strsplit(s9$species[s9p$k[i]], "; ")[[1]]], na.rm = TRUE))
+stopifnot(all(is.finite(s9p$pct)), all(abs(tapply(s9p$pct, s9p$unit, min)[s9$unit] - s9$worst_pct) < 0.06))   # the largest decline of each unit comes from one of its papers
+## headings and order of panel b of the figure: the readings as fig-fig3-candidate-decline-sources.R names them, then the largest decline of the unit
+s9p_src <- readLines("fig-fig3-candidate-decline-sources.R")
+s9p_i   <- grep("^hdr <- c\\(", s9p_src); stopifnot(length(s9p_i) == 1)
+s9p_g   <- eval(parse(text = sub("^hdr <- ", "", paste(s9p_src[s9p_i:(s9p_i + 6)], collapse = "\n"))))
+stopifnot(identical(names(s9p_g), LETTERS[1:7]), all(s9p$cls %in% names(s9p_g)))
+s9p <- s9p[order(match(s9p$cls, names(s9p_g)), s9$worst_pct[s9p$k], s9p$pct), ]
+```
+
+Table S\ref{tab:s9_tab_papers} gives the `r nrow(s9p)` source papers of the `r nrow(s9)` units, grouped and ordered as in panel b of Fig. S\ref{fig:s9_sources}, each with a link to the paper.
+
+\begingroup\setlength{\tabcolsep}{3.5pt}\urlstyle{same}
+
+```{r s9_tab_papers, echo=FALSE, message=FALSE, warning=FALSE}
+s9p_sp  <- sapply(strsplit(s9$species[s9p$k], "; "), function(x) { if (length(x) > 1) x[-1] <- sub("^([A-Z])[a-z]+ ", "\\1. ", x[-1]); paste0("\\textit{", x, "}", collapse = ", ") })
+s9p_tab <- data.frame(
+  sp  = s9p_sp,
+  pct = s8_um(sprintf("%.1f", s9p$pct)),
+  src = s9p$source,
+  lnk = paste0("\\url{", ifelse(nzchar(s9p$doi), paste0("https://doi.org/", s9p$doi), s9p$url), "}"), stringsAsFactors = FALSE)
+## The label of this table is the automatic one of the chunk (tab:s9_tab_papers). A second \\label in the caption would be repeated on the
+## continuation caption, and with a label defined twice LaTeX no longer asks for the rerun that the lists of figures and tables need.
+kable(s9p_tab, "latex", booktabs = TRUE, longtable = TRUE, escape = FALSE, align = "lrll", row.names = FALSE, linesep = "",
+      caption = "Source papers of the 50 units of Text S9, grouped and ordered as in panel b of its figure, each with a link. Change: largest decline of the species among the clean $\\pi$/He observations that come from that paper. Two units draw on two papers each, and the two \\textit{Tomoplagia} species come from one. One paper has no DOI and is linked at the repository of its journal.",
+      col.names = c("Species", "Change (\\%)", "Source", "Link")) %>%
+  kable_styling(latex_options = c("repeat_header"), font_size = 7.5) %>%
+  pack_rows(index = setNames(as.vector(table(factor(s9p$cls, levels = names(s9p_g)))), s9p_g), indent = FALSE)
+```
+
+\endgroup
