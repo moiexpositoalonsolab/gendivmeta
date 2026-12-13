@@ -1,9 +1,9 @@
 ---
 title: "Supplemental Materials | Why does a global meta-analysis detect only a small loss of genetic diversity?"
-author: "| Moi Exposito-Alonso\n| \n| Department of Integrative Biology, University
-  of California Berkeley, California, USA\n| Howard Hughes Medical Institute, University
-  of California Berkeley, California, USA\n| \n| Correspondence: moisesexpositoalonso@gmail.com\n"
-date: "October 2026"
+author: "| Moises Exposito-Alonso\n| \n| Department of Integrative Biology, University
+  of California Berkeley, Berkeley, USA\n| Innovative Genomics Institute, University
+  of California Berkeley, Berkeley, USA\n| Howard Hughes Medical Institute, USA\n| \n| Correspondence: moisesexpositoalonso@gmail.com\n"
+date: "December 2026"
 output:
   pdf_document:
     toc: yes
@@ -749,6 +749,8 @@ fs_rng <- function(set) { v <- fs$mcmc[fs$set == set]; gsub("-", "\u2212", sprin
 
 Every filter variant gives a hierarchical decline (Table S\ref{tab:filter_sensitivity}; `analysis-filter-sensitivity_locise.R`, loci-based standard errors, MCMCglmm with a PaperID random effect and the weak prior). For $\pi$/He the twelve variants range from `r fs_rng("pi/He")`%; eleven have 95% highest posterior density intervals excluding zero and the twelfth, the subset with standard errors below 5 points, is borderline (−1.05% [−2.08, +0.03]); for AR/A all ten variants are negative and seven of ten highest posterior density intervals exclude zero (under the individuals-based errors of an earlier version none of the AR/A variants was significant). The variant that removes the filters on domestication, genome and design pools observations whose percentage changes are less comparable and gives a larger decline, not a smaller one; the arithmetic mean, by contrast, moves from +1.0% to +4.2% when the filters are removed, because of a few large increases among pest, domesticated and non-nuclear rows.
 
+\begingroup\setlength{\tabcolsep}{3.5pt}
+
 ```{r tab:filter_sensitivity, echo=FALSE, message=FALSE, warning=FALSE}
 fs$variant_short <- sub("^(piHe|ARA) ", "", fs$variant)
 fs_tab <- data.frame(Set = fs$set, Variant = fs$variant_short, N = fs$n_mcmc, Papers = fs$n_papers,
@@ -757,8 +759,10 @@ fs_tab <- data.frame(Set = fs$set, Variant = fs$variant_short, N = fs$n_mcmc, Pa
                      `Old SE` = sprintf("%.2f [%.2f, %+.2f]", fs$old_mcmc, fs$old_lo, fs$old_hi), check.names = FALSE, stringsAsFactors = FALSE)
 kable(fs_tab, "latex", booktabs = TRUE, longtable = TRUE, escape = TRUE, row.names = FALSE,
       caption = "Sensitivity of the hierarchical percentage-change estimate (MCMCglmm, PaperID random effect, weak prior; posterior mean and 95\\% HPI from single chains of 2,000 samples, so intervals differ slightly from the two-chain primary estimate of the Summary) to the data filters, with the loci-based standard errors (SE = across-locus SD / sqrt(L)). V0 is the subset used throughout this document; V1--V6 add back rows removed by one filter; V7--V9 change the treatment of extreme values or restrict to precise rows; V10--V11 count loci as N.Loci instead of Shaw et al.'s ES.N; V12--V13 split allelic richness into rarefied AR and raw allele counts A. Last column: the same variant with the individuals-based standard errors of an earlier version. \\label{tab:filter_sensitivity}") %>%
-  kable_styling(latex_options = c("striped", "hold_position", "repeat_header", "scale_down"), font_size = 8)
+  kable_styling(latex_options = c("striped", "hold_position", "repeat_header"), font_size = 7)
 ```
+
+\endgroup
 
 ### Re-calculate effect sizes
 
@@ -1137,7 +1141,7 @@ model_results %>%
         caption = "Shaw effect size meta-regression model comparison.",
         col.names = c("label", "DIC", "summary", "fixed effects", "random effects"),
         align = c("l", "r", "l", "p{5cm}", "p{5cm}")) %>%
-  kable_styling(latex_options = c("striped", "hold_position", "repeat_header"))
+  kable_styling(latex_options = c("striped", "hold_position", "repeat_header"), font_size = 8)
 
 ```
 
@@ -1242,7 +1246,7 @@ model_results %>%
         caption = "Percentage diversity π meta-regression model comparison (the matched percentage-scale comparison to the primary log-ratio models of Table S10).",
         col.names = c("label", "DIC", "summary", "fixed effects", "random effects"),
         align = c("l", "r", "l", "p{5cm}", "p{5cm}")) %>%
-  kable_styling(latex_options = c("striped", "hold_position", "repeat_header"))
+  kable_styling(latex_options = c("striped", "hold_position", "repeat_header"), font_size = 8)
 
 ```
 
@@ -1289,7 +1293,7 @@ model_results %>%
         caption = "Percentage diversity π (delta SE) meta-regression model comparison.",
         col.names = c("label", "DIC", "summary", "fixed effects", "random effects"),
         align = c("l", "r", "l", "p{5cm}", "p{5cm}")) %>%
-  kable_styling(latex_options = c("striped", "hold_position", "repeat_header"))
+  kable_styling(latex_options = c("striped", "hold_position", "repeat_header"), font_size = 8)
 
 ```
 
@@ -1335,7 +1339,7 @@ model_results %>%
         caption = "Log-response-ratio diversity π meta-regression model comparison (the primary scale). Summaries are back-transformed to percent, $100(e^{b} - 1)$, with the 95\\% HPI; model m2 with the weak prior is the primary model (two independent chains of 250,000 iterations give the quoted estimate; the rows here are single sensitivity chains).",
         col.names = c("label", "DIC", "summary", "fixed effects", "random effects"),
         align = c("l", "r", "l", "p{5cm}", "p{5cm}")) %>%
-  kable_styling(latex_options = c("striped", "hold_position", "repeat_header"))
+  kable_styling(latex_options = c("striped", "hold_position", "repeat_header"), font_size = 8)
 
 ```
 
@@ -1380,7 +1384,7 @@ model_results %>%
         caption = "Percentage allelic richness M meta-regression model comparison.",
         col.names = c("label", "DIC", "summary", "fixed effects", "random effects"),
         align = c("l", "r", "l", "p{5cm}", "p{5cm}")) %>%
-  kable_styling(latex_options = c("striped", "hold_position", "repeat_header"))
+  kable_styling(latex_options = c("striped", "hold_position", "repeat_header"), font_size = 8)
 
 ```
 
@@ -1425,7 +1429,7 @@ model_results %>%
           caption = "Log ratio diversity M meta-regression model comparison.",
         col.names = c("label", "DIC", "summary", "fixed effects", "random effects"),
         align = c("l", "r", "l", "p{5cm}", "p{5cm}")) %>%
-  kable_styling(latex_options = c("striped", "hold_position", "repeat_header"))
+  kable_styling(latex_options = c("striped", "hold_position", "repeat_header"), font_size = 8)
 
 ```
 
@@ -1519,8 +1523,8 @@ pct_sub %>%
   mutate(mcmc_sig = ifelse(mcmc_sig, "*", "ns")) %>%
   kable("latex", booktabs = TRUE, escape = TRUE,
         caption = "Summary of percentage diversity change by metric group, including all data and all metric types (N = 3,753 with the loci-based standard errors; single chains, so the clean-subset interval differs slightly from the two-chain primary estimate of the Summary). The clean subsets use the same filters as the main analysis (nuclear, 2-timepoint, non-domesticated, non-extreme). \\label{tab:pct_change_summary}",
-        col.names = c("Subset", "N", "Species", "Arith. mean \\%", "SE",
-                       "MCMC \\%", "Lower", "Upper", "pMCMC", "Sig.", "Prop. neg.")) %>%
+        col.names = c("Subset", "N", "Species", "Arith. mean %", "SE",
+                       "MCMC %", "Lower", "Upper", "pMCMC", "Sig.", "Prop. neg.")) %>%
   kable_styling(latex_options = c("striped", "hold_position"), font_size = 9)
 ```
 
@@ -1571,7 +1575,7 @@ gen_binary %>%
   mutate(mcmc_sig = ifelse(mcmc_sig, "*", "ns")) %>%
   kable("latex", booktabs = TRUE, longtable = TRUE, escape = TRUE,
         caption = "Binary split by generation interval threshold (Hedges' g, all data). The \\% data column shows what fraction of the total dataset falls in each stratum. Note that ≤2 generations contains nearly half the data and shows no significant decline. \\label{tab:gen_binary}",
-        col.names = c("Stratum", "N", "\\% data", "Med. gen.", "Arith. g", "MCMC g", "Lower", "Upper", "pMCMC", "Sig.", "Prop. neg.")) %>%
+        col.names = c("Stratum", "N", "% data", "Med. gen.", "Arith. g", "MCMC g", "Lower", "Upper", "pMCMC", "Sig.", "Prop. neg.")) %>%
   kable_styling(latex_options = c("striped", "hold_position"), font_size = 8)
 ```
 
@@ -1650,7 +1654,7 @@ pct_piHe %>%
   mutate(mcmc_sig = ifelse(mcmc_sig, "*", "ns")) %>%
   kable("latex", booktabs = TRUE, escape = TRUE,
         caption = "Percentage diversity change for $\\pi$/He (clean) by generation interval threshold. The Prop. neg. column counts zero changes as non-negative over all rows; the shares quoted in the main text (53\\%, 65\\%) use the non-zero rows. The \\% data column shows the fraction of the $\\pi$/He subset in each stratum. \\label{tab:pct_gen_piHe}",
-        col.names = c("Stratum", "N", "\\% data", "Med. gen.", "Arith. \\%", "MCMC \\%",
+        col.names = c("Stratum", "N", "% data", "Med. gen.", "Arith. %", "MCMC %",
                        "Lower", "Upper", "pMCMC", "Sig.", "Prop. neg.")) %>%
   kable_styling(latex_options = c("striped", "hold_position"), font_size = 8)
 ```
@@ -1667,7 +1671,7 @@ pct_ARA %>%
   mutate(mcmc_sig = ifelse(mcmc_sig, "*", "ns")) %>%
   kable("latex", booktabs = TRUE, escape = TRUE,
         caption = "Percentage diversity change for AR/A (clean) by generation interval threshold. \\label{tab:pct_gen_ARA}",
-        col.names = c("Stratum", "N", "\\% data", "Med. gen.", "Arith. \\%", "MCMC \\%",
+        col.names = c("Stratum", "N", "% data", "Med. gen.", "Arith. %", "MCMC %",
                        "Lower", "Upper", "pMCMC", "Sig.", "Prop. neg.")) %>%
   kable_styling(latex_options = c("striped", "hold_position"), font_size = 8)
 ```
@@ -3660,7 +3664,7 @@ Positive trend % of genetic diversity collapsed to 0%.\
 Number of generations truncated to 100+ for visualization purposes.\
 Number of population size needed to explain loss truncated to 1M.\
 
-These effective sizes are inverted for each of the 916 observations over its own generation interval; for the 14 observations with a significant decline they imply $N_1$ of a few to a few tens of individuals (median `r printmedian(res$Pop.Bottleneck[res$pvalue_color== -1])`, range `r printranges(res$Pop.Bottleneck[res$pvalue_color== -1])`; with intervals rounded up to whole generations the median is 21; the inversion does not specify $N_0$). In 9 of the 14 the implied $N_1$ is smaller than the number of individuals genotyped at the first sampling, below what the sampled population could have had unless its effective size was a small fraction of the census (5 of the 14 stay below a tenth of the individuals genotyped): the two samples may not estimate the same population's heterozygosity (different stands or cohorts, different loci or scoring, a non-neutral marker such as MHC, or a noisy extreme selected by the test; several of these observations have per-study errors of 9--43 percentage points). The kākāpō (*Strigops habroptila*, $-33$% over four generations) implies $N_1 \approx 5$; six of the 14 lie just above the Bonferroni threshold. Under the stable null, a replicate dataset yields a median of 3 (95% interval 0--7) Bonferroni-significant declines and 4 (95% interval 1--9) increases, and the spurious declines that pass the test imply a median $N_1$ of 16 (12--20 across ancestral $N_e$), half of them below the number of individuals genotyped, because the test selects the largest noise. The implied sizes of the observed significant declines therefore carry no demographic information by themselves; what exceeds the stable null is their number: 11 significant declines on these 901 rows (15 on the reported errors) against every one of the 300 replicates (`R/25_stable_bonferroni_e4.R`; `tmp/e4_stable_bonferroni.csv`). Against the null widened by the ≤ 1-generation factor, a replicate yields 8 (95% interval 4--13) declines and 10 (5--15) increases: the 15 observed declines on the reported errors still exceed every replicate (paper-level empirical $P$ = 0.003), the 14 increases do not ($P$ = 0.10). Values below one individual come from intervals shorter than one generation, where the drift model does not apply. Declines that reach significance across 916 tests are the largest observed changes, so their implied $N_1$ is biased low (a winner's curse). They are a different statistic from the pooled `r s8_Pm(d = 1)`%, which sustained over 2, 5 or 10 generations is what populations of about `r s8_N1(2)`, `r s8_N1(5)` or `r s8_N1(10)` individuals lose, and which from $N_0 = 10{,}000$ requires a contraction to about 4% of $N_0$ within 10 generations (Table S\ref{tab:transient_dynamics}, Text S8).
+These effective sizes are inverted for each of the 916 observations over its own generation interval; for the 14 observations with a significant decline they imply $N_1$ of a few to a few tens of individuals (median `r printmedian(res$Pop.Bottleneck[res$pvalue_color== -1])`, range `r printranges(res$Pop.Bottleneck[res$pvalue_color== -1])`; with intervals rounded up to whole generations the median is 21; the inversion does not specify $N_0$). In 9 of the 14 the implied $N_1$ is smaller than the number of individuals genotyped at the first sampling (in 5, below a tenth of it). This is expected and does not tell a real decline from an artefact: effective sizes are usually well below census sizes, the losses that pass the test imply effective sizes of a few tens at most, the order of the samples themselves (a median of about 20 individuals), and the 9 include two of the four populations that their sources report to have declined (Table S\ref{tab:s9_sig14}). Besides drift in a small population, a large measured loss can arise when the two samples do not estimate the same population's heterozygosity (different stands or cohorts, different loci or scoring, a non-neutral marker such as MHC) or from a noisy extreme selected by the test (several of these observations have per-study errors of 9--43 percentage points); Text S9 gives what the source of each observation reports. The kākāpō (*Strigops habroptila*, $-33$% over four generations), which is not among the 14 (Text S2), implies $N_1 \approx 5$; six of the 14 lie just above the Bonferroni threshold. Under the stable null, a replicate dataset yields a median of 3 (95% interval 0--7) Bonferroni-significant declines and 4 (95% interval 1--9) increases, and the spurious declines that pass the test imply a median $N_1$ of 16 (12--20 across ancestral $N_e$), half of them below the number of individuals genotyped, because the test selects the largest noise. The implied sizes of the observed significant declines therefore carry no demographic information by themselves; what exceeds the stable null is their number: 11 significant declines on these 901 rows (15 on the reported errors) against every one of the 300 replicates (`R/25_stable_bonferroni_e4.R`; `tmp/e4_stable_bonferroni.csv`). Against the null widened by the ≤ 1-generation factor, a replicate yields 8 (95% interval 4--13) declines and 10 (5--15) increases: the 15 observed declines on the reported errors still exceed every replicate (paper-level empirical $P$ = 0.003), the 14 increases do not ($P$ = 0.10). Values below one individual come from intervals shorter than one generation, where the drift model does not apply. Declines that reach significance across 916 tests are the largest observed changes, so their implied $N_1$ is biased low (a winner's curse). They are a different statistic from the pooled `r s8_Pm(d = 1)`%, which sustained over 2, 5 or 10 generations is what populations of about `r s8_N1(2)`, `r s8_N1(5)` or `r s8_N1(10)` individuals lose, and which from $N_0 = 10{,}000$ requires a contraction to about 4% of $N_0$ within 10 generations (Table S\ref{tab:transient_dynamics}, Text S8).
 
 *No noise*\
 Median = `r printmedian(res$Pop.Bottleneck[res$pvalue_color== -1])` individuals.\
@@ -4208,7 +4212,7 @@ The inverse modeling across scenarios 1a, 1b, 2a, and 2b yields a consistent pic
 | Scenario | Model | Inferred contraction | Interpretation |
 |:---------|:------|:---------------------|:---------------|
 | 1a (immediate) | $X_\pi \approx 1/(2N_1)$ | $N_1$ = 0.9--13 (median 2.4) for the 14 significant declines | A reduction within one generation does not change expected heterozygosity; these are not bottlenecks |
-| 1b (drift) | $X_\pi = 1-(1-1/(2N))^t$ | $N_1$ = 0.6--65 (median 12) over the observed $t$; 9 of 14 below the number of individuals genotyped | Uninformative by themselves: the significant extremes of a stable dataset imply a median $N_1$ of 16, half below the sample size; the number of significant declines (11 versus 0--7 under stability) is what exceeds the null. The pooled `r s8_LREF1`% is what populations of about `r s8_N1(2)`--`r s8_N1(10)` lose over 2--10 generations |
+| 1b (drift) | $X_\pi = 1-(1-1/(2N))^t$ | $N_1$ = 0.6--65 (median 12) over the observed $t$; 9 of 14 below the number of individuals genotyped, as expected ($N_e$ is usually well below the census size) | Uninformative by themselves: the significant extremes of a stable dataset imply a median $N_1$ of 16, half below the sample size; the number of significant declines (11 versus 0--7 under stability) is what exceeds the null. The pooled `r s8_LREF1`% is what populations of about `r s8_N1(2)`--`r s8_N1(10)` lose over 2--10 generations |
 | 2a (spatial, GDAR) | $X_\pi = 1-(1-X_A)^{0.05}$ | Species-wide $\pi$ only | Not a model of within-population change; illustrative |
 | 2b (spatial + drift) | WFmoments simulations | Species-wide $\pi$ only | Not inverted per observation; the per-row values sit at the grid maximum (≥ 90%) |
 
@@ -4647,7 +4651,7 @@ A thought experiment back-calculation of genetic diversity loss can be created u
 
 -   A problem in genomic monitoring that we are facing now and will continue happening in the future is that genetic technologies are moving fast. Therefore, comparing observations published in the literature 10 years ago is today considered obsolete genetic technologies, so meta-analysis will not make use of the best current data. This is happening in the Shaw dataset, a typical molecular ecology study measuring genetic composition of a population may include 10 microsatellites for genotyping. Nowadays, even moderate budget projects could possibly use genomic technologies to generate much more accurate values of genetic diversity (the standard error of a diversity estimate falls with the square root of the number of independent, unlinked loci; adding linked base pairs within a locus helps much less because they share one genealogy). This can be done even using pool sequencing (i.e. sequencing multiple individuals' DNA in one tube) since one aims to get a population-level diversity estimate. In addition, while many genomic approaches need of assembling a genome blueprint for a species, Kmer-based approaches (digesting sequencing reads directly in DNA sequence tables) has proven to be efficient at characterizing genetic diversity (Roberts & Josephs 2025, Evolution Letters, https://doi.org/10.1093/evlett/qraf011).
 
--   A problem in genetic data often ignored or not reported is the scale of measurement of genetic diversity. While population genetics classically describes the individual, the population, and the species-which has been adopted to essential biodiversity variables (Hoban et al. 2022, Biological Reviews, https://doi.org/10.1111/brv.12852)-these three levels are not well captured in sampling protocols nor in policy texts (CBD). The difficulty is that genetic diversity within a population may change while it not changing at the species-level scale. Likewise genetic diversity within an individual (heterozygosity or inbreeding coefficient) may change but diversity at the population is maintained. Different demographic processes, evolutionary processes, may affect these without them being problematic, in fact they may go in different directions. It seems all levels are relevant (intuitively perhaps within-species may be the most relevant) and analyses should be conducted at all such three scales.
+-   A problem in genetic data often ignored or not reported is the scale of measurement of genetic diversity. While population genetics classically describes the individual, the population, and the species-which has been adopted to essential biodiversity variables (Hoban et al. 2022, Biological Reviews, <https://doi.org/10.1111/brv.12852>)-these three levels are not well captured in sampling protocols nor in policy texts (CBD). The difficulty is that genetic diversity within a population may change while it not changing at the species-level scale. Likewise genetic diversity within an individual (heterozygosity or inbreeding coefficient) may change but diversity at the population is maintained. Different demographic processes, evolutionary processes, may affect these without them being problematic, in fact they may go in different directions. It seems all levels are relevant (intuitively perhaps within-species may be the most relevant) and analyses should be conducted at all such three scales.
 
 ### Thoughts on inverse model limitations
 
@@ -4873,3 +4877,96 @@ The stepwise mutation model is a proxy for the `r s8_n_elig - s8_n_micro` non-mi
 ### What this adds
 
 Simulating the meta-analysis on its own design closes the loop that the analytic models of Text S4 leave open. The design cannot distinguish from stability declines of up to 25% at $N_e = 500$, 75% at $N_e = 2{,}000$ and 90% at $N_e = 10{,}000$ on the percentage scale, and of up to 50% ($N_e = 100$), 75% ($N_e = 500$) and 90% ($N_e$ = 2,000 and 10,000) on the weighted-$g$ scale; the recovered signal is a flat-then-cliff function of the true decline whose cliff is set by the unobserved $N_e$. The observed pooled value sits below the sampling-only stable null under the MCMCglmm intercept, below it under inverse-variance weighting and inside it under the unweighted mean. Against nulls that carry the dispersion of the data, the hierarchical estimate remains outside for all observations ($P$ = `r s8_rnp("A", "all")`) and for those spanning more than two generations, and inside for the half spanning two or fewer. No estimator converts it into a decline magnitude: the same number maps to a `r s8_isov(s8_iso_g, 100)`% decline or a collapse of `r s8_isov(s8_iso_g, 10000)`% depending on $N_e$`r s8_gnote`. Per-study simulated and observed changes are uncorrelated under every scenario, which is what a noise-dominated design produces; matched sampling noise accounts for about half of the observed per-row spread, and the observations spanning at most one generation show that design and scoring differences between sampling events add a non-sampling standard deviation of about 3% at the median row; beyond one generation the remaining spread also contains heterogeneity among observations beyond sampling error (τ 6--9% beyond one generation, Text S2). The dataset can register a near-total collapse at any ancestral size; it recovers little from a modest decline unless $N_e$ is small, and the same pooled value is consistent with a moderate decline at small $N_e$ and a near-total collapse at large $N_e$.
+
+\clearpage
+
+## Text S9: What the source studies of the 50 largest declines report
+
+```{r s9_setup, echo=FALSE, message=FALSE, warning=FALSE}
+## Readings of the source papers behind the largest declines (figure: fig-fig3-candidate-decline-sources.R).
+## figs/fig3_candidate_decline_sources_classes.tsv holds one row per unit: design, demography, comparison with drift, the authors' own reading, the class and a one-sentence summary.
+s9 <- read.delim("figs/fig3_candidate_decline_sources_classes.tsv", stringsAsFactors = FALSE, quote = "")
+s9$cls <- substr(s9$reading, 1, 1)
+s9_k   <- function(x) sum(s9$cls %in% x)
+s9_sp  <- unlist(strsplit(s9$species, "; "))
+s9_d   <- read.csv("tmp/dfpici_locise.csv", stringsAsFactors = FALSE)           # the clean pi/He observations of Text S2
+s9_w   <- sort(tapply(s9_d$Percent.Change, s9_d$Binomen.rotl, min, na.rm = TRUE))  # largest decline of each species
+s9_top <- names(s9_w)[1:50]
+stopifnot(all(s9_top %in% s9_sp), length(setdiff(s9_sp, s9_top)) == 1)          # the 50 species plus Lagenorhynchus acutus
+s9_sig <- s9_d[s9_d$pvalue_color == -1 & s9_d$Binomen.rotl %in% s9_sp, ]         # their significant declines (Shaw's g, Bonferroni)
+s9$sig <- sapply(strsplit(s9$species, "; "), function(s) any(s %in% s9_sig$Binomen.rotl))
+s9_fit <- s9$drift_check == "compatible"
+s9_pc  <- function(x) round(100 * x / nrow(s9))
+s9_pm  <- function(x) s8_um(sprintf("%.1f", x))                                  # Unicode minus, as in the rest of the prose
+```
+
+The inverse models of Text S4 turn each decline into the population size at which drift alone would produce it, and for the largest declines of the dataset that size is a few individuals. To see what stands behind those numbers I went to the source studies. I took the `r length(s9_top)` species whose largest decline among the `r nrow(s9_d)` clean $\pi$/He observations (`r length(unique(s9_d$Binomen.rotl))` species) is greatest (`r s9_pm(min(s9_w[s9_top]))`% to `r s9_pm(max(s9_w[s9_top]))`%), and added the white-sided dolphin *Lagenorhynchus acutus* (`r s9_pm(s9_w["Lagenorhynchus acutus"])`%), whose decline is significant: `r length(s9_sp)` species in `r nrow(s9)` units, because two *Tomoplagia* species come from one paper. Screening through the source papers, I recorded the sampling design, what each paper reports about the size and trend of the population, whether the authors themselves report a loss of diversity, and whether a loss of the measured size is of the order that drift gives at the population size the paper reports. The expected loss by drift is $1-(1-1/2N_e)^t$ over the $t$ generations of the observation; where the paper gives only a census size it was computed at that size and at a tenth of it, a ratio that is an assumption. The facts on which each reading rests were then checked against the sources a second time, independently of the first reading (300 of 306 confirmed at the first reading and 173 of 174 when 29 units were read again from the full text; no contradicted fact changed a reading). The full text was read for `r sum(s9$source_level == "full_text")` of the `r nrow(s9)` units and the abstract for `r sum(s9$source_level != "full_text")` (*Cervus elaphus*). Each unit was assigned to one of seven readings (Fig. S\ref{fig:s9_sources}); the record of each unit is in `figs/fig3_candidate_decline_sources_classes.tsv` of the repository.
+
+Of the `r nrow(s9)` units, `r s9_k("A")` (`r s9_pc(s9_k("A"))`%) are populations documented to have declined or to be very small in which the loss is of the order of drift at that size, among them the red wolf, the Hainan gibbon, the northern elephant seal and the Iberian lynx. In `r s9_k("B")` more the population is declining, small or isolated, but the number in the dataset is not that loss: it exceeds drift at the reported size, or the comparison is weak (for the kākāpō, museum skins from the mainland against the founders taken from Stewart Island; Bergner et al. 2016, https://doi.org/10.1093/jhered/esw065). For the other `r s9_k(c("C","D","E","F","G"))` (`r s9_pc(s9_k(c("C","D","E","F","G")))`%) no decline of the sampled population stands behind the number. Of these, `r s9_k("C")` do not compare one population at two times with one method (two birth-year classes of a mackerel, two hunted pods of dolphins landed a year apart, mature spruces against their seedlings, expected against observed heterozygosity); `r s9_k("D")` are local turnover or a fluctuating series (one plot of the selfing *Arabidopsis thaliana*, one compost heap of *Caenorhabditis elegans*, sites of wild lima bean that went extinct and were refounded, the first and last samples of a longer series); `r s9_k("E")` follow a translocation, the founding of a captive colony or admixture; `r s9_k("F")` are within sampling error and the source reports no decline; and `r s9_k("G")` could not be read. The measured loss is of the order of drift in `r sum(s9_fit)` units, all `r sum(s9_fit & s9$cls == "A")` of the first class and `r sum(s9_fit & s9$cls != "A")` of the other `r sum(s9$cls != "A")`; it exceeds drift in `r sum(s9$drift_check == "too_large_for_reported_size")`, and `r sum(s9$drift_check == "not_assessable")` give no size to compare. The authors of the source study report a loss of diversity in `r sum(s9$author_reading == "authors_report_loss")` units, `r sum(s9$author_reading == "authors_report_loss" & s9$cls == "A")` of them of the first class. The `r nrow(s9_sig)` observations of these species that are significant declines on Shaw's $g$ after Bonferroni correction (Text S2) are in `r sum(s9$sig)` units, of which `r sum(s9$sig & s9$cls == "A")` are of the first class (*Rangifer tarandus*, *Vulpes vulpes*).
+
+These shares describe the tail of the distribution, where small samples and few loci concentrate, and they do not estimate the share of declines among the `r sum(s9_d$Percent.Change < 0, na.rm = TRUE)` declining observations. Only the observation with the largest decline of each unit was classified. Several readings are a judgement between two classes that both apply. In four units (*Arabidopsis thaliana*, *Drosophila simulans*, *Menidia conchorum*, *Leopardus pardalis*) the only population size is a genetic estimate from the same samples, so the comparison with drift is circular there.
+
+```{r s9_fig_sources, echo=FALSE, out.width="95%", fig.align="center", fig.cap="What the source studies of the 50 largest declines report. (a) The 50 units by reading. (b) Each unit: the largest decline of the species among the clean pi/He observations; whether a loss of that size is of the order of drift at the population size the source reports (fits), exceeds it (exceeds), or the source gives no size (no size); and what the source reports. Bold, species with a significant decline on Shaw's g after Bonferroni correction. Filled points, source read from the full text; open point, from the abstract. The readings come from screening through the source papers, and each was checked against the sources a second time (Text S9). \\label{fig:s9_sources}"}
+knitr::include_graphics("figs/fig3_candidate_decline_sources.pdf")
+```
+
+### The 14 significant declines
+
+```{r s9_sig14_setup, echo=FALSE, message=FALSE, warning=FALSE}
+## The 14 significant declines (Shaw's g, Bonferroni; Text S2): what was sampled, what the source reports, and the effective size that
+## drift alone needs over the observation's own interval (scenario 1b of Text S4; the equation of fig-main-figures.R).
+## figs/table_s30_significant_declines.tsv holds one row per observation, matched by species and percentage change. Its group must agree
+## with the classes of main-text Fig. 2a (figs/fig2_candidate_triage_classes.tsv).
+s9t   <- read.delim("figs/table_s30_significant_declines.tsv", stringsAsFactors = FALSE, quote = "")
+s9t_d <- s9_d[s9_d$pvalue_color == -1, ]
+s9t_d$tg <- pmax(s9t_d$Gen.interval, 0.1)
+s9t_d$N1 <- 1 / (2 * (1 - (1 + s9t_d$Percent.Change / 100)^(1 / s9t_d$tg)))     # mutation-free drift inversion
+s9t_j <- sapply(seq_len(nrow(s9t_d)), function(i) { j <- which(s9t$species == s9t_d$Binomen.rotl[i] & abs(s9t$pct - s9t_d$Percent.Change[i]) < 0.05); stopifnot(length(j) == 1); j })
+stopifnot(nrow(s9t_d) == 14, nrow(s9t) == 14, !anyDuplicated(s9t_j))
+s9t_d <- cbind(s9t_d, s9t[s9t_j, c("population", "source", "doi", "group", "reports")])
+s9t_c <- read.delim("figs/fig2_candidate_triage_classes.tsv", stringsAsFactors = FALSE)
+s9t_k <- sapply(seq_len(nrow(s9t_d)), function(i) { j <- which(s9t_c$species == s9t_d$Binomen.rotl[i] & (is.na(s9t_c$pct) | abs(s9t_c$pct - s9t_d$Percent.Change[i]) < 0.05)); stopifnot(length(j) == 1); s9t_c$class[j] })
+stopifnot(all((s9t_d$group == "declined") == (s9t_k == "decline")))             # the red points of Fig. 2a
+s9t_g <- c(declined = "Populations that the source reports to have declined", selfing = "Single patches of selfing species",
+           notone = "Not one population sampled twice with one method", noloss = "No loss by the authors' own account")
+stopifnot(all(s9t_d$group %in% names(s9t_g)))
+s9t_d$group <- factor(s9t_d$group, levels = names(s9t_g))
+s9t_d <- s9t_d[order(s9t_d$group, s9t_d$N1), ]
+s9t_n <- function(g, cap = FALSE) { w <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen")[sum(s9t_d$group %in% g)]
+                                    if (cap) paste0(toupper(substr(w, 1, 1)), substring(w, 2)) else w }
+s9t_in <- sum(s9t_d$Binomen.rotl %in% s9_sp)                                     # observations of species among the units of the figure
+s9t_f  <- function(x) ifelse(x < 10, sprintf("%.1f", x), sprintf("%.0f", x))
+## N1 below the individuals of the first sample: the counts written in Text S4 (9 of 14, 5 below a tenth, 2 of the 4 reported declines) and "all four groups" below
+s9t_b  <- s9t_d$N1 < s9t_d$Early.Sample.N
+stopifnot(sum(s9t_b) == 9, sum(s9t_d$N1 < s9t_d$Early.Sample.N / 10) == 5, sum(s9t_b & s9t_d$group == "declined") == 2,
+          sum(s9t_d$group == "declined") == 4, all(tapply(s9t_b, s9t_d$group, any)), abs(median(s9t_d$Early.Sample.N) - 20) < 1)
+## The kakapo (red ring of main-text Fig. 2): guard for what Text S4 writes of it: one observation, not among the 14, -33% over four generations, N1 near 5
+s9t_kk <- s9_d[s9_d$Binomen.rotl == "Strigops habroptila", ]
+stopifnot(nrow(s9t_kk) == 1, s9t_kk$pvalue_color != -1, round(s9t_kk$Percent.Change) == -33, round(s9t_kk$Gen.interval) == 4,
+          round(1 / (2 * (1 - (1 + s9t_kk$Percent.Change / 100)^(1 / s9t_kk$Gen.interval)))) == 5)
+```
+
+Table S\ref{tab:s9_sig14} lists the `r nrow(s9t_d)` declines that are significant on Shaw's $g$ after Bonferroni correction (Text S2), the observations labelled in Fig. 2a of the main text. For each it gives the effective size at which drift alone would produce the loss over the observation's own interval (scenario 1b of Text S4; `r s9t_f(min(s9t_d$N1))` to `r s9t_f(max(s9t_d$N1))` individuals, median `r s9t_f(median(s9t_d$N1))`), what was sampled, and what the source study reports, read from the full text. In `r sum(s9t_d$N1 < s9t_d$Early.Sample.N)` cases that size is below the number of individuals in the first sample. This is expected, because effective sizes are usually well below census sizes and the threshold selects the largest losses (Text S4), and it occurs in all four groups of the table. `r s9t_n("declined", TRUE)` observations come from populations that their sources report to have declined: the caribou of the Maligne herd, two red fox populations (for one of them the evidence of a decline is anecdotal) and the black bears of western Chugoku, where the measured loss is more than ten times what drift gives at the 300--700 animals reported and the early value comes from another study. `r s9t_n("selfing", TRUE)` are single patches of the selfing *Arabidopsis thaliana* and *Caenorhabditis elegans*, where the authors' own estimates of effective size are as small as the implied ones or the series fluctuates. `r s9t_n("notone", TRUE)` do not compare one population at two times with one method (two pods, trees against their seedlings, two cohorts, two studies of one locus), and in `r s9t_n("noloss")` the authors report no loss. The two black bear observations rest on the same pair of studies; the northern Kinki one, whose change is 0.7 standard errors, is listed with the comparisons of two studies. `r s9t_in` of the `r nrow(s9t_d)` observations are of species among the units of Fig. S\ref{fig:s9_sources}; the sources of the sea urchin and the marine iguana were read for this table.
+
+\begingroup\setlength{\tabcolsep}{3.5pt}
+
+```{r s9_tab_sig14, echo=FALSE, message=FALSE, warning=FALSE}
+s9t_esc <- function(x) gsub("([%&#_])", "\\\\\\1", x)
+s9t_tab <- data.frame(
+  obs  = paste0("\\textit{", s9t_d$Binomen.rotl, "}, ", s9t_esc(s9t_d$population), " (", s9t_esc(s9t_d$source), ")"),
+  pct  = s8_um(sprintf("%.1f", s9t_d$Percent.Change)),
+  gen  = ifelse(s9t_d$Gen.interval < 1, sprintf("%.2f", s9t_d$Gen.interval), sprintf("%.1f", s9t_d$Gen.interval)),
+  N1   = s9t_f(s9t_d$N1),
+  n    = sprintf("%.0f", s9t_d$Early.Sample.N),
+  rep  = s9t_esc(s9t_d$reports), stringsAsFactors = FALSE)
+kable(s9t_tab, "latex", booktabs = TRUE, escape = FALSE, align = "lrrrrl", row.names = FALSE, linesep = "\\addlinespace[0.5pt]",
+      caption = "The 14 declines that are significant on Shaw's $g$ after Bonferroni correction (916 tests), grouped as in Fig. 2a of the main text. Change and generations: percentage change of $\\pi$ or He and interval between the two samples. $N_1$: effective size at which drift alone gives that change over that interval, ignoring mutation (scenario 1b of Text S4). $n$: individuals in the first sample, as entered in the dataset. \\label{tab:s9_sig14}",
+      col.names = c("Species, population (source)", "Change (\\%)", "Generations", "$N_1$", "$n$", "What was sampled and what the source reports")) %>%
+  kable_styling(latex_options = c("hold_position"), font_size = 7.5) %>%
+  column_spec(1, width = "4.2cm") %>% column_spec(6, width = "7.4cm") %>%
+  pack_rows(index = setNames(as.vector(table(s9t_d$group)), s9t_g[levels(s9t_d$group)]), indent = FALSE) %>%
+  footnote(general = paste(unique(paste0(s9t_esc(s9t_d$source), ", \\\\url{https://doi.org/", s9t_d$doi, "}")), collapse = "; "),
+           general_title = "Sources:", footnote_as_chunk = TRUE, threeparttable = TRUE, escape = FALSE)
+```
+
+\endgroup
