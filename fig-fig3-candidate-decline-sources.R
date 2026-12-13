@@ -21,7 +21,7 @@ hdr <- c(A = "Population declined or is very small, and the loss is of the order
          D = "Local turnover or a fluctuating series, no directional decline",
          E = "Translocation, captive founding or admixture",
          F = "Within sampling error, and the source reports no decline",
-         G = "The sources do not allow a reading")
+         G = "The authors report a loss, but the source gives no population size or trend")
 colk <- c(A = col_dec, B = "#F29E38", C = "grey22", D = "grey38", E = "grey52", F = "grey64", G = "grey78")
 stopifnot(all(k$cls %in% names(hdr)))
 sigsp <- unique(d$Binomen.rotl[d$pvalue_color == -1])                 # species with a decline that passes the Bonferroni threshold in the analysis table
