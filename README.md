@@ -91,7 +91,7 @@ Raw simulation tables over 1 MB in `nullgeneticloss/tmp/` (`micro_sweep_Ne*.csv`
 
 ## License
 
-Code: MIT (`LICENSE`). Text, figures and PDFs: CC BY 4.0. The Shaw et al. dataset keeps its own licence (CC BY 4.0).
+Code: MIT (`LICENSE`). Text, figures and PDFs: CC BY 4.0. The Shaw et al. dataset keeps its own licence (CC BY 4.0). The organism silhouettes in `figs/silhouettes/` come from PhyloPic and keep their own licences (public domain, CC BY 3.0 and, for two of them, CC BY-SA 3.0), listed with their credits in `figs/silhouettes/ATTRIBUTION.tsv`.
 
 ## Contact
 
