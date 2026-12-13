@@ -1,6 +1,8 @@
 # ---- OS / editor ----
 .DS_Store
 **/.DS_Store
+# Finder/Google Drive folder-icon files ("Icon" + carriage return)
+Icon?
 .Rhistory
 .RData
 .Rproj.user/
