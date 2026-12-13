@@ -14,7 +14,7 @@ W <- 7.2; H1 <- as.numeric(Sys.getenv("FIGH1", "5.2")); H2 <- 4.0
 options(device = function(...) ragg::agg_png(filename = tempfile(fileext = ".png"), width = W, height = H1, units = "in", res = 100))
 
 ## typeface: any font installed on the system; set FIGFONT to try another (e.g. FIGFONT="Avenir Next" Rscript fig-main-figures.R). FIGOUT changes the output stem.
-FAM <- Sys.getenv("FIGFONT", "Avenir Next"); BASE <- 9; OUT <- Sys.getenv("FIGOUT", "figs/fig")
+FAM <- Sys.getenv("FIGFONT", "Helvetica"); BASE <- 9; OUT <- Sys.getenv("FIGOUT", "figs/fig")
 col_dec <- "#E8262B"; col_inc <- "#27307F"; col_ns <- "grey70"; col_pool <- "#4DA63A"; col_med <- "#6B4FA0"
 MINUS <- "−"
 pc  <- function(p) log(1 + p / 100)                                   # percent -> log ratio
