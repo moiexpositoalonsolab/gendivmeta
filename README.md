@@ -96,4 +96,4 @@ Code: MIT (`LICENSE`). Text, figures and PDFs: CC BY 4.0. The Shaw et al. datase
 
 ## Contact
 
-Moises Exposito-Alonso, Department of Integrative Biology and HHMI, University of California, Berkeley. moiexpositoalonso@berkeley.edu
+Moises Exposito-Alonso, Department of Integrative Biology and HHMI, University of California, Berkeley. moisesexpositoalonso@gmail.com
